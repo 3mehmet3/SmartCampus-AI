@@ -1,0 +1,5 @@
+[
+  {"id":"A-101","area_m2":30,"devices":[{"name":"LED aydınlatma","power_w":60},{"name":"Duvar tipi klima","power_w":900}]},
+  {"id":"B-201","area_m2":55,"devices":[{"name":"LED panel aydınlatma","power_w":120},{"name":"Tavan tipi klima","power_w":1500},{"name":"Projeksiyon","power_w":250}]},
+  {"id":"C-301","area_m2":85,"devices":[{"name":"LED armatür grubu","power_w":180},{"name":"Salon tipi klima","power_w":2400},{"name":"Akıllı tahta","power_w":180},{"name":"Havalandırma","power_w":350}]}
+]
