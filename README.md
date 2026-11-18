@@ -14,7 +14,7 @@ docker compose up -d --build    # starts postgres:16 and the API
 docker compose exec api alembic upgrade head   # create the schema
 docker compose exec api python -m scripts.seed # classrooms + devices + sensors + rules
 curl http://localhost:8000/api/v1/health       # {"status":"ok","db":"ok"}
-cd backend && python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/pytest
+cd backend && python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/python -m pytest
 ```
 
 ## Folder map
