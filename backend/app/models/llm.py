@@ -14,6 +14,7 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
+    Text,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -56,11 +57,11 @@ class LLMInteraction(Base):
     prompt_version: Mapped[str] = mapped_column(String(16))
     context: Mapped[dict[str, Any]] = mapped_column(JSONB)
     context_hash: Mapped[str] = mapped_column(CHAR(64))
-    response_text: Mapped[str | None]
+    response_text: Mapped[str | None] = mapped_column(Text)
     response_json: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     output_source: Mapped[str] = mapped_column(String(10))
     status: Mapped[str] = mapped_column(String(20))
-    error_message: Mapped[str | None]
+    error_message: Mapped[str | None] = mapped_column(Text)
     provider_request_id: Mapped[str | None] = mapped_column(String(128))
     prompt_tokens: Mapped[int | None] = mapped_column(Integer)
     completion_tokens: Mapped[int | None] = mapped_column(Integer)

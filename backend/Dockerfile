@@ -6,6 +6,9 @@ COPY pyproject.toml ./
 COPY app ./app
 RUN pip install --no-cache-dir .
 
+COPY alembic.ini ./
+COPY migrations ./migrations
+
 EXPOSE 8000
 
 # Single worker: the Phase 5 scheduler and WS broadcast are in-process (architecture.md §10.2)

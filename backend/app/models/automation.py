@@ -13,6 +13,7 @@ from sqlalchemy import (
     Integer,
     SmallInteger,
     String,
+    Text,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -32,7 +33,7 @@ class AutomationRule(Base):
     id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
     code: Mapped[str] = mapped_column(String(48), unique=True)
     name: Mapped[str] = mapped_column(String(100))
-    description: Mapped[str | None]
+    description: Mapped[str | None] = mapped_column(Text)
     target_type: Mapped[str] = mapped_column(String(16))
     priority: Mapped[int] = mapped_column(SmallInteger)
     enabled: Mapped[bool] = mapped_column(Boolean, server_default=text("true"))
