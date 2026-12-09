@@ -5,7 +5,8 @@ import asyncio
 import asyncpg
 from alembic import command
 
-from tests.conftest import TEST_DATABASE_URL, alembic_config
+from tests.conftest import TEST_DATABASE_URL
+from tests.integration.conftest import alembic_config
 
 EXPECTED_TABLES = {
     "classrooms",
