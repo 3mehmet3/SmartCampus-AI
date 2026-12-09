@@ -1,6 +1,14 @@
+from datetime import datetime
+
 from smartcore.campus import load_campus
 from smartcore.menu import menu_json
-from smartcore.types import MetricsReport, RoomMetrics, SuggestionContext
+from smartcore.types import (
+    Decision,
+    DecisionRecord,
+    MetricsReport,
+    RoomMetrics,
+    SuggestionContext,
+)
 
 RULES = {r.code: r for r in load_campus().rules}
 
@@ -40,4 +48,19 @@ def sample_context() -> SuggestionContext:
         "metrics": sample_metrics(),
         "params": {code: dict(rule.params) for code, rule in RULES.items()},
         "menu": menu_json(RULES),
+    }
+
+
+def record_from(decision: Decision, at: datetime, decision_id: int | None = None) -> DecisionRecord:
+    return {
+        "decision_id": decision_id,
+        "room_code": decision.room_code,
+        "device_code": decision.device_code,
+        "action": decision.action,
+        "rule_code": decision.rule_code,
+        "executed": decision.executed,
+        "suppressed_by": decision.suppressed_by,
+        "evaluated_at": at.isoformat(),
+        "params": dict(decision.params),
+        "inputs": dict(decision.inputs),
     }
