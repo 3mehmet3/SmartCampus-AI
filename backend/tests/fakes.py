@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from advisor.client import LLMResult
 from smartcore.campus import load_campus
 from smartcore.menu import menu_json
 from smartcore.types import (
@@ -64,3 +65,28 @@ def record_from(decision: Decision, at: datetime, decision_id: int | None = None
         "params": dict(decision.params),
         "inputs": dict(decision.inputs),
     }
+
+
+class ScriptedLLM:
+    """Returns pre-written LLMResults in order and records every call."""
+
+    def __init__(self, *answers: LLMResult | str, model: str = "scripted/model") -> None:
+        self.model = model
+        self._answers = list(answers)
+        self.calls: list[tuple[str, str, str]] = []
+
+    async def complete(self, system: str, user: str, context_hash: str) -> LLMResult:
+        self.calls.append((system, user, context_hash))
+        answer = self._answers.pop(0)
+        if isinstance(answer, LLMResult):
+            return answer
+        return LLMResult(
+            text=answer,
+            used_model=self.model,
+            status="success",
+            error=None,
+            prompt_tokens=100,
+            completion_tokens=50,
+            latency_ms=5,
+            cached=False,
+        )
