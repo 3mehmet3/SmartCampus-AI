@@ -79,8 +79,23 @@ def test_rejects_evidence_value_not_in_context():
 
 
 def test_rejects_number_in_rationale():
-    reason = rejected_reason(suggestion(rationale="Bu değişiklik %37 tasarruf sağlar."))
-    assert "numbers not in context: 37" in reason
+    # 30 is a menu bound in the context, but no metric or param is 30 (V16)
+    reason = rejected_reason(suggestion(rationale="Bu değişiklik %30 tasarruf sağlar."))
+    assert "numbers not in context: 30" in reason
+    reason = rejected_reason(suggestion(expected_effect="Simülasyon seed 42 ile koşuldu."))
+    assert "numbers not in context: 42" in reason
+    reason = rejected_reason(suggestion(rationale="16 Aralık 2026 günü AMFI'de sorun var."))
+    assert "numbers not in context: 16, 2026" in reason
+
+
+def test_accepts_metric_and_param_values_in_rationale():
+    item = suggestion(
+        rationale="AMFI'de 2 hatalı kapatma ve 8,43 Wh tüketim var; LAB 18,7 dakika boşken açık.",
+        expected_effect="Ders içi süre 15 dakikadan 25 dakikaya çıkar; R01 kuralı etkilenir.",
+    )
+    accepted, rejected = check(item)
+    assert rejected == []
+    assert len(accepted) == 1
 
 
 def test_rejects_wrong_current_value():

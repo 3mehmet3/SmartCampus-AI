@@ -106,7 +106,7 @@ def _check_suggestion(
         checked.append({"metric": e["metric"], "room_code": e["room_code"], "value": e["value"]})
 
     unknown = ungrounded_numbers(
-        [item["rationale"], item["expected_effect"]], ctx, allowed=[proposed]
+        [item["rationale"], item["expected_effect"]], _text_grounding(ctx), allowed=[proposed]
     )
     if unknown:
         return f"numbers not in context: {', '.join(unknown)}"
@@ -120,6 +120,12 @@ def _check_suggestion(
         "evidence": checked,
         "expected_effect": item["expected_effect"],
     }
+
+
+def _text_grounding(ctx: SuggestionContext) -> dict[str, Any]:
+    """Numbers a suggestion's text may use (V16): metric values and current params."""
+    metrics = ctx["metrics"]
+    return {"rooms": metrics["rooms"], "total": metrics["total"], "params": ctx["params"]}
 
 
 def _check_evidence(e: Any, ctx: SuggestionContext) -> str | None:

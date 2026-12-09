@@ -6,7 +6,7 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 kısmen bitti, 2 sürüyor. V1–V12 onaylandı (Mehmet, 2026-12-09), V13 ve V15 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Faz:** 1 kısmen bitti, 2 sürüyor. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
 - **Son commit (main):** `616229b docs: journal entry for harun phase 1 session and approve v15`
 - **Şu an çalışan:** Harun (Claude), dal `harun/phase2`. Bu oturumdaki bütün commit'ler bu dala gider; main'e birleştirme Harun'un onayıyla.
 
@@ -44,6 +44,7 @@ Bu listedeki bir maddeye dayanan kod, madde onaylanmadan yazılmaz. Onaylanan ma
 | V12 | Backend, paketteki en yeni `measured_at`'i "şimdi" sayar (simülatör HTTP modunda hızlandırılmış koşabilir). Faz 4 odası SINIF'tır. ESP32 kodu bu repoda `firmware/room_node/` altında durur | Hızlandırılmış demo; INA219 → tek cihaz eşlemesi | Mehmet, 2026-12-09 |
 | V13 | Oda boşken R06 fanı sıcaklığa bakmadan kapatır. `temperature_c` `None` iken R06 yalnızca oda doluyken susar | Plan §2.2 "sıcaklık `None` ise R06 sessiz kalır" diyor, V2 "oda boşsa fanı R06 kapatır" diyor; ikisi boş oda + sıcaklık yok durumunda çelişiyor | Harun, 2026-12-09 |
 | V15 | R07, hiç hareket kaydedilmemişse (`last_motion_at` `None`) `after_hours_timeout_min` süresini dolmuş sayar ve ders dışında cihazları kapatır | V4 "son hareketten geçince" diyor; hiç hareket olmayan durumu söylemiyor | Harun, 2026-12-09 |
+| V16 | Öneri rationale ve expected_effect metnindeki sayılar yalnızca metrik değerleri (rooms ve total), kuralların mevcut parametre değerleri ve proposed_value ile karşılaştırılır. Menü sınırları, tarih/saat, seed ve step_s bu kümeye girmez. Kanıt kontrolü değişmez. | Bağlamın tamamı kullanılınca menü sınırları (30, 600 gibi) her metinde "bağlamda var" sayılıyordu; "%30 tasarruf" reddedilmiyordu | Harun, 2026-12-09 |
 
 ## Kayıtlar
 
