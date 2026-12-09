@@ -7,13 +7,13 @@
 Her çalışma oturumunun sonunda güncellenir.
 
 - **Faz:** 1 kısmen bitti, 2 kısmen bitti. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `616229b docs: journal entry for harun phase 1 session and approve v15`. Faz 2 işi `harun/phase2` dalında (son commit bu günlük kaydı; ondan önce `2798258 feat: ground suggestion text in metrics and params only`); main'e birleştirme Harun'un onayını bekliyor.
-- **Faz 2 durumu:** commit 1–7 ve 11 `harun/phase2`'de, ayrıca V16 düzeltmesi. Commit 8–10 simülatöre bağlı, yapılmadı.
+- **Son commit (main):** `b7d7954 docs: journal entry for harun phase 2 session`. `harun/phase2` main'e fast-forward ile birleştirildi. Bundan sonra ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Faz 2 durumu:** commit 1–7, 11 ve V16 düzeltmesi main'de. Commit 8–10 simülatöre bağlı, yapılmadı.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 2 commit 1–2 `harun/phase2`'de | Faz 2 commit 8 (`simulator/context.py`), 9 ve 10 (`simulator/story.py`, `__main__.py`); Faz 1 commit 11 ve 14 main'e girince |
-| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 2 commit 3–7 ve 11 `harun/phase2`'de | Faz 3 |
+| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 2 commit 1–2 main'de | Faz 2 commit 8 (`simulator/context.py`), 9 ve 10 (`simulator/story.py`, `__main__.py`); Faz 1 commit 11 ve 14 main'e girince |
+| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 2 commit 3–7, 11 ve V16 düzeltmesi main'de | Faz 3 |
 | Faz 1 kalanı | Mehmet | Faz 1 commit 3 ve 9 kendi yerel dallarında (`70dcc38`, `95e3cd7`), push edilmedi | Commit 3 ve 9'u main üzerine rebase edip push etmek, sonra Faz 1 commit 11 ve 14 |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
