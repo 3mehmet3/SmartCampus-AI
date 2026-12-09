@@ -6,14 +6,14 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 kısmen bitti, 2 sürüyor. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `616229b docs: journal entry for harun phase 1 session and approve v15`
-- **Şu an çalışan:** Harun (Claude), dal `harun/phase2`. Bu oturumdaki bütün commit'ler bu dala gider; main'e birleştirme Harun'un onayıyla.
+- **Faz:** 1 kısmen bitti, 2 kısmen bitti. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Son commit (main):** `616229b docs: journal entry for harun phase 1 session and approve v15`. Faz 2 işi `harun/phase2` dalında (son commit bu günlük kaydı; ondan önce `2798258 feat: ground suggestion text in metrics and params only`); main'e birleştirme Harun'un onayını bekliyor.
+- **Faz 2 durumu:** commit 1–7 ve 11 `harun/phase2`'de, ayrıca V16 düzeltmesi. Commit 8–10 simülatöre bağlı, yapılmadı.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Harun (Claude, bu oturumda) | Faz 2 commit 1–2 (`menu.py`, `rule_changes.py`), dal `harun/phase2` | Faz 2 commit 8–10 simülatöre bağlı; bu oturumda yapılmıyor |
-| B (simülatör, metrikler, LLM, dashboard) | Harun (Claude, bu oturumda) | Faz 2 commit 3–7 ve 11 (`advisor/`, `pyproject.toml`, `.env.example`), dal `harun/phase2` | — |
+| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 2 commit 1–2 `harun/phase2`'de | Faz 2 commit 8 (`simulator/context.py`), 9 ve 10 (`simulator/story.py`, `__main__.py`); Faz 1 commit 11 ve 14 main'e girince |
+| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 2 commit 3–7 ve 11 `harun/phase2`'de | Faz 3 |
 | Faz 1 kalanı | Mehmet | Faz 1 commit 3 ve 9 kendi yerel dallarında (`70dcc38`, `95e3cd7`), push edilmedi | Commit 3 ve 9'u main üzerine rebase edip push etmek, sonra Faz 1 commit 11 ve 14 |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
@@ -59,6 +59,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-09 — Harun (Claude, Faz 2)
+- **Yapılan:** Dal `harun/phase2`. `ea8f2cf docs: journal, harun on phase 2 and drop proposal prefix from v13`, `2ce9076 feat: parameter menu with dependent bounds`, `39df4a7 feat: rule change approve, reject and revert`, `ec751ff build: httpx as runtime dependency, tzdata, package discovery`, `077ef29 feat: openrouter client with fallback, timeout, cache and budget`, `982d0db feat: suggestion and explanation validators with number grounding`, `26646bb feat: turkish template explanations`, `8a90391 feat: explanation and suggestion services`, `9501a3d docs: llm variables in env example`, `2798258 feat: ground suggestion text in metrics and params only`. Her commit'te `ruff check` temiz, unit testler geçti (son durumda 64/64); testler ağa ve gerçek LLM'e gitmez. main'e birleştirilmedi.
+- **Karar:** V16 onaylandı (Harun). V13'ün başındaki "Öneri (İz A):" öneki kaldırıldı. Plandan sapmalar, hepsi Harun onaylı: (1) Faz 2 commit 8, 9, 10 simülatöre bağlı olduğu için yapılmadı; sıra 1–7, 11. (2) Commit 3'ün başlığı plandaki gibi kaldı ama `tzdata` Faz 1'de (`4ed4482`) eklenmişti; bu commit yalnızca httpx'i taşıdı ve package discovery ekledi. (3) `OpenRouterClient` imzası plandaki gibi; transport parametresi olmadığından testler `httpx.AsyncClient`'ı `MockTransport` ile monkeypatch'ler. (4) `LLMClient` Protocol'ünde model alanı yok; `LLMCallRecord.requested_model` istemcinin `model` özniteliğinden okunur. (5) Plan §5'te commit 6 için test adı yok; `tests/unit/test_templates.py` eklendi. Commit 7'ye plan dışı `test_suggestions_split_accepted_and_rejected` eklendi. (6) `tests/fakes.py`, `ScriptedLLM`'in yanında örnek öneri bağlamını (`sample_context`) ve `record_from` yardımcısını tutar. (7) Kanıt kontrolü, atıf yapılan metriğin değeriyle birebir eşleşme ister (yalnızca bağlamda bulunmak yetmez). (8) V16: öneri metnindeki sayılar yalnızca metrik değerleri, mevcut parametreler ve proposed_value ile karşılaştırılır; daha önce menü sınırları (30, 600) her metinde geçiyordu.
+- **Sıradaki:** `harun/phase2`'nin main'e birleştirilmesi (Harun'un onayıyla). Mehmet Faz 1 commit 3, 9, 11, 14'ü bitirince Faz 2 commit 8–10 (bağlam, önce/sonra tablosu, story komutu).
+- **Engel:** Faz 2 commit 8–10, Faz 1 simülatörü (commit 9, 11, 14) için Mehmet'i bekliyor. Kalan zayıflık: öneri metnindeki bir sayı tesadüfen bir parametre değerine eşitse (örneğin 10) yine geçer. Emin'den güç değerleri (V6), Buse'den buton çizelgesi (F1-07), V14.
 
 ### 2026-12-09 — Harun (Claude)
 - **Yapılan:** `497e405 docs: journal, harun on phase 1, approve v13 and open v14`, `4ed4482 build: tzdata for zoneinfo on windows`, `4652218 feat: model config for four rooms and loader`, `ae636a1 feat: per-room rule parameters`, `d946a46 feat: occupancy state machine`, `deffe5a test: core imports no db or http modules`, `4319c84 feat: rule engine with R01 R05 R06 R07`, `7e257c4 feat: scenario format and seeded room model`, `320b613 feat: demo scenario with corridor, still students and sunny lab`, `af7a724 feat: manual mode button chart playback`. Her commit'te `ruff check` temiz, unit testler geçti (son durumda 38/38). `harun/phase1` Harun'un onayıyla main'e fast-forward ile birleştirildi.
