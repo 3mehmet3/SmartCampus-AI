@@ -1,11 +1,16 @@
 import json
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from simulator.scenario import RoomModel, load_scenario
+from smartcore.campus import in_lecture, load_campus
+from smartcore.params import resolve_params
 
 TZ = "Europe/Istanbul"
+DEMO = Path(__file__).resolve().parents[2] / "simulator" / "scenarios" / "demo.json"
 SCENARIO = {
     "name": "mini",
     "date": "2026-12-16",
@@ -84,3 +89,32 @@ def test_daylight_and_lamp_make_lux(scenario):
     assert 360 <= noon <= 440
     temperature = model.read("AMFI", utc(9, 30), light_on=False).temperature_c
     assert temperature == pytest.approx(24, abs=0.5)
+
+
+def test_demo_scenario_covers_corridor_still_students_and_sunny_lab():
+    campus = load_campus()
+    demo = load_scenario(DEMO, campus.timezone)
+    rooms = {r.code: r for r in campus.rooms}
+    rules = {r.code: r for r in campus.rules}
+    model = RoomModel(demo, seed=42)
+
+    # Corridor: short visits, empty for most of the day
+    empty = sum(
+        model.people("KORIDOR", demo.start + timedelta(minutes=m)) == 0
+        for m in range(int((demo.end - demo.start).total_seconds() // 60))
+    )
+    assert empty > 0.9 * (demo.end - demo.start).total_seconds() / 60
+
+    # Amfi: students sit still in a lecture longer than the lecture Tvac
+    lecture_tvac = resolve_params(rules["R01"].params, "AMFI")["lecture_vacancy_timeout_min"]
+    [visit] = demo.people["AMFI"]
+    [(still_from, still_to)] = visit.still
+    assert in_lecture(rooms["AMFI"].lectures, still_from, campus.timezone)
+    assert still_to - still_from > timedelta(minutes=lecture_tvac)
+
+    # Lab: afternoon daylight alone goes above R05's off threshold
+    lux_off = resolve_params(rules["R05"].params, "LAB")["lux_off_above"]
+    peak_at, peak = max(demo.daylight_lux["LAB"], key=lambda point: point[1])
+    assert peak > lux_off
+    assert peak_at.astimezone(ZoneInfo(TZ)).hour >= 12
+    assert model.people("LAB", peak_at) > 0
