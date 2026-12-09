@@ -1,0 +1,18 @@
+{
+  "name": "demo-manual",
+  "placeholder": true,
+  "presses": [
+    {"at": "08:00", "device": "KORIDOR-LED-1", "state": "on"},
+    {"at": "09:00", "device": "AMFI-LED-1", "state": "on"},
+    {"at": "10:30", "device": "AMFI-FAN-1", "state": "on"},
+    {"at": "12:00", "device": "AMFI-LED-1", "state": "off"},
+    {"at": "12:00", "device": "AMFI-FAN-1", "state": "off"},
+    {"at": "13:00", "device": "SINIF-LED-1", "state": "on"},
+    {"at": "13:05", "device": "LAB-LED-1", "state": "on"},
+    {"at": "13:40", "device": "LAB-FAN-1", "state": "on"},
+    {"at": "15:05", "device": "SINIF-LED-1", "state": "off"},
+    {"at": "17:30", "device": "LAB-LED-1", "state": "off"},
+    {"at": "17:30", "device": "LAB-FAN-1", "state": "off"},
+    {"at": "17:35", "device": "KORIDOR-LED-1", "state": "off"}
+  ]
+}
