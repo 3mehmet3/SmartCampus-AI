@@ -6,13 +6,13 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 sürüyor. V1–V12 onaylandı (Mehmet, 2026-12-09).
-- **Son commit:** docs commit'i (bu günlüğü ilk kez repoya koyan commit)
+- **Faz:** 1 sürüyor. V1–V12 onaylandı (Mehmet, 2026-12-09). V13 onay bekliyor.
+- **Son commit (main):** bu günlük kaydının commit'i; ondan önce `a51edf3 feat: freeze shared core types and signatures`
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Mehmet (Claude orkestratör oturumu) | Faz 1 commit 1–2 (ana dalda) | Faz 1 commit 3–8 (ayrı oturum, kendi worktree'si) |
-| B (simülatör, metrikler, LLM, dashboard) | Mehmet (Claude orkestratör oturumu, Faz 1 için) | — | `types.py` dondurulunca Faz 1 commit 9–14 (ayrı oturum, kendi worktree'si) |
+| A (çekirdek, migration, ingest, okuma API'leri) | Mehmet (Claude oturumları) | Durduruldu. Faz 1 commit 3 yerel `claude/phase1-lane-a-b686dc` dalında (`70dcc38`), push edilmedi | Faz 1 commit 4–8. `engine.py` (commit 7) V13'ü bekliyor |
+| B (simülatör, metrikler, LLM, dashboard) | Mehmet (Claude oturumları, Faz 1 için) | Durduruldu. Faz 1 commit 9 yerel `claude/phase1-lane-b-299121` dalında (`95e3cd7`), push edilmedi | Faz 1 commit 10; 11–14 A main'e girince |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -20,7 +20,9 @@ Her çalışma oturumunun sonunda güncellenir.
 
 Bu listedeki bir maddeye dayanan kod, madde onaylanmadan yazılmaz. Onaylanan madde "Onaylanan kararlar"a taşınır.
 
-Şu an yok.
+| # | Karar | Neden gerekti |
+|---|---|---|
+| V13 | Öneri (İz A): oda boşken R06 fanı sıcaklığa bakmadan kapatır. `temperature_c` `None` iken R06 yalnızca oda doluyken susar | Plan §2.2 "sıcaklık `None` ise R06 sessiz kalır" diyor, V2 "oda boşsa fanı R06 kapatır" diyor; ikisi boş oda + sıcaklık yok durumunda çelişiyor |
 
 ## Onaylanan kararlar
 
@@ -52,6 +54,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-09 — Mehmet (Claude, Faz 1 orkestratör oturumu)
+- **Yapılan:** `93561b4 docs: requirements, plan, journal and agent rules`, `21b7555 test: move db fixtures to integration conftest so unit tests run without postgres` (unit testler Docker kapalıyken geçti; tam takım PostgreSQL 16 ile 10/10), `a51edf3 feat: freeze shared core types and signatures`. İz A ve İz B ayrı Claude oturumlarında, kendi worktree'lerinde başlatıldı, sonra durduruldu: A dalında commit 3 (`70dcc38`), B dalında commit 9 (`95e3cd7`) var; ikisi de yerel, push edilmedi, main'e birleştirilmedi.
+- **Karar:** V1–V12 onaylandı (Mehmet; V1 "sonradan değiştirilebilir" notuyla). Plandan sapmalar, hepsi Mehmet onaylı: (1) dokümanlar plan §6'daki commit 1'den önce ayrı bir `docs:` commit'iyle girdi, ayrı worktree'ler okuyabilsin diye; (2) DeviceSpec…Campus, RuleChange ve StaleChange dahil bütün tipler `smartcore/types.py`'de; §2.2 fonksiyonları kendi modüllerinde `NotImplementedError` gövdeli (`menu.py` ve `rule_changes.py` dahil); (3) commit 2'ye `tests/unit/test_types.py` eklendi, çünkü her `feat` commit'i test içerir.
+- **Sıradaki:** V13 onayı. İz A: commit 4–8. İz B: commit 10, A main'e girince rebase ve 11–14. Sonra iki dal kullanıcı onayıyla main'e birleştirilir ve tam takım koşulur.
+- **Engel:** V13 (İz A `engine.py`). Emin'den güç değerleri (V6). Buse'den manuel mod buton çizelgesi (F1-07).
 
 ### 2026-12-09 — Mehmet (Claude)
 - **Yapılan:** Requirements metni `docs/requirements.md` olarak repoya eklendi. Uygulama planı `docs/implementation-plan.md` olarak yazıldı. Bu günlük ve `AGENTS.md` eklendi. Kod yazılmadı.
