@@ -6,14 +6,14 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 sürüyor. V1–V12 onaylandı (Mehmet, 2026-12-09), V13 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `6ac0f37 docs: journal entry for phase 1 kickoff and open v13`
-- **Şu an çalışan:** Harun (Claude), dal `harun/phase1`. Bu oturumdaki bütün commit'ler bu dala gider; main'e birleştirme Harun'un onayıyla.
+- **Faz:** 1 sürüyor. V1–V12 onaylandı (Mehmet, 2026-12-09), V13 ve V15 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Son commit (main):** bu günlük kaydının commit'i; ondan önce `af7a724 feat: manual mode button chart playback`. `harun/phase1` main'e fast-forward ile birleştirildi.
+- **Faz 1 durumu:** commit 1, 2, 4–8, 10, 12, 13 main'de. Commit 3 ve 9 Mehmet'in yerel dallarında; 11 ve 14 yapılmadı.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Harun (Claude, bu oturumda) | Faz 1 commit 4–8, dal `harun/phase1`. Commit 3 Mehmet'in yerel `claude/phase1-lane-a-b686dc` dalında (`70dcc38`), push edilmedi; bu oturumda dokunulmuyor | Commit 4, 5, 6, 8, 7 |
-| B (simülatör, metrikler, LLM, dashboard) | Harun (Claude, bu oturumda) | Faz 1 commit 10, 13, 12, dal `harun/phase1`. Commit 9 Mehmet'in yerel `claude/phase1-lane-b-299121` dalında (`95e3cd7`), push edilmedi; bu oturumda dokunulmuyor | Commit 10, 13, 12 |
+| A (çekirdek, migration, ingest, okuma API'leri) | Mehmet (devralacak) | Boşta. Faz 1 commit 4–8 main'de. Commit 3 yerel `claude/phase1-lane-a-b686dc` dalında (`70dcc38`), push edilmedi | Commit 3'ü main üzerine rebase edip push etmek; sonra Faz 2 commit 1–2 |
+| B (simülatör, metrikler, LLM, dashboard) | Mehmet (devralacak) | Boşta. Faz 1 commit 10, 12, 13 main'de. Commit 9 yerel `claude/phase1-lane-b-299121` dalında (`95e3cd7`), push edilmedi | Commit 9'u main üzerine rebase edip push etmek; sonra commit 11 ve 14 |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -42,6 +42,7 @@ Bu listedeki bir maddeye dayanan kod, madde onaylanmadan yazılmaz. Onaylanan ma
 | V11 | Dashboard'daki karşılaştırma tablosu ve AI öneri bağlamı, backend içinde çevrimdışı koşulan simülasyondan gelir ve "simülasyon" diye etiketlenir. Canlı metriklerde hatalı kapatma `null` olur. LLM cache'i ve günlük bütçe bellekte tutulur | Canlı veride kaç kişi olduğunu (ground truth) bilmiyoruz | Mehmet, 2026-12-09 |
 | V12 | Backend, paketteki en yeni `measured_at`'i "şimdi" sayar (simülatör HTTP modunda hızlandırılmış koşabilir). Faz 4 odası SINIF'tır. ESP32 kodu bu repoda `firmware/room_node/` altında durur | Hızlandırılmış demo; INA219 → tek cihaz eşlemesi | Mehmet, 2026-12-09 |
 | V13 | Öneri (İz A): oda boşken R06 fanı sıcaklığa bakmadan kapatır. `temperature_c` `None` iken R06 yalnızca oda doluyken susar | Plan §2.2 "sıcaklık `None` ise R06 sessiz kalır" diyor, V2 "oda boşsa fanı R06 kapatır" diyor; ikisi boş oda + sıcaklık yok durumunda çelişiyor | Harun, 2026-12-09 |
+| V15 | R07, hiç hareket kaydedilmemişse (`last_motion_at` `None`) `after_hours_timeout_min` süresini dolmuş sayar ve ders dışında cihazları kapatır | V4 "son hareketten geçince" diyor; hiç hareket olmayan durumu söylemiyor | Harun, 2026-12-09 |
 
 ## Kayıtlar
 
@@ -56,6 +57,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-09 — Harun (Claude)
+- **Yapılan:** `497e405 docs: journal, harun on phase 1, approve v13 and open v14`, `4ed4482 build: tzdata for zoneinfo on windows`, `4652218 feat: model config for four rooms and loader`, `ae636a1 feat: per-room rule parameters`, `d946a46 feat: occupancy state machine`, `deffe5a test: core imports no db or http modules`, `4319c84 feat: rule engine with R01 R05 R06 R07`, `7e257c4 feat: scenario format and seeded room model`, `320b613 feat: demo scenario with corridor, still students and sunny lab`, `af7a724 feat: manual mode button chart playback`. Her commit'te `ruff check` temiz, unit testler geçti (son durumda 38/38). `harun/phase1` Harun'un onayıyla main'e fast-forward ile birleştirildi.
+- **Karar:** V13 ve V15 onaylandı (Harun). V14 kaydedildi, ona dayanan kod yazılmadı. Plandan sapmalar, hepsi Harun onaylı: (1) Commit sırası 4, 5, 6, 8, 7, 10, 13, 12. Commit 3 ve 9 Mehmet'in yerel dallarında kaldığı için atlandı, 11 ve 14 yapılmadı. (2) `ZoneInfo("Europe/Istanbul")` Windows'ta sistem tz verisi olmadan çalışmadığı için `tzdata`, commit 4'ten önce ayrı bir `build:` commit'iyle eklendi. Faz 2 commit 3'te geriye yalnızca httpx ve package discovery kalıyor. (3) Plan §5'te commit 10, 12 ve 13 için test adı olmadığından `tests/unit/test_scenario.py` ve `tests/unit/test_manual.py` eklendi. (4) Senaryo biçimine `lamp_lux` alanı eklendi (varsayılan 150): ışık açıkken ölçülen lux'e eklenen sabit katkı. R05 aralığı 200 lux olduğundan katkı bunun altında tutuldu, yoksa lamba R05'i salındırır (plan §3, İz B'nin senaryo biçimini genişletmesine izin veriyor). (5) `demo.manual.json` yer tutucudur ve `"placeholder": true` ile işaretlidir (plan risk 1).
+- **Sıradaki:** Mehmet: commit 3 ve 9'u main üzerine rebase edip push etmek, sonra commit 11 (`test_demo_scenario_produces_false_off` ile demo senaryosunun gerçekten hatalı kapatma ürettiğini doğrulamak) ve commit 14. Ardından Faz 2.
+- **Engel:** Emin'den güç değerleri (V6 değerleri kullanılıyor). Buse'den manuel mod buton çizelgesi (F1-07). V14: Faz 4 öncesi Emin'e requirements'a uygun ESP32 formatı iletilmeli.
 
 ### 2026-12-09 — Mehmet (Claude, Faz 1 orkestratör oturumu)
 - **Yapılan:** `93561b4 docs: requirements, plan, journal and agent rules`, `21b7555 test: move db fixtures to integration conftest so unit tests run without postgres` (unit testler Docker kapalıyken geçti; tam takım PostgreSQL 16 ile 10/10), `a51edf3 feat: freeze shared core types and signatures`. İz A ve İz B ayrı Claude oturumlarında, kendi worktree'lerinde başlatıldı, sonra durduruldu: A dalında commit 3 (`70dcc38`), B dalında commit 9 (`95e3cd7`) var; ikisi de yerel, push edilmedi, main'e birleştirilmedi.
