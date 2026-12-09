@@ -6,14 +6,15 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 sürüyor. V1–V12 onaylandı (Mehmet, 2026-12-09), V13 ve V15 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** bu günlük kaydının commit'i; ondan önce `af7a724 feat: manual mode button chart playback`. `harun/phase1` main'e fast-forward ile birleştirildi.
-- **Faz 1 durumu:** commit 1, 2, 4–8, 10, 12, 13 main'de. Commit 3 ve 9 Mehmet'in yerel dallarında; 11 ve 14 yapılmadı.
+- **Faz:** 1 kısmen bitti, 2 sürüyor. V1–V12 onaylandı (Mehmet, 2026-12-09), V13 ve V15 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Son commit (main):** `616229b docs: journal entry for harun phase 1 session and approve v15`
+- **Şu an çalışan:** Harun (Claude), dal `harun/phase2`. Bu oturumdaki bütün commit'ler bu dala gider; main'e birleştirme Harun'un onayıyla.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Mehmet (devralacak) | Boşta. Faz 1 commit 4–8 main'de. Commit 3 yerel `claude/phase1-lane-a-b686dc` dalında (`70dcc38`), push edilmedi | Commit 3'ü main üzerine rebase edip push etmek; sonra Faz 2 commit 1–2 |
-| B (simülatör, metrikler, LLM, dashboard) | Mehmet (devralacak) | Boşta. Faz 1 commit 10, 12, 13 main'de. Commit 9 yerel `claude/phase1-lane-b-299121` dalında (`95e3cd7`), push edilmedi | Commit 9'u main üzerine rebase edip push etmek; sonra commit 11 ve 14 |
+| A (çekirdek, migration, ingest, okuma API'leri) | Harun (Claude, bu oturumda) | Faz 2 commit 1–2 (`menu.py`, `rule_changes.py`), dal `harun/phase2` | Faz 2 commit 8–10 simülatöre bağlı; bu oturumda yapılmıyor |
+| B (simülatör, metrikler, LLM, dashboard) | Harun (Claude, bu oturumda) | Faz 2 commit 3–7 ve 11 (`advisor/`, `pyproject.toml`, `.env.example`), dal `harun/phase2` | — |
+| Faz 1 kalanı | Mehmet | Faz 1 commit 3 ve 9 kendi yerel dallarında (`70dcc38`, `95e3cd7`), push edilmedi | Commit 3 ve 9'u main üzerine rebase edip push etmek, sonra Faz 1 commit 11 ve 14 |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -41,7 +42,7 @@ Bu listedeki bir maddeye dayanan kod, madde onaylanmadan yazılmaz. Onaylanan ma
 | V10 | Doğrulanan öneri önce bekleyen bir `rule_changes` satırı olur; onay `approved_at`'i doldurur. Tabloya `suggestion`, `created_at` ve `rejected_at` eklenir. Yalnızca son değişiklik geri alınabilir | `/rule-changes/{id}/approve`, onaydan önce var olan bir id istiyor | Mehmet, 2026-12-09 |
 | V11 | Dashboard'daki karşılaştırma tablosu ve AI öneri bağlamı, backend içinde çevrimdışı koşulan simülasyondan gelir ve "simülasyon" diye etiketlenir. Canlı metriklerde hatalı kapatma `null` olur. LLM cache'i ve günlük bütçe bellekte tutulur | Canlı veride kaç kişi olduğunu (ground truth) bilmiyoruz | Mehmet, 2026-12-09 |
 | V12 | Backend, paketteki en yeni `measured_at`'i "şimdi" sayar (simülatör HTTP modunda hızlandırılmış koşabilir). Faz 4 odası SINIF'tır. ESP32 kodu bu repoda `firmware/room_node/` altında durur | Hızlandırılmış demo; INA219 → tek cihaz eşlemesi | Mehmet, 2026-12-09 |
-| V13 | Öneri (İz A): oda boşken R06 fanı sıcaklığa bakmadan kapatır. `temperature_c` `None` iken R06 yalnızca oda doluyken susar | Plan §2.2 "sıcaklık `None` ise R06 sessiz kalır" diyor, V2 "oda boşsa fanı R06 kapatır" diyor; ikisi boş oda + sıcaklık yok durumunda çelişiyor | Harun, 2026-12-09 |
+| V13 | Oda boşken R06 fanı sıcaklığa bakmadan kapatır. `temperature_c` `None` iken R06 yalnızca oda doluyken susar | Plan §2.2 "sıcaklık `None` ise R06 sessiz kalır" diyor, V2 "oda boşsa fanı R06 kapatır" diyor; ikisi boş oda + sıcaklık yok durumunda çelişiyor | Harun, 2026-12-09 |
 | V15 | R07, hiç hareket kaydedilmemişse (`last_motion_at` `None`) `after_hours_timeout_min` süresini dolmuş sayar ve ders dışında cihazları kapatır | V4 "son hareketten geçince" diyor; hiç hareket olmayan durumu söylemiyor | Harun, 2026-12-09 |
 
 ## Kayıtlar
