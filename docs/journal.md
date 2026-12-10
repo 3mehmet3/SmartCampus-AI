@@ -7,14 +7,14 @@
 Her çalışma oturumunun sonunda güncellenir.
 
 - **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2'nin commit'leri bitti (gerçek LLM ile `story` koşusu yapılmadı). V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `555d1df feat: story command with approve prompt and revert`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Son commit (main):** `4be6773 feat: single page dashboard`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
 - **Faz 1 durumu:** commit 1–14 main'de. Faz 1 bitti.
 - **Faz 2 durumu:** commit 1–11 ve V16 düzeltmesi main'de. `python -m simulator story` ve `revert <id>` çalışıyor; anahtarsız koşu "Öneri üretilemedi (disabled)" ile biter.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
 | A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 2 commit 8–10 main'de | Faz 3 commit 1–6 Mehmet'te |
-| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 3 commit 7 Mehmet'in 1–6'sını bekliyor | Faz 3 commit 7 (`services/advisor.py`, `api/v1/advisor.py`) Mehmet'in 1–6'sı main'e girince; 8 (`simulator/http.py`) ve 9 (`static/index.html`) plan §4'e göre §2.5 şekillerine karşı önceden yazılabilir, Harun'un kararı bekleniyor |
+| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 3 commit 8 ve 9 main'de (§2.5 şekillerine karşı) | Faz 3 commit 7 (`services/advisor.py`, `api/v1/advisor.py`, `main.py`'ye advisor router satırı) Mehmet'in 1–6'sı main'e girince |
 | Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta (Faz 1 oturum 3 bitti) | Faz 3 commit 1–6 (migration, seed, ayarlar, DB'den snapshot ve karar kaydı, ingest, okuma API'leri); onaylandı |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
@@ -60,6 +60,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-10 — Harun (Claude, Faz 3 commit 8–9)
+- **Yapılan:** `2a22347 feat: simulator http mode`, `4be6773 feat: single page dashboard`. `ruff check` temiz, unit testler 96/96. Commit 7, Mehmet'in 1–6'sına (model, migration, ayarlar, DB servisleri) bağlı olduğu için atlandı; 8 ve 9, Harun'un onayıyla plan §4'teki gibi §2.5 şekillerine karşı önce yazıldı. `python -m simulator http [--url] [--scenario] [--seed] [--speed]`: her adımda tüm odaların sensörleri tek pakette §6.3 gövdesiyle gider (PIR 1/0, lux, sıcaklık, mode 1 = akıllı; `measured_at` UTC, `Z`), anahtar `INGEST_API_KEY` ortam değişkeninden; cevaptaki `desired_state` uygulanır. `app/static/index.html`: 4 alanlı plan, son 20 karar ve "Neden?", "Öneri iste", Onayla/Reddet kartları, uygulanan değişiklikler için Geri al, karşılaştırma tablosu; 3 sn'de bir yenilenir. Sahte bir API'ye karşı tarayıcıda denendi.
+- **Karar:** Yeni V kararı yok. Mehmet için notlar: (1) dashboard `/` altında `app/static`'ten servis edilmeli (commit 6'daki static mount); (2) simülatör `INGEST_API_KEY` ortam değişkenini okuyor, ayarlardaki `ingest_api_key` ile aynı isim olmalı, `.env.example`'a eklenmesi commit 3'te; (3) dashboard `GET /rule-changes?status=all` ve her karar satırında `id` bekliyor (§2.5). Plandan sapmalar: dashboard'a plan dışı "Geri al" butonu (F2-07'deki revert için) ve `test_http.py`, `test_dashboard.py` (plan §5'te bu iki commit için test yok).
+- **Sıradaki:** Faz 3 commit 7, Mehmet'in 1–6'sı main'e girince. Ardından uçtan uca deneme: `docker compose up`, `python -m simulator http`, dashboard.
+- **Engel:** Faz 3 commit 1–6 (Mehmet), Emin'den güç değerleri (V6), Buse'den buton çizelgesi (F1-07), V14.
 
 ### 2026-12-10 — Harun (Claude, Faz 2 commit 8–10)
 - **Yapılan:** `c4d09f8 docs: journal, harun on phase 2 commit 8 locally`, `3387cd1 feat: suggestion context from metrics and params`, `d61f15c feat: before/after comparison table`, `555d1df feat: story command with approve prompt and revert`. `ruff check` temiz, unit testler 91/91. `simulator/context.py`: `suggestion_context(metrics, rules)` ve `decision_record(decision, evaluated_at, decision_id)`. `simulator/story.py`: `before_after` (manuel, akıllı önce, akıllı sonra; `compare`), `comparison_table`, `story` (e/h onayı), `revert_change`; durum `runs/rules.json` ve `runs/rule_changes.json`'da. `__main__.py`'ye `story` ve `revert <id>` eklendi; manuel çizelge yükleme `manual_chart`'a taşındı (Mehmet'in uyarısı aynen kaldı). Anahtarsız demo koşusu: tablo (manuel 54,45 Wh, akıllı 18,11 Wh, %66,7) ve "Öneri üretilemedi (disabled)".
