@@ -1,4 +1,4 @@
-"""automation_rules and automation_decisions tables (architecture.md §5.3)."""
+"""automation_rules, automation_decisions and rule_changes tables."""
 
 from datetime import datetime
 from typing import Any
@@ -25,7 +25,7 @@ from app.models.base import Base
 class AutomationRule(Base):
     __tablename__ = "automation_rules"
     __table_args__ = (
-        CheckConstraint("target_type IN ('light', 'ac', 'any')", name="target_type_valid"),
+        CheckConstraint("target_type IN ('light', 'fan', 'ac', 'any')", name="target_type_valid"),
         # Smaller number wins conflicts
         CheckConstraint("priority BETWEEN 1 AND 100", name="priority_range"),
     )
@@ -74,3 +74,20 @@ class AutomationDecision(Base):
     inputs: Mapped[dict[str, Any]] = mapped_column(JSONB)
     rule_params: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
     engine_version: Mapped[str] = mapped_column(String(16))
+
+
+class RuleChange(Base):
+    __tablename__ = "rule_changes"
+
+    id: Mapped[int] = mapped_column(BigInteger, Identity(always=True), primary_key=True)
+    rule_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("automation_rules.id"))
+    old_params: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    new_params: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    suggestion: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    llm_interaction_id: Mapped[int | None] = mapped_column(
+        BigInteger, ForeignKey("llm_interactions.id")
+    )
+    created_at: Mapped[datetime] = mapped_column(server_default=text("now()"))
+    approved_at: Mapped[datetime | None]
+    rejected_at: Mapped[datetime | None]
+    reverted_at: Mapped[datetime | None]

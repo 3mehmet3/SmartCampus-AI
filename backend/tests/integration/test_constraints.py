@@ -22,14 +22,36 @@ async def test_invalid_device_type_rejected(db_session):
     db_session.add(
         Device(
             classroom_id=classroom.id,
-            code="T901-FAN-1",
-            name="Vantilatör",
-            device_type="fan",
+            code="T901-HEAT-1",
+            name="Isıtıcı",
+            device_type="heater",
             rated_power_w=50,
         )
     )
     with pytest.raises(IntegrityError, match="ck_devices_device_type_valid"):
         await db_session.flush()
+
+
+async def test_fan_device_accepted(db_session):
+    classroom = await _make_classroom(db_session)
+    db_session.add(
+        Device(
+            classroom_id=classroom.id,
+            code="T901-FAN-1",
+            name="Vantilatör",
+            device_type="fan",
+            rated_power_w=1.8,
+        )
+    )
+    await db_session.flush()
+
+
+async def test_mode_sensor_accepted(db_session):
+    classroom = await _make_classroom(db_session)
+    db_session.add(
+        Sensor(classroom_id=classroom.id, code="T901-MODE-1", sensor_type="mode", unit="bool")
+    )
+    await db_session.flush()
 
 
 async def test_duplicate_reading_rejected(db_session):

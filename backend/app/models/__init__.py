@@ -1,6 +1,6 @@
-"""SQLAlchemy models for all 12 tables (architecture.md §5)."""
+"""SQLAlchemy models: the 12 tables of architecture.md §5 and rule_changes."""
 
-from app.models.automation import AutomationDecision, AutomationRule
+from app.models.automation import AutomationDecision, AutomationRule, RuleChange
 from app.models.base import Base
 from app.models.classroom import Classroom
 from app.models.device import Device, DeviceStateHistory, ManualOverride
@@ -21,6 +21,7 @@ __all__ = [
     "LLMInteraction",
     "ManualOverride",
     "OccupancyPeriod",
+    "RuleChange",
     "Schedule",
     "Sensor",
     "SensorReading",

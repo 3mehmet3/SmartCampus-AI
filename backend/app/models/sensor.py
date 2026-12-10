@@ -24,7 +24,7 @@ class Sensor(Base):
     __tablename__ = "sensors"
     __table_args__ = (
         CheckConstraint(
-            "sensor_type IN ('motion', 'temperature', 'light', 'humidity', 'power')",
+            "sensor_type IN ('motion', 'temperature', 'light', 'humidity', 'power', 'mode')",
             name="sensor_type_valid",
         ),
         CheckConstraint("stale_after_s > 0", name="stale_after_positive"),

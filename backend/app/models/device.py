@@ -24,7 +24,7 @@ class Device(Base):
     __tablename__ = "devices"
     __table_args__ = (
         CheckConstraint(
-            "device_type IN ('light', 'ac', 'projector', 'other')", name="device_type_valid"
+            "device_type IN ('light', 'fan', 'ac', 'projector', 'other')", name="device_type_valid"
         ),
         CheckConstraint("rated_power_w >= 0", name="rated_power_nonnegative"),
         CheckConstraint("min_toggle_interval_s >= 0", name="min_toggle_nonnegative"),

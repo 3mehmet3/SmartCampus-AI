@@ -21,6 +21,7 @@ EXPECTED_TABLES = {
     "device_state_history",
     "energy_consumption",
     "llm_interactions",
+    "rule_changes",
 }
 
 
