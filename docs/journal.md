@@ -6,8 +6,8 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2'nin commit'leri bitti (gerçek LLM ile `story` koşusu yapılmadı), 3'ün commit'leri bitti (kabul kriteri 2 ve 3 işaretlendi; 1, `docker compose up` denenemediği için açık). V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `4a8bbbb docs: run steps for phase 3 demo`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2'nin commit'leri bitti ve dört kabul kriteri testleriyle işaretlendi ("tek komut döngü" yalnızca sahte LLM ile doğrulandı; gerçek LLM ile `story` koşusu yapılmadı), 3'ün commit'leri bitti (kabul kriteri 2 ve 3 işaretlendi; 1, `docker compose up` denenemediği için açık). V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Son commit (main):** `431b229 docs: windows commands in run steps`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
 - **Faz 1 durumu:** commit 1–14 main'de. Faz 1 bitti.
 - **Faz 2 durumu:** commit 1–11 ve V16 düzeltmesi main'de. `python -m simulator story` ve `revert <id>` çalışıyor; anahtarsız koşu "Öneri üretilemedi (disabled)" ile biter.
 - **Faz 3 durumu:** commit 1–11 main'de. Docker'sız uçtan uca denendi (yerel PostgreSQL 16 + uvicorn + `simulator http`). Docker imajı (commit 10) bu bilgisayarda denenemedi.
@@ -61,6 +61,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-11 — Harun (Claude, doküman: Faz 2 kriterleri, Windows komutları)
+- **Yapılan:** `d51b0d0 docs: check phase 2 acceptance criteria`: requirements.md'deki Faz 2'nin dört kriteri, onları doğrulayan testlerin adlarıyla işaretlendi (test_story, test_advisor, test_validate, test_rule_changes: 23 test geçti). "Tek komut döngü" yalnızca sahte LLM ile doğrulandı (`test_story_runs_full_loop_with_scripted_llm`); gerçek LLM denemesinden sonra kesinleşecek. Aralık dışı değer sahte LLM üzerinden, menü dışı parametre ve bağlam dışı sayı ise LLM çıktısı biçimindeki JSON'un doğrudan doğrulayıcıya verildiği testlerle sınanıyor; kriterin yanına bu yazıldı. `431b229 docs: windows commands in run steps`: README'deki her çalıştırma bloğunun yanına PowerShell karşılığı (`.venv\Scripts\python`, `$env:INGEST_API_KEY`, `$env:OPENROUTER_API_KEY`, PowerShell 5.1'de `&&` yerine `;`, test komutları). Kod dosyalarına dokunulmadı.
+- **Karar:** Yok.
+- **Sıradaki:** Harun: gerçek LLM anahtarıyla `story`; geçerse Faz 2'nin "tek komut döngü" notu kaldırılır. Mehmet: commit 10'un Docker imajını denemek (Faz 3 kabul kriteri 1).
+- **Engel:** Docker bu bilgisayarda çalışmıyor (WSL2), Emin'den güç değerleri (V6), Buse'den buton çizelgesi (F1-07), V14.
 
 ### 2026-12-10 — Harun (Claude, Faz 3 commit 1–7, 10, 11)
 - **Yapılan:** `80891eb docs: journal, harun takes phase 3 commits 1-7, 10, 11`, `5a48aae feat: migration for fan, mode and rule_changes`, `41f4755 feat: seed from model config`, `30b5676 feat: settings for ingest key and llm`, `5816c58 feat: room snapshot from db and decision logging`, `9d89e74 feat: ingest readings endpoint`, `b1630ab feat: read apis for rooms, decisions, metrics and comparison`, `0c5b3ab feat: advisor endpoints for explain, suggestions and rule changes`, `7f10551 build: copy core packages into api image`, `4a8bbbb docs: run steps for phase 3 demo`. Her commit'te `ruff check` temiz, unit + integration 126/126 (yerel PostgreSQL 16, Docker yok). Migration elle yazıldı; `alembic check` fark yok; boş veritabanında `downgrade -1` + `upgrade head` çalıştı (veride fan cihazı varken downgrade, eski CHECK'ler geri yüklenemediği için bilerek durur). Uçtan uca (Docker'sız): `alembic upgrade head`, seed, `uvicorn app.main:app`, `python -m simulator http --speed 0` (4320 paket, 69 120 okuma, ret yok) ve `--speed 600`. HTTP yolunun 22 kararı çevrimdışı akıllı koşunun 22 kararıyla birebir aynı; canlı enerji 18,11 Wh. Dashboard tarayıcıda: odalar canlı değişiyor (ör. Koridor dolu/ışık açık → boş/ışık kapalı), son kararlar, "Neden?" (anahtarsız, şablon), "Öneri iste" → "Öneri üretilemedi", üç sütunlu karşılaştırma. Onay akışı: bekleyen bir R05 önerisi (lux_on_below 300 → 250) veritabanına elle yazıldı (sunucuda LLM anahtarı yok), dashboard'dan Onaylandı; `rule_changes.approved_at` doldu, R05 v2 oldu, sonraki pakette lux 270'te ışık açılmadı, lux 200'de R05 `lux_on_below: 250` ile açtı.
