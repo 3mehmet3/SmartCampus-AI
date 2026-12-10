@@ -87,10 +87,10 @@ Faz 2 bitince tek bir komutla projenin bütün hikâyesi oynatılabilir: simüla
 
 Kabul kriterleri:
 
-- [ ] Tek komut şu döngüyü çalıştırır: koşu, öneri, onay, ikinci koşu, karşılaştırma tablosu.
-- [ ] Mock LLM ile yazılan testler şunları reddeder: aralık dışı değer, menüde olmayan parametre, bağlamda olmayan sayı.
-- [ ] API anahtarı yokken açıklama şablonla gelir, öneri "üretilemedi" olarak döner ve program çökmez.
-- [ ] Onaylanan bir öneri geri alındığında parametre eski değerine döner.
+- [x] Tek komut şu döngüyü çalıştırır: koşu, öneri, onay, ikinci koşu, karşılaştırma tablosu. Test: `test_story_runs_full_loop_with_scripted_llm` (`python -m simulator story` komutunun çağırdığı `story()`). Yalnızca sahte LLM ile doğrulandı; gerçek LLM denemesinden sonra kesinleşecek.
+- [x] Mock LLM ile yazılan testler şunları reddeder: aralık dışı değer, menüde olmayan parametre, bağlamda olmayan sayı. Testler: `test_suggestions_split_accepted_and_rejected` (sahte LLM, aralık dışı), `test_rejects_out_of_range`, `test_rejects_param_not_in_menu`, `test_rejects_evidence_value_not_in_context`, `test_rejects_number_in_rationale` (LLM çıktısı biçimindeki JSON doğrudan doğrulayıcıya verilir), `test_explanation_with_unknown_number_falls_back_to_template` (sahte LLM, açıklamada bağlamda olmayan sayı).
+- [x] API anahtarı yokken açıklama şablonla gelir, öneri "üretilemedi" olarak döner ve program çökmez. Testler: `test_no_key_explanation_is_template`, `test_no_key_suggestions_unavailable`, `test_story_without_key_completes`.
+- [x] Onaylanan bir öneri geri alındığında parametre eski değerine döner. Testler: `test_revert_restores_old_params`, `test_story_runs_full_loop_with_scripted_llm` (story durumu üzerinden `revert`).
 
 Ücretsiz modelde dakikada 20, günde 50 istek sınırı var. Geliştirme sırasında testler mock LLM ile koşulur, gerçek model sadece elle denemede kullanılır.
 
