@@ -51,10 +51,10 @@ Faz 1 bitince, akıllı ve manuel mod aynı senaryoda koşulup karşılaştırı
 
 Kabul kriterleri:
 
-- [ ] `--mode smart` ve `--mode manual` ile aynı senaryo ve aynı seed çalışır, iki metrik JSON dosyası üretilir.
-- [ ] Aynı komut iki kez çalıştırıldığında aynı sayılar çıkar.
-- [ ] Çekirdek birim testleri geçer: durum geçişleri, unknown durumu, histerezis, override ve manuel mod.
-- [ ] Metrik JSON'unda hatalı kapatma sayısı sıfırdan farklı en az bir oda vardır, yani senaryo bu durumu gerçekten üretiyordur.
+- [x] `--mode smart` ve `--mode manual` ile aynı senaryo ve aynı seed çalışır, iki metrik JSON dosyası üretilir.
+- [x] Aynı komut iki kez çalıştırıldığında aynı sayılar çıkar.
+- [x] Çekirdek birim testleri geçer: durum geçişleri, unknown durumu, histerezis, override ve manuel mod.
+- [x] Metrik JSON'unda hatalı kapatma sayısı sıfırdan farklı en az bir oda vardır, yani senaryo bu durumu gerçekten üretiyordur.
 
 ## Faz 2: AI döngüsü (11–12 Aralık)
 

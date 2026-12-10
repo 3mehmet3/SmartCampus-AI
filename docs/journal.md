@@ -6,16 +6,16 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 kısmen bitti (commit 14 kaldı), 2 kısmen bitti. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `e8d103b feat: offline simulator with ground truth`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
-- **Faz 1 durumu:** commit 1–13 main'de. Kalan: 14 (`simulator/__main__.py`).
-- **Faz 2 durumu:** commit 1–7, 11 ve V16 düzeltmesi main'de. Commit 8–10 simülatöre bağlı, yapılmadı; `simulator.offline.run` artık main'de, kurallar parametre olarak verilebiliyor.
+- **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2 kısmen bitti. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Son commit (main):** `64fb907 feat: simulator cli with smart and manual modes`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Faz 1 durumu:** commit 1–14 main'de. Faz 1 bitti.
+- **Faz 2 durumu:** commit 1–7, 11 ve V16 düzeltmesi main'de. Commit 8–10 yapılmadı; artık başlayabilir (`simulator.offline.run` ve `simulator/__main__.py` main'de).
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta | Faz 2 commit 8 (`simulator/context.py`) başlayabilir; 9 ve 10 (`simulator/story.py`, `__main__.py`) Faz 1 commit 14 main'e girince |
-| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta | Faz 3 |
-| Faz 1 kalanı | Mehmet | Oturum 2 bitti (commit 11) | Oturum 3: commit 14 (CLI, `test_smart_and_manual_write_metrics_json`), demo koşusu, Faz 1 kapanışı |
+| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta | Faz 2 commit 8–10 (`simulator/context.py`, `story.py`, `__main__.py`'ye `story` ve `revert`); hepsi başlayabilir |
+| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta | Faz 3 İz B (commit 7–9); 7, Faz 2 commit 8'i bekler |
+| Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta (Faz 1 oturum 3 bitti) | Faz 3 commit 1–6 (migration, seed, ayarlar, DB'den snapshot ve karar kaydı, ingest, okuma API'leri); Harun'un onayı alınacak |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -60,6 +60,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-10 — Mehmet (Claude, Faz 1 oturum 3)
+- **Yapılan:** `64fb907 feat: simulator cli with smart and manual modes`. `python -m simulator run --mode smart|manual [--scenario] [--seed] [--out] [--chart]`; varsayılanlar `simulator/scenarios/demo.json`, seed 42, `runs/<senaryo>-<mode>-<seed>`, senaryonun yanındaki `<ad>.manual.json`. Alt komutlar argparse subparser'ıyla; giriş noktası `main(argv) -> int`, Harun `story` ve `revert`'i yanına ekleyebilir. Çizelge yer tutucuysa stderr'e uyarı yazılır. `ruff check` temiz, unit testler 83/83. Demo, CLI ile seed 42, iki kez koşuldu; `metrics.json`, `decisions.jsonl` ve `ground_truth.csv` iki koşuda bayt bayt aynı: akıllı 18,11 Wh, hatalı kapatma 1 (AMFI-LED-1, R01, 10:14:50), boşken açık 40,7 dk, 22 açma-kapama; manuel 54,45 Wh, hatalı kapatma 0, boşken açık 757,0 dk, 11 açma-kapama; tasarruf %66,7 (`compare`). Manuel koşu "demo.manual.json is a placeholder chart" uyarısı verdi; manuel sayılar ve tasarruf yer tutucu çizelgeye göre. Faz 1 kabul kriterleri işaretlendi: (1) `test_smart_and_manual_write_metrics_json` ve demo koşusu, (2) `test_same_seed_same_metrics`, `test_cli_same_args_same_metrics_json` ve demo çıktılarının karşılaştırılması, (3) plan §5'teki 14 çekirdek testi (`test_occupancy.py`, `test_engine.py`), (4) `test_demo_scenario_produces_false_off` ve demo koşusu (AMFI 1). Not: `ruff format --check .` bu oturumdan önce de `advisor/client.py` ve ilk alembic migration'ında başarısızdı; kapsam dışı olduğu için dokunulmadı.
+- **Karar:** Yeni V kararı yok. CLI ayrıntıları commit mesajında. Mehmet Faz 3 commit 1–6'yı (İz A'nın Faz 3 dosyaları) alıyor; Harun Faz 2 commit 8–10 ve Faz 3 İz B (commit 7–9) ile devam ediyor. Bölüşüm Harun'un onayını bekliyor.
+- **Sıradaki:** Harun: Faz 2 commit 8–10. Mehmet: Harun onaylarsa Faz 3 commit 1–6.
+- **Engel:** Emin'den güç değerleri (V6), Buse'den buton çizelgesi (F1-07; manuel sonuçlar yer tutucuya göre), V14.
 
 ### 2026-12-10 — Mehmet (Claude, Faz 1 oturum 2)
 - **Yapılan:** `e8d103b feat: offline simulator with ground truth`. `simulator.offline.run(scenario, mode, seed, out=None, *, campus, rules, chart)` → `RunResult(report, steps, decisions)`; `out` verilirse `metrics.json`, `ground_truth.csv`, `decisions.jsonl` yazılır. `ruff check` temiz, unit testler 79/79. Demo, seed 42 (manuel çizelge yer tutucu): akıllı 18,11 Wh, hatalı kapatma 1 (AMFI 10:14:50), boşken açık 40,7 dk; manuel 54,45 Wh, hatalı kapatma 0, boşken açık 757,0 dk; tasarruf %66,7.
