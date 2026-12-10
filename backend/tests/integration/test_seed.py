@@ -26,11 +26,9 @@ async def test_seed_twice_is_idempotent(db_session):
     second = await seed(db_session)
     await db_session.flush()
 
-    assert first == {"classrooms": 3, "devices": 6, "sensors": 9, "rules": 6}
-    assert second == {"classrooms": 0, "devices": 0, "sensors": 0, "rules": 0}
+    assert first == {"classrooms": 4, "devices": 6, "sensors": 16, "schedules": 3, "rules": 4}
+    assert second == {"classrooms": 0, "devices": 0, "sensors": 0, "schedules": 0, "rules": 0}
     assert await _counts(db_session) == counts_after_first
 
-    rule = await db_session.scalar(
-        select(AutomationRule).where(AutomationRule.code == "R03_SCHEDULED_NO_SHOW")
-    )
-    assert rule.params == {"no_show_grace_min": 15}
+    rule = await db_session.scalar(select(AutomationRule).where(AutomationRule.code == "R01"))
+    assert rule.params["by_room"] == {"KORIDOR": {"vacancy_timeout_min": 3}}
