@@ -13,8 +13,8 @@ Her çalışma oturumunun sonunda güncellenir.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta | Faz 2 commit 8–10 (`simulator/context.py`, `story.py`, `__main__.py`'ye `story` ve `revert`); hepsi başlayabilir |
-| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta | Faz 3 İz B (commit 7–9); 7, Faz 2 commit 8'i bekler |
+| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Faz 2 commit 8 (`simulator/context.py`) push ediliyor | Faz 2 commit 9–10 (`story.py`, `__main__.py`'ye `story` ve `revert`) |
+| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta | Faz 3 İz B (commit 7–9) |
 | Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta (Faz 1 oturum 3 bitti) | Faz 3 commit 1–6 (migration, seed, ayarlar, DB'den snapshot ve karar kaydı, ingest, okuma API'leri); Harun'un onayı alınacak |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
