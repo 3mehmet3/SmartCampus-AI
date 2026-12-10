@@ -25,6 +25,15 @@ cd backend && python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
 INGEST_API_KEY=<same key> .venv/bin/python -m simulator http --speed 60
 ```
 
+On Windows (PowerShell), the last two lines are:
+
+```powershell
+cd backend; py -3.12 -m venv .venv; .venv\Scripts\pip install -e ".[dev]"
+$env:INGEST_API_KEY = "<same key>"; .venv\Scripts\python -m simulator http --speed 60
+```
+
+`$env:` sets the variable for the current PowerShell window only; `copy .env.example .env` replaces `cp`.
+
 Open http://localhost:8000/ for the dashboard. It refreshes every 3 s and shows:
 
 - the four rooms with occupancy, light and fan state
@@ -45,6 +54,16 @@ uvicorn app.main:app --port 8000
 INGEST_API_KEY=<same key> python -m simulator http --speed 60
 ```
 
+On Windows (PowerShell, from `backend\`; Windows PowerShell 5.1 has no `&&`, use `;`):
+
+```powershell
+.venv\Scripts\alembic upgrade head; .venv\Scripts\python -m scripts.seed
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+$env:INGEST_API_KEY = "<same key>"; .venv\Scripts\python -m simulator http --speed 60
+```
+
+Run uvicorn and the simulator in two separate windows.
+
 Offline (no database, from `backend/`):
 
 ```sh
@@ -53,11 +72,14 @@ python -m simulator story                   # runs, LLM suggestions with e/h, be
 python -m simulator revert <id>             # undo an approved suggestion from the story
 ```
 
+On Windows, use `.venv\Scripts\python` in place of `python` (for example `.venv\Scripts\python -m simulator story`). For a real LLM in `story`, set the key first: `$env:OPENROUTER_API_KEY = "<key>"`.
+
 Tests (from `backend/`):
 
 - `python -m pytest tests/unit` needs no database.
 - `python -m pytest tests/integration` needs PostgreSQL on localhost:5432 with user `smartcampus`, and creates `smartcampus_test` itself.
 - No test calls a real LLM.
+- On Windows: `.venv\Scripts\python -m pytest tests\unit` and `.venv\Scripts\python -m pytest tests\integration`.
 
 ## Folder map
 
