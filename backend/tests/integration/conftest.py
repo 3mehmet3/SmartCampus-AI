@@ -4,11 +4,15 @@ import asyncio
 from collections.abc import AsyncIterator
 
 import asyncpg
+import httpx
 import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
+from app.core.db import get_session
+from app.main import app
+from scripts.seed import seed
 from tests.conftest import TEST_DATABASE_URL
 
 
@@ -43,3 +47,29 @@ async def db_session() -> AsyncIterator[AsyncSession]:
         yield session
         await session.rollback()
     await engine.dispose()
+
+
+@pytest.fixture
+async def session() -> AsyncIterator[AsyncSession]:
+    """One outer transaction; the API's commits become savepoints and everything rolls back."""
+    engine = create_async_engine(TEST_DATABASE_URL)
+    async with engine.connect() as conn:
+        await conn.begin()
+        s = AsyncSession(bind=conn, join_transaction_mode="create_savepoint")
+        await seed(s)
+        yield s
+        await s.close()
+        await conn.rollback()
+    await engine.dispose()
+
+
+@pytest.fixture
+async def client(session) -> AsyncIterator[httpx.AsyncClient]:
+    async def override() -> AsyncIterator[AsyncSession]:
+        yield session
+
+    app.dependency_overrides[get_session] = override
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
+        yield c
+    app.dependency_overrides.clear()

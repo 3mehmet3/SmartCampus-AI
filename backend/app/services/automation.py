@@ -60,7 +60,7 @@ async def run_room(
             select(Device).where(Device.classroom_id == classroom.id).order_by(Device.code)
         )
     )
-    lecture = in_lecture(await _lectures(session, classroom, now), now, TIMEZONE)
+    lecture = in_lecture(await lectures_on(session, classroom, now), now, TIMEZONE)
 
     open_period = await session.scalar(
         select(OccupancyPeriod).where(
@@ -92,11 +92,11 @@ async def run_room(
     snapshot = RoomSnapshot(
         room_code=classroom.code,
         now=now,
-        mode=await _mode(session, sensors.get("mode"), now),
+        mode=await room_mode(session, sensors.get("mode"), now),
         in_lecture=lecture,
         occupancy=occupancy,
-        lux=await _fresh_value(session, sensors.get("light"), now),
-        temperature_c=await _fresh_value(session, sensors.get("temperature"), now),
+        lux=await fresh_value(session, sensors.get("light"), now),
+        temperature_c=await fresh_value(session, sensors.get("temperature"), now),
         devices=tuple(
             [
                 DeviceSnapshot(
@@ -155,7 +155,7 @@ async def run_room(
     return rows
 
 
-async def _lectures(session: AsyncSession, classroom: Classroom, now: datetime) -> list[Lecture]:
+async def lectures_on(session: AsyncSession, classroom: Classroom, now: datetime) -> list[Lecture]:
     day = now.astimezone(ZoneInfo(TIMEZONE)).date()
     schedules = await session.scalars(
         select(Schedule).where(
@@ -179,7 +179,9 @@ async def _motion_samples(
     return [MotionSample(r.measured_at, r.value >= 0.5) for r in (latest, motion) if r]
 
 
-async def _latest(session: AsyncSession, sensor: Sensor, now: datetime) -> SensorReading | None:
+async def latest_reading(
+    session: AsyncSession, sensor: Sensor, now: datetime
+) -> SensorReading | None:
     return await session.scalar(
         select(SensorReading)
         .where(SensorReading.sensor_id == sensor.id, SensorReading.measured_at <= now)
@@ -188,15 +190,15 @@ async def _latest(session: AsyncSession, sensor: Sensor, now: datetime) -> Senso
     )
 
 
-async def _fresh_value(session: AsyncSession, sensor: Sensor | None, now: datetime) -> float | None:
-    reading = await _latest(session, sensor, now) if sensor else None
+async def fresh_value(session: AsyncSession, sensor: Sensor | None, now: datetime) -> float | None:
+    reading = await latest_reading(session, sensor, now) if sensor else None
     if reading is None or now - reading.measured_at > timedelta(seconds=sensor.stale_after_s):
         return None
     return reading.value
 
 
-async def _mode(session: AsyncSession, sensor: Sensor | None, now: datetime) -> Mode:
-    reading = await _latest(session, sensor, now) if sensor else None
+async def room_mode(session: AsyncSession, sensor: Sensor | None, now: datetime) -> Mode:
+    reading = await latest_reading(session, sensor, now) if sensor else None
     return "manual" if reading is not None and reading.value < 0.5 else "smart"
 
 

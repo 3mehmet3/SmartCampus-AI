@@ -1,10 +1,12 @@
 """SmartCampus AI backend entry point."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
-from app.api.v1 import health, ingest
+from app.api.v1 import health, ingest, status
 from app.core.config import get_settings
 from app.core.db import dispose_engine
 
@@ -19,3 +21,5 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="SmartCampus AI", version="0.1.0", lifespan=lifespan)
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(ingest.router, prefix="/api/v1")
+app.include_router(status.router, prefix="/api/v1")
+app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="dashboard")

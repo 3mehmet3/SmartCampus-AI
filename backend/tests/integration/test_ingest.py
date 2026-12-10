@@ -1,49 +1,15 @@
 """POST /api/v1/ingest/readings against real PostgreSQL, rolled back after each test."""
 
-from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 
-import httpx
-import pytest
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
-from app.core.db import get_session
-from app.main import app
 from app.models import AutomationDecision, Device, SensorReading
-from scripts.seed import seed
 from smartcore.engine import ENGINE_VERSION
-from tests.conftest import TEST_DATABASE_URL
 
 KEY = {"X-Device-Key": "test-ingest-key"}
 # Thursday 2026-12-17 10:00 Istanbul: no lecture anywhere
 T0 = datetime(2026, 12, 17, 7, 0, tzinfo=UTC)
-
-
-@pytest.fixture
-async def session() -> AsyncIterator[AsyncSession]:
-    """One outer transaction; the API's commits become savepoints and everything rolls back."""
-    engine = create_async_engine(TEST_DATABASE_URL)
-    async with engine.connect() as conn:
-        await conn.begin()
-        s = AsyncSession(bind=conn, join_transaction_mode="create_savepoint")
-        await seed(s)
-        yield s
-        await s.close()
-        await conn.rollback()
-    await engine.dispose()
-
-
-@pytest.fixture
-async def client(session) -> AsyncIterator[httpx.AsyncClient]:
-    async def override() -> AsyncIterator[AsyncSession]:
-        yield session
-
-    app.dependency_overrides[get_session] = override
-    transport = httpx.ASGITransport(app=app)
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as c:
-        yield c
-    app.dependency_overrides.clear()
 
 
 def packet(at: datetime, room: str = "AMFI", motion: int = 1, lux: float = 120, mode: int = 1):
