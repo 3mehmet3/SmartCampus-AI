@@ -6,16 +6,16 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 kısmen bitti (commit 11 ve 14 kaldı), 2 kısmen bitti. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `e0fda50 feat: metrics and savings from step records`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
-- **Faz 1 durumu:** commit 1–10, 12, 13 main'de. Kalan: 11 (`simulator/offline.py`) ve 14 (`simulator/__main__.py`).
-- **Faz 2 durumu:** commit 1–7, 11 ve V16 düzeltmesi main'de. Commit 8–10 simülatöre bağlı, yapılmadı.
+- **Faz:** 1 kısmen bitti (commit 14 kaldı), 2 kısmen bitti. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Son commit (main):** `e8d103b feat: offline simulator with ground truth`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Faz 1 durumu:** commit 1–13 main'de. Kalan: 14 (`simulator/__main__.py`).
+- **Faz 2 durumu:** commit 1–7, 11 ve V16 düzeltmesi main'de. Commit 8–10 simülatöre bağlı, yapılmadı; `simulator.offline.run` artık main'de, kurallar parametre olarak verilebiliyor.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta | Faz 2 commit 8 (`simulator/context.py`), 9 ve 10 (`simulator/story.py`, `__main__.py`); Faz 1 commit 11 ve 14 main'e girince |
+| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta | Faz 2 commit 8 (`simulator/context.py`) başlayabilir; 9 ve 10 (`simulator/story.py`, `__main__.py`) Faz 1 commit 14 main'e girince |
 | B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta | Faz 3 |
-| Faz 1 kalanı | Mehmet | Oturum 1 bitti (commit 3, 9) | Oturum 2: commit 11 (çevrimdışı simülatör, ground truth, `test_demo_scenario_produces_false_off`). Oturum 3: commit 14 (CLI), demo koşusu, Faz 1 kapanışı |
+| Faz 1 kalanı | Mehmet | Oturum 2 bitti (commit 11) | Oturum 3: commit 14 (CLI, `test_smart_and_manual_write_metrics_json`), demo koşusu, Faz 1 kapanışı |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -60,6 +60,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-10 — Mehmet (Claude, Faz 1 oturum 2)
+- **Yapılan:** `e8d103b feat: offline simulator with ground truth`. `simulator.offline.run(scenario, mode, seed, out=None, *, campus, rules, chart)` → `RunResult(report, steps, decisions)`; `out` verilirse `metrics.json`, `ground_truth.csv`, `decisions.jsonl` yazılır. `ruff check` temiz, unit testler 79/79. Demo, seed 42 (manuel çizelge yer tutucu): akıllı 18,11 Wh, hatalı kapatma 1 (AMFI 10:14:50), boşken açık 40,7 dk; manuel 54,45 Wh, hatalı kapatma 0, boşken açık 757,0 dk; tasarruf %66,7.
+- **Karar:** Yeni V kararı yok. Ayrıntılar commit mesajında: oda modeline giden `light_on` bir önceki adımın durumudur (iki modda da); manuel mod çizelge ister, doluluk ve motor çalışmaz ama sensör çekimleri aynı kalır; bastırılmış karar, aynı cihazda bir önceki adımda aynı (aksiyon, suppressed_by) bastırılmışsa kaydedilmez. Plandaki `test_smart_and_manual_write_metrics_json` CLI bayraklarıyla ilgili olduğu için commit 14'e bırakıldı.
+- **Sıradaki:** Oturum 3: Faz 1 commit 14 (`simulator/__main__.py`), demo koşusu, Faz 1 kapanışı. Harun Faz 2 commit 8'e başlayabilir.
+- **Engel:** Emin'den güç değerleri (V6), Buse'den buton çizelgesi (F1-07; manuel sonuçlar yer tutucuya göre), V14.
 
 ### 2026-12-10 — Mehmet (Claude, Faz 1 oturum 1)
 - **Yapılan:** `592e7f9 chore: ignore simulation runs`, `e0fda50 feat: metrics and savings from step records`. `ruff check` temiz, unit testler 72/72. Yerel dallardaki eski `70dcc38` ve `95e3cd7` bu clone'da yoktu; ikisi main üzerinde baştan yazıldı, eskileri kullanılmayacak.
