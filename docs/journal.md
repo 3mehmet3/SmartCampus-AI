@@ -6,16 +6,16 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2 kısmen bitti. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `64fb907 feat: simulator cli with smart and manual modes`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2'nin commit'leri bitti (gerçek LLM ile `story` koşusu yapılmadı). V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Son commit (main):** `555d1df feat: story command with approve prompt and revert`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
 - **Faz 1 durumu:** commit 1–14 main'de. Faz 1 bitti.
-- **Faz 2 durumu:** commit 1–7, 11 ve V16 düzeltmesi main'de. Commit 8–10 yapılmadı; artık başlayabilir (`simulator.offline.run` ve `simulator/__main__.py` main'de).
+- **Faz 2 durumu:** commit 1–11 ve V16 düzeltmesi main'de. `python -m simulator story` ve `revert <id>` çalışıyor; anahtarsız koşu "Öneri üretilemedi (disabled)" ile biter.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Faz 2 commit 8 (`simulator/context.py`) push ediliyor | Faz 2 commit 9–10 (`story.py`, `__main__.py`'ye `story` ve `revert`) |
-| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta | Faz 3 İz B (commit 7–9) |
-| Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta (Faz 1 oturum 3 bitti) | Faz 3 commit 1–6 (migration, seed, ayarlar, DB'den snapshot ve karar kaydı, ingest, okuma API'leri); Harun'un onayı alınacak |
+| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 2 commit 8–10 main'de | Faz 3 commit 1–6 Mehmet'te |
+| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 3 commit 7 Mehmet'in 1–6'sını bekliyor | Faz 3 commit 7 (`services/advisor.py`, `api/v1/advisor.py`) Mehmet'in 1–6'sı main'e girince; 8 (`simulator/http.py`) ve 9 (`static/index.html`) plan §4'e göre §2.5 şekillerine karşı önceden yazılabilir, Harun'un kararı bekleniyor |
+| Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta (Faz 1 oturum 3 bitti) | Faz 3 commit 1–6 (migration, seed, ayarlar, DB'den snapshot ve karar kaydı, ingest, okuma API'leri); onaylandı |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -60,6 +60,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-10 — Harun (Claude, Faz 2 commit 8–10)
+- **Yapılan:** `c4d09f8 docs: journal, harun on phase 2 commit 8 locally`, `3387cd1 feat: suggestion context from metrics and params`, `d61f15c feat: before/after comparison table`, `555d1df feat: story command with approve prompt and revert`. `ruff check` temiz, unit testler 91/91. `simulator/context.py`: `suggestion_context(metrics, rules)` ve `decision_record(decision, evaluated_at, decision_id)`. `simulator/story.py`: `before_after` (manuel, akıllı önce, akıllı sonra; `compare`), `comparison_table`, `story` (e/h onayı), `revert_change`; durum `runs/rules.json` ve `runs/rule_changes.json`'da. `__main__.py`'ye `story` ve `revert <id>` eklendi; manuel çizelge yükleme `manual_chart`'a taşındı (Mehmet'in uyarısı aynen kaldı). Anahtarsız demo koşusu: tablo (manuel 54,45 Wh, akıllı 18,11 Wh, %66,7) ve "Öneri üretilemedi (disabled)".
+- **Karar:** Yeni V kararı yok. Faz 3 bölüşümü onaylandı (Harun): Mehmet commit 1–6, Harun 7–9. Plandan sapmalar: `test_story.py`'de plan dışı testler (`test_before_after_table_has_three_columns_and_savings`, `test_same_seed_same_table`, `test_story_rejected_suggestion_keeps_params`, `test_cli_revert_unknown_change`) ve `test_context.py`'de `test_decision_record_from_offline_decision`. Testteki öneri `lecture_vacancy_timeout_min`'i değiştirir: ders dışında R07 (5 dk) R01'in boşluk süresinden önce tetiklendiği için `vacancy_timeout_min` değişikliği sayıları oynatmıyor. `tests/fakes.py`'deki `record_from` artık `decision_record`'un aynısı; birleştirilmedi.
+- **Sıradaki:** Faz 3 commit 7, Mehmet'in commit 1–6'sı main'e girince. Commit 8 ve 9'un önceden yazılması Harun'un kararını bekliyor.
+- **Engel:** Faz 3 commit 1–6 (Mehmet), Emin'den güç değerleri (V6), Buse'den buton çizelgesi (F1-07), V14.
 
 ### 2026-12-10 — Mehmet (Claude, Faz 1 oturum 3)
 - **Yapılan:** `64fb907 feat: simulator cli with smart and manual modes`. `python -m simulator run --mode smart|manual [--scenario] [--seed] [--out] [--chart]`; varsayılanlar `simulator/scenarios/demo.json`, seed 42, `runs/<senaryo>-<mode>-<seed>`, senaryonun yanındaki `<ad>.manual.json`. Alt komutlar argparse subparser'ıyla; giriş noktası `main(argv) -> int`, Harun `story` ve `revert`'i yanına ekleyebilir. Çizelge yer tutucuysa stderr'e uyarı yazılır. `ruff check` temiz, unit testler 83/83. Demo, CLI ile seed 42, iki kez koşuldu; `metrics.json`, `decisions.jsonl` ve `ground_truth.csv` iki koşuda bayt bayt aynı: akıllı 18,11 Wh, hatalı kapatma 1 (AMFI-LED-1, R01, 10:14:50), boşken açık 40,7 dk, 22 açma-kapama; manuel 54,45 Wh, hatalı kapatma 0, boşken açık 757,0 dk, 11 açma-kapama; tasarruf %66,7 (`compare`). Manuel koşu "demo.manual.json is a placeholder chart" uyarısı verdi; manuel sayılar ve tasarruf yer tutucu çizelgeye göre. Faz 1 kabul kriterleri işaretlendi: (1) `test_smart_and_manual_write_metrics_json` ve demo koşusu, (2) `test_same_seed_same_metrics`, `test_cli_same_args_same_metrics_json` ve demo çıktılarının karşılaştırılması, (3) plan §5'teki 14 çekirdek testi (`test_occupancy.py`, `test_engine.py`), (4) `test_demo_scenario_produces_false_off` ve demo koşusu (AMFI 1). Not: `ruff format --check .` bu oturumdan önce de `advisor/client.py` ve ilk alembic migration'ında başarısızdı; kapsam dışı olduğu için dokunulmadı.
