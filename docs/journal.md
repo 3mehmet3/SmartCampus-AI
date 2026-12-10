@@ -6,15 +6,16 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 kısmen bitti, 2 kısmen bitti. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `b7d7954 docs: journal entry for harun phase 2 session`. `harun/phase2` main'e fast-forward ile birleştirildi. Bundan sonra ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Faz:** 1 kısmen bitti (commit 11 ve 14 kaldı), 2 kısmen bitti. V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Son commit (main):** `e0fda50 feat: metrics and savings from step records`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Faz 1 durumu:** commit 1–10, 12, 13 main'de. Kalan: 11 (`simulator/offline.py`) ve 14 (`simulator/__main__.py`).
 - **Faz 2 durumu:** commit 1–7, 11 ve V16 düzeltmesi main'de. Commit 8–10 simülatöre bağlı, yapılmadı.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 2 commit 1–2 main'de | Faz 2 commit 8 (`simulator/context.py`), 9 ve 10 (`simulator/story.py`, `__main__.py`); Faz 1 commit 11 ve 14 main'e girince |
-| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 2 commit 3–7, 11 ve V16 düzeltmesi main'de | Faz 3 |
-| Faz 1 kalanı | Mehmet | Faz 1 commit 3 ve 9 kendi yerel dallarında (`70dcc38`, `95e3cd7`), push edilmedi | Commit 3 ve 9'u main üzerine rebase edip push etmek, sonra Faz 1 commit 11 ve 14 |
+| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta | Faz 2 commit 8 (`simulator/context.py`), 9 ve 10 (`simulator/story.py`, `__main__.py`); Faz 1 commit 11 ve 14 main'e girince |
+| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta | Faz 3 |
+| Faz 1 kalanı | Mehmet | Oturum 1 bitti (commit 3, 9) | Oturum 2: commit 11 (çevrimdışı simülatör, ground truth, `test_demo_scenario_produces_false_off`). Oturum 3: commit 14 (CLI), demo koşusu, Faz 1 kapanışı |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -59,6 +60,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-10 — Mehmet (Claude, Faz 1 oturum 1)
+- **Yapılan:** `592e7f9 chore: ignore simulation runs`, `e0fda50 feat: metrics and savings from step records`. `ruff check` temiz, unit testler 72/72. Yerel dallardaki eski `70dcc38` ve `95e3cd7` bu clone'da yoktu; ikisi main üzerinde baştan yazıldı, eskileri kullanılmayacak.
+- **Karar:** Yeni V kararı yok. Metrik ayrıntıları (V5'in uygulanışı, commit mesajında): her odanın ilk adımı başlangıç kabul edilir ve açma-kapama saymaz; ground truth'u eksik adımı olan odada ve toplamda `false_off_count` `null` olur; toplamlar yuvarlamadan önce toplanır; tasarruf % raporlardaki yuvarlanmış toplam Wh'den hesaplanır, manuel Wh 0 ise `null` olur. Faz 1 kalanı üç oturuma bölündü: (1) commit 3 ve 9, (2) commit 11, (3) commit 14 ve kapanış.
+- **Sıradaki:** Oturum 2: Faz 1 commit 11 (`simulator/offline.py`).
+- **Engel:** Emin'den güç değerleri (V6), Buse'den buton çizelgesi (F1-07), V14.
 
 ### 2026-12-09 — Harun (Claude, Faz 2)
 - **Yapılan:** Dal `harun/phase2`. `ea8f2cf docs: journal, harun on phase 2 and drop proposal prefix from v13`, `2ce9076 feat: parameter menu with dependent bounds`, `39df4a7 feat: rule change approve, reject and revert`, `ec751ff build: httpx as runtime dependency, tzdata, package discovery`, `077ef29 feat: openrouter client with fallback, timeout, cache and budget`, `982d0db feat: suggestion and explanation validators with number grounding`, `26646bb feat: turkish template explanations`, `8a90391 feat: explanation and suggestion services`, `9501a3d docs: llm variables in env example`, `2798258 feat: ground suggestion text in metrics and params only`. Her commit'te `ruff check` temiz, unit testler geçti (son durumda 64/64); testler ağa ve gerçek LLM'e gitmez. main'e birleştirilmedi.
