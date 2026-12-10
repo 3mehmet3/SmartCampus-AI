@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from simulator.__main__ import main
 from simulator.manual import load_chart, states_at
 from simulator.offline import run
 from simulator.scenario import load_scenario
@@ -156,3 +157,57 @@ def test_rules_are_a_parameter_and_repeated_suppression_logged_once(tmp_path):
     ]
     assert (fan[2].at - fan[0].at).total_seconds() == 300
     assert fan[0].decision.params["min_toggle_interval_s"] == 300
+
+
+def write_mini(tmp_path, placeholder=False):
+    scenario_path = write_json(tmp_path / "mini.json", MINI)
+    write_json(tmp_path / "mini.manual.json", {**CHART, "placeholder": placeholder})
+    return scenario_path
+
+
+def cli_run(mode, scenario_path, out, seed=7):
+    args = ["run", "--mode", mode, "--scenario", str(scenario_path), "--seed", str(seed)]
+    return main([*args, "--out", str(out)])
+
+
+def test_smart_and_manual_write_metrics_json(tmp_path):
+    scenario_path = write_mini(tmp_path)
+    assert cli_run("smart", scenario_path, tmp_path / "smart") == 0
+    assert cli_run("manual", scenario_path, tmp_path / "manual") == 0
+
+    smart = json.loads((tmp_path / "smart" / "metrics.json").read_text(encoding="utf-8"))
+    manual = json.loads((tmp_path / "manual" / "metrics.json").read_text(encoding="utf-8"))
+    assert (smart["mode"], manual["mode"]) == ("smart", "manual")
+    assert smart["scenario"] == manual["scenario"] == "mini"
+    assert smart["seed"] == manual["seed"] == 7
+    assert manual["total"]["energy_wh_estimated"] > 0
+
+
+def test_cli_same_args_same_metrics_json(tmp_path):
+    scenario_path = write_mini(tmp_path)
+    cli_run("smart", scenario_path, tmp_path / "a")
+    cli_run("smart", scenario_path, tmp_path / "b")
+    a = (tmp_path / "a" / "metrics.json").read_bytes()
+    assert a == (tmp_path / "b" / "metrics.json").read_bytes()
+
+
+def test_cli_default_chart_and_out(tmp_path, monkeypatch, capsys):
+    (tmp_path / "scenarios").mkdir()
+    scenario_path = write_mini(tmp_path / "scenarios", placeholder=True)
+    monkeypatch.chdir(tmp_path)
+    assert main(["run", "--mode", "manual", "--scenario", str(scenario_path)]) == 0
+
+    out = tmp_path / "runs" / "mini-manual-42"
+    metrics = json.loads((out / "metrics.json").read_text(encoding="utf-8"))
+    assert metrics["seed"] == 42
+    assert metrics["total"]["toggle_count"] == 3
+    captured = capsys.readouterr()
+    assert "placeholder" in captured.err
+    assert f"out: {Path('runs', 'mini-manual-42')}" in captured.out
+
+
+def test_cli_manual_without_chart_fails(tmp_path, capsys):
+    scenario_path = write_json(tmp_path / "mini.json", MINI)
+    assert cli_run("manual", scenario_path, tmp_path / "out") == 2
+    assert "mini.manual.json" in capsys.readouterr().err
+    assert not (tmp_path / "out").exists()
