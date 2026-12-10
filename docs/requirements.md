@@ -112,8 +112,8 @@ Faz 3, Faz 1–2'deki çekirdeği değiştirmeden Kasım'da kurulan veritabanı 
 Kabul kriterleri:
 
 - [ ] `docker compose up` ve simülatörün HTTP modu çalıştırıldığında dashboard'da bir oda boşalınca ışığı kapanır.
-- [ ] Dashboard'dan onaylanan bir öneri rule_changes tablosunda bir satır oluşturur ve sonraki kararlar yeni parametreyle verilir.
-- [ ] Mevcut testlere ek olarak ingest ve onay akışı için entegrasyon testleri geçer.
+- [x] Dashboard'dan onaylanan bir öneri rule_changes tablosunda bir satır oluşturur ve sonraki kararlar yeni parametreyle verilir.
+- [x] Mevcut testlere ek olarak ingest ve onay akışı için entegrasyon testleri geçer.
 
 ## Faz 4: Gerçek oda (opsiyonel, 14–15 Aralık)
 
