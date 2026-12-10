@@ -4,30 +4,77 @@ SmartCampus AI is an energy-management system for a school building. A determini
 
 ## Status
 
-Phase 1–2 of [docs/architecture.md](docs/architecture.md) are done: project skeleton, 12-table PostgreSQL schema, Alembic migration, idempotent seed, tests.
+Phases follow [docs/requirements.md](docs/requirements.md):
 
-## How to run
+- **Phase 1** (offline simulation) and **Phase 2** (AI loop on the command line) are done.
+- **Phase 3** (database, API, dashboard) is done and tested against PostgreSQL 16 without Docker. The Docker image has not been built yet.
+- **Phase 4** (real room) is optional.
+
+## How to run the Phase 3 demo
+
+Start from an empty database. A database seeded before Phase 3 still holds the old sample classrooms (B-201…), and the dashboard would list them next to the four model rooms.
 
 ```sh
-cp .env.example .env            # fill in values; .env is never committed
-docker compose up -d --build    # starts postgres:16 and the API
-docker compose exec api alembic upgrade head   # create the schema
-docker compose exec api python -m scripts.seed # classrooms + devices + sensors + rules
-curl http://localhost:8000/api/v1/health       # {"status":"ok","db":"ok"}
-cd backend && python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]" && .venv/bin/python -m pytest
+cp .env.example .env              # set INGEST_API_KEY to any long random string;
+                                  # OPENROUTER_API_KEY is optional (templates without it)
+docker compose down -v            # drop the old database volume: start empty
+docker compose up -d --build      # postgres:16 and the API; compose passes INGEST_API_KEY
+docker compose exec api alembic upgrade head
+docker compose exec api python -m scripts.seed      # 4 rooms, 6 devices, 16 sensors, 4 rules
+cd backend && python3.12 -m venv .venv && .venv/bin/pip install -e ".[dev]"
+INGEST_API_KEY=<same key> .venv/bin/python -m simulator http --speed 60
 ```
+
+Open http://localhost:8000/ for the dashboard. It refreshes every 3 s and shows:
+
+- the four rooms with occupancy, light and fan state
+- the latest decisions, each with "Neden?" for an explanation
+- suggestion cards with Onayla and Reddet
+- the manual vs smart comparison
+
+`--speed 60` plays one simulated minute per second. `--speed 0` sends the whole day at once.
+
+Without Docker, against a local PostgreSQL:
+
+1. Put `DATABASE_URL` and `INGEST_API_KEY` in `backend/.env`. Settings read `.env` from the working directory.
+2. Run from `backend/`:
+
+```sh
+alembic upgrade head && python -m scripts.seed
+uvicorn app.main:app --port 8000
+INGEST_API_KEY=<same key> python -m simulator http --speed 60
+```
+
+Offline (no database, from `backend/`):
+
+```sh
+python -m simulator run --mode smart        # also --mode manual; writes runs/<scenario>-<mode>-<seed>/
+python -m simulator story                   # runs, LLM suggestions with e/h, before/after table
+python -m simulator revert <id>             # undo an approved suggestion from the story
+```
+
+Tests (from `backend/`):
+
+- `python -m pytest tests/unit` needs no database.
+- `python -m pytest tests/integration` needs PostgreSQL on localhost:5432 with user `smartcampus`, and creates `smartcampus_test` itself.
+- No test calls a real LLM.
 
 ## Folder map
 
 ```
-backend/app/main.py      FastAPI app and lifespan
+backend/smartcore/       pure core: occupancy, rule engine, params, menu, rule changes, metrics, campus.json
+backend/advisor/         OpenRouter client, validators, Turkish templates, explain and suggest
+backend/simulator/       scenario, offline run, story and revert, HTTP mode, CLI
+backend/app/main.py      FastAPI app, routers and the dashboard at /
 backend/app/core/        settings (pydantic-settings) and async DB engine
-backend/app/api/v1/      routers; only /health exists in Phase 1-2
-backend/app/models/      SQLAlchemy models for the 12 tables
-backend/migrations/      Alembic (async template), single initial migration
-backend/scripts/seed.py  idempotent seed data
+backend/app/api/v1/      health, ingest, rooms/decisions/metrics/comparison, LLM and rule changes
+backend/app/services/    automation (snapshot, engine, logging), ingest, metrics, advisor
+backend/app/static/      single-page dashboard
+backend/app/models/      SQLAlchemy models: 12 tables plus rule_changes
+backend/migrations/      Alembic: initial schema, then fan/mode/rule_changes
+backend/scripts/seed.py  idempotent seed from smartcore/campus.json
 backend/tests/           unit (no DB) and integration (real PostgreSQL)
-docs/                    architecture report and documentation references
+docs/                    requirements, implementation plan, architecture, journal
 simulate.py              early prototype: schedule-vs-occupancy kWh comparison
 data/                    classroom fixtures used by simulate.py
 ```
