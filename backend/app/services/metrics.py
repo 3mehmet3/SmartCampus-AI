@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.models import Classroom, Device, DeviceStateHistory, SensorReading
 from app.services.automation import load_rules, rule_config
 from simulator.manual import load_chart
+from simulator.offline import run
 from simulator.scenario import load_scenario
 from simulator.story import before_after
 from smartcore.campus import load_campus
@@ -21,6 +22,7 @@ STEP_S = 10
 DEMO = Path(__file__).resolve().parents[2] / "simulator" / "scenarios" / "demo.json"
 DEMO_SEED = 42
 _comparison_cache: dict[tuple, ComparisonReport] = {}
+_smart_cache: dict[tuple, MetricsReport] = {}
 
 
 async def latest_time(session: AsyncSession) -> datetime | None:
@@ -94,6 +96,21 @@ async def comparison(session: AsyncSession) -> ComparisonReport:
     if key not in _comparison_cache:
         _comparison_cache[key] = await asyncio.to_thread(_compare, current)
     return _comparison_cache[key]
+
+
+async def demo_smart_report(session: AsyncSession) -> MetricsReport:
+    """Demo scenario, seed 42, smart mode with the current database rules (suggestion context)."""
+    current = [rule_config(r) for r in await load_rules(session)]
+    key = tuple((r.code, r.version) for r in current)
+    if key not in _smart_cache:
+        _smart_cache[key] = await asyncio.to_thread(_smart, current)
+    return _smart_cache[key]
+
+
+def _smart(current: list[RuleConfig]) -> MetricsReport:
+    campus = load_campus()
+    scenario = load_scenario(DEMO, campus.timezone)
+    return run(scenario, "smart", DEMO_SEED, campus=campus, rules=current).report
 
 
 def _compare(current: list[RuleConfig]) -> ComparisonReport:

@@ -1,0 +1,186 @@
+"""AI endpoints against real PostgreSQL with a scripted LLM (no network)."""
+
+import json
+from datetime import date, timedelta
+
+import pytest
+from sqlalchemy import select
+
+from advisor.client import OpenRouterClient
+from app.main import app
+from app.models import AutomationDecision, AutomationRule, LLMInteraction
+from app.models import RuleChange as RuleChangeRow
+from app.services.advisor import get_llm_client
+from app.services.metrics import DEMO, DEMO_SEED
+from simulator.offline import run
+from simulator.scenario import load_scenario
+from smartcore.campus import load_campus
+from tests.fakes import ScriptedLLM
+from tests.integration.test_ingest import T0, packet, post
+
+CAMPUS = load_campus()
+DEMO_TOTAL = run(load_scenario(DEMO, CAMPUS.timezone), "smart", DEMO_SEED, campus=CAMPUS).report[
+    "total"
+]
+
+
+def lux_suggestion(param: str, current: float, proposed: float) -> dict:
+    return {
+        "rule_code": "R05",
+        "room_code": None,
+        "param": param,
+        "current_value": current,
+        "proposed_value": proposed,
+        "rationale": "Gün ışığı yeterliyken lambalar gereksiz açılıyor.",
+        "evidence": [
+            {
+                "metric": "energy_wh_estimated",
+                "room_code": "TOTAL",
+                "value": DEMO_TOTAL["energy_wh_estimated"],
+            }
+        ],
+        "expected_effect": "Enerji tüketimi azalır.",
+    }
+
+
+@pytest.fixture
+def llm():
+    scripted = ScriptedLLM(
+        json.dumps(
+            {
+                "suggestions": [
+                    lux_suggestion("lux_on_below", 300, 250),
+                    lux_suggestion("lux_off_above", 500, 450),
+                ]
+            },
+            ensure_ascii=False,
+        )
+    )
+    app.dependency_overrides[get_llm_client] = lambda: scripted
+    return scripted
+
+
+async def suggest(client) -> list[int]:
+    body = (await client.post("/api/v1/llm/suggestions")).json()
+    return [c["id"] for c in body["rule_changes"]]
+
+
+async def r05(session) -> AutomationRule:
+    rule = await session.scalar(select(AutomationRule).where(AutomationRule.code == "R05"))
+    await session.refresh(rule)
+    return rule
+
+
+async def test_suggestions_create_pending_rule_changes_and_log_interaction(client, session, llm):
+    body = (await client.post("/api/v1/llm/suggestions")).json()
+
+    assert (body["status"], body["message"], body["rejected"]) == ("ok", None, [])
+    assert [c["suggestion"]["param"] for c in body["rule_changes"]] == [
+        "lux_on_below",
+        "lux_off_above",
+    ]
+    interaction = await session.get(LLMInteraction, body["interaction_id"])
+    assert (interaction.capability, interaction.status, interaction.output_source) == (
+        "recommendation",
+        "success",
+        "llm",
+    )
+    assert set(interaction.context) == {"metrics", "params", "menu"}
+    assert interaction.context["metrics"]["scenario"] == "demo"
+    rows = list(await session.scalars(select(RuleChangeRow).order_by(RuleChangeRow.id)))
+    assert [r.llm_interaction_id for r in rows] == [interaction.id] * 2
+    assert rows[0].new_params["lux_on_below"] == 250
+    assert rows[0].approved_at is None
+
+    pending = (await client.get("/api/v1/rule-changes")).json()
+    assert {c["status"] for c in pending} == {"pending"}
+    assert set(pending[0]) == {
+        "id", "rule_code", "status", "suggestion", "approved_at", "reverted_at",
+    }
+    [(_, user, _)] = llm.calls
+    assert "readings" not in user
+
+
+async def test_approve_updates_params_and_next_decision_uses_them(client, session, llm):
+    first, _ = await suggest(client)
+    body = (await client.post(f"/api/v1/rule-changes/{first}/approve")).json()
+
+    assert (body["status"], body["rule_code"], body["version"]) == ("approved", "R05", 2)
+    assert body["params"]["lux_on_below"] == 250
+    assert (await r05(session)).params["lux_on_below"] == 250
+
+    desired = (await post(client, packet(T0, lux=270))).json()["desired_state"]
+    assert desired["AMFI-LED-1"] == "off"
+    await post(client, packet(T0, room="SINIF", lux=200))
+    decision = await session.scalar(select(AutomationDecision))
+    assert decision.rule_params["lux_on_below"] == 250
+
+
+async def test_reject_leaves_params(client, session, llm):
+    first, _ = await suggest(client)
+    body = (await client.post(f"/api/v1/rule-changes/{first}/reject")).json()
+
+    assert (body["status"], body["version"]) == ("rejected", 1)
+    rule = await r05(session)
+    assert (rule.params["lux_on_below"], rule.version) == (300, 1)
+    assert (await client.post(f"/api/v1/rule-changes/{first}/approve")).status_code == 409
+    statuses = {c["id"]: c["status"] for c in (await client.get(
+        "/api/v1/rule-changes", params={"status": "all"}
+    )).json()}
+    assert statuses[first] == "rejected"
+
+
+async def test_revert_restores_params(client, session, llm):
+    first, _ = await suggest(client)
+    await client.post(f"/api/v1/rule-changes/{first}/approve")
+    body = (await client.post(f"/api/v1/rule-changes/{first}/revert")).json()
+
+    assert (body["status"], body["version"], body["params"]["lux_on_below"]) == (
+        "approved",
+        3,
+        300,
+    )
+    [change] = [
+        c
+        for c in (await client.get("/api/v1/rule-changes", params={"status": "approved"})).json()
+        if c["id"] == first
+    ]
+    assert change["reverted_at"] is not None
+    assert (await client.post(f"/api/v1/rule-changes/{first}/revert")).status_code == 409
+
+
+async def test_approve_stale_returns_409(client, session, llm):
+    first, second = await suggest(client)
+    assert (await client.post(f"/api/v1/rule-changes/{first}/approve")).status_code == 200
+
+    response = await client.post(f"/api/v1/rule-changes/{second}/approve")
+
+    assert response.status_code == 409
+    rule = await r05(session)
+    assert (rule.params["lux_off_above"], rule.version) == (500, 2)
+    assert (await client.post("/api/v1/rule-changes/999999/approve")).status_code == 404
+
+
+async def test_explain_without_key_returns_template_and_logs(client, session):
+    no_key = OpenRouterClient(None, "m", [], 5, 40, lambda: date(2026, 12, 17))
+    app.dependency_overrides[get_llm_client] = lambda: no_key
+    await post(client, packet(T0))
+    await post(client, packet(T0 + timedelta(minutes=11), motion=0, lux=420))
+    decisions = (await client.get("/api/v1/decisions")).json()
+
+    body = (await client.post(f"/api/v1/llm/explain/{decisions[0]['id']}")).json()
+
+    assert (body["decision_id"], body["output_source"], body["model"]) == (
+        decisions[0]["id"],
+        "template",
+        None,
+    )
+    assert body["explanation"]["summary"]
+    interaction = await session.get(LLMInteraction, body["interaction_id"])
+    assert (interaction.capability, interaction.status, interaction.output_source) == (
+        "decision_explanation",
+        "disabled",
+        "template",
+    )
+    assert interaction.decision_id == decisions[0]["id"]
+    assert (await client.post("/api/v1/llm/explain/999999")).status_code == 404
