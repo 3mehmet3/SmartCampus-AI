@@ -1,11 +1,15 @@
 import argparse
 import asyncio
+import os
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import httpx
+
 from advisor.client import client_from_env
+from simulator.http import run_http
 from simulator.manual import ButtonChart, load_chart
 from simulator.offline import run
 from simulator.scenario import Scenario, load_scenario
@@ -82,6 +86,30 @@ def cmd_revert(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_http(args: argparse.Namespace) -> int:
+    api_key = os.environ.get("INGEST_API_KEY")
+    if not api_key:
+        print("error: INGEST_API_KEY is not set", file=sys.stderr)
+        return 2
+    campus = load_campus()
+    scenario = load_scenario(args.scenario, campus.timezone)
+
+    async def send() -> None:
+        async with httpx.AsyncClient(base_url=args.url, timeout=10) as client:
+            result = await run_http(scenario, args.seed, campus, client, api_key, args.speed)
+        print(
+            f"packets: {result.packets} accepted: {result.accepted} "
+            f"duplicates: {result.duplicates} rejected: {len(result.rejected)}"
+        )
+
+    try:
+        asyncio.run(send())
+    except httpx.HTTPError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def _now() -> datetime:
     return datetime.now(UTC)
 
@@ -111,6 +139,15 @@ def build_parser() -> argparse.ArgumentParser:
     revert_parser.add_argument("change_id", type=int)
     revert_parser.add_argument("--state", type=Path, default=STATE_DIR, help="default: runs")
     revert_parser.set_defaults(func=cmd_revert)
+
+    http_parser = commands.add_parser("http", help="send the scenario to the ingest endpoint")
+    http_parser.add_argument("--url", default="http://localhost:8000")
+    http_parser.add_argument("--scenario", type=Path, default=DEFAULT_SCENARIO)
+    http_parser.add_argument("--seed", type=int, default=42)
+    http_parser.add_argument(
+        "--speed", type=float, default=60, help="simulated seconds per real second; 0: no wait"
+    )
+    http_parser.set_defaults(func=cmd_http)
     return parser
 
 
