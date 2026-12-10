@@ -4,6 +4,9 @@ WORKDIR /app
 
 COPY pyproject.toml ./
 COPY app ./app
+COPY smartcore ./smartcore
+COPY advisor ./advisor
+COPY simulator ./simulator
 RUN pip install --no-cache-dir .
 
 COPY alembic.ini ./
