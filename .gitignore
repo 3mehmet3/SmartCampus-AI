@@ -21,3 +21,6 @@ build/
 .vscode/
 *.swp
 .DS_Store
+
+# Simulation output
+runs/
