@@ -13,9 +13,9 @@ Her çalışma oturumunun sonunda güncellenir.
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
-| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 2 commit 8–10 main'de | Faz 3 commit 1–6 Mehmet'te |
-| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 3 commit 8 ve 9 main'de (§2.5 şekillerine karşı) | Faz 3 commit 7 (`services/advisor.py`, `api/v1/advisor.py`, `main.py`'ye advisor router satırı) Mehmet'in 1–6'sı main'e girince |
-| Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta (Faz 1 oturum 3 bitti) | Faz 3 commit 1–6 (migration, seed, ayarlar, DB'den snapshot ve karar kaydı, ingest, okuma API'leri); onaylandı |
+| A (çekirdek, migration, ingest, okuma API'leri) | Harun | Faz 3 commit 1–6, 10, 11 (Mehmet'in onayıyla Harun'a geçti) | Faz 3 kapanışı, uçtan uca deneme (Docker'sız) |
+| B (simülatör, metrikler, LLM, dashboard) | Harun | Faz 3 commit 7 (8 ve 9 main'de) | Faz 3 kapanışı |
+| Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta. Faz 3 commit 1–7, 10, 11 Harun'a devredildi (Mehmet onayladı) | Faz 3 commit 10'un Docker imajını denemek |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
