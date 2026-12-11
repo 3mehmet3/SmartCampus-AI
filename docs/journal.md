@@ -7,7 +7,7 @@
 Her çalışma oturumunun sonunda güncellenir.
 
 - **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2'nin commit'leri bitti ve dört kabul kriteri testleriyle işaretlendi ("tek komut döngü" yalnızca sahte LLM ile doğrulandı; gerçek LLM ile `story` koşusu yapılmadı), 3'ün commit'leri bitti ve üç kabul kriteri işaretlendi (1, Mehmet'in bilgisayarında Docker ile doğrulandı, 2026-12-11). V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `docs: journal entry for mehmet docker check` (bu kayıt; öncesi `15db949`). Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Son commit (main):** `406e574 feat: reject empty ingest key`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
 - **Faz 1 durumu:** commit 1–14 main'de. Faz 1 bitti.
 - **Faz 2 durumu:** commit 1–11 ve V16 düzeltmesi main'de. `python -m simulator story` ve `revert <id>` çalışıyor; anahtarsız koşu "Öneri üretilemedi (disabled)" ile biter.
 - **Faz 3 durumu:** commit 1–11 main'de. Docker'sız uçtan uca denendi (yerel PostgreSQL 16 + uvicorn + `simulator http`). Docker imajı (commit 10) Mehmet'in bilgisayarında denendi ve çalışıyor (2026-12-11). Açık: compose `INGEST_API_KEY` tanımsızken boş anahtar geçiriyor, boş `X-Device-Key` kabul ediliyor (bkz. 2026-12-11 Mehmet kaydı).
@@ -61,6 +61,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-11 — Harun (Claude, boş ingest anahtarı)
+- **Yapılan:** `406e574 feat: reject empty ingest key`: Mehmet'in Docker denemesinde bulduğu açık kapatıldı. `ingest_api_key` boş ya da yalnızca boşluksa geçersiz; uygulama açılışta "missing or invalid environment variable(s): INGEST_API_KEY" hatasıyla duruyor (uvicorn ile `INGEST_API_KEY=""` denendi). `docker-compose.yml`: `${INGEST_API_KEY:?INGEST_API_KEY must be set}`; anahtar tanımsızsa `docker compose up` baştan durur (Docker bu bilgisayarda olmadığı için compose tarafı denenmedi). Yeni test: `test_empty_ingest_key_exits_with_clear_error` ("" ve "   "). `ruff check` temiz, unit + integration 128/128.
+- **Karar:** Yok.
+- **Sıradaki:** Mehmet: istenirse compose'un anahtarsız `up`'ta durduğunu Docker'da görmek. Harun: gerçek LLM anahtarıyla `story`.
+- **Engel:** Emin'den güç değerleri (V6), Buse'den buton çizelgesi (F1-07), V14.
 
 ### 2026-12-11 — Mehmet (Claude, Faz 3 Docker denemesi)
 - **Yapılan:** Kod değişmedi. Faz 3 kabul kriteri 1 Docker ile doğrulandı ve requirements.md'de işaretlendi (Mehmet onayladı). Adımlar: `INGEST_API_KEY=<rastgele> docker compose up -d --build` (imaj kuruldu), `docker compose exec api alembic upgrade head` (05433e3c3623 → 0df88d6a66ae), `docker compose exec api python -m scripts.seed` (4/6/16/3/4), konteynerde `/api/v1/health` ok, `/` (dashboard) 200, `/comparison` 54,45 / 18,11 / 18,11 Wh. Ardından `simulator http --speed 600`: 4320 paket, 69 120 okuma kabul, tekrar 0, ret 0; koşu sırasında `/rooms` örneklendi, KORIDOR (dolu/ışık açık → boş/ışık kapalı) ve AMFI aynı geçişi yaptı; DB'de R01 turn_off kararları (KORIDOR 6, AMFI 1). Canlı metrik 18,11 Wh, 22 açma-kapama (çevrimdışı akıllı koşuyla aynı). Dashboard tarayıcıda açıldı: dört oda, son kararlar, öneri paneli, üç sütunlu karşılaştırma. Geliştirme veritabanı (`smartcampus`) başlangıçta boştu (tablo yoktu), `down -v` gerekmedi; şimdi demo koşusunun verisi duruyor. Main'de unit 98/98, integration 28/28, `ruff check` temiz.
