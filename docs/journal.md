@@ -6,17 +6,17 @@
 
 Her çalışma oturumunun sonunda güncellenir.
 
-- **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2'nin commit'leri bitti ve dört kabul kriteri testleriyle işaretlendi ("tek komut döngü" yalnızca sahte LLM ile doğrulandı; gerçek LLM ile `story` koşusu yapılmadı), 3'ün commit'leri bitti (kabul kriteri 2 ve 3 işaretlendi; 1, `docker compose up` denenemediği için açık). V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `431b229 docs: windows commands in run steps`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2'nin commit'leri bitti ve dört kabul kriteri testleriyle işaretlendi ("tek komut döngü" yalnızca sahte LLM ile doğrulandı; gerçek LLM ile `story` koşusu yapılmadı), 3'ün commit'leri bitti ve üç kabul kriteri işaretlendi (1, Mehmet'in bilgisayarında Docker ile doğrulandı, 2026-12-11). V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
+- **Son commit (main):** `docs: journal entry for mehmet docker check` (bu kayıt; öncesi `15db949`). Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
 - **Faz 1 durumu:** commit 1–14 main'de. Faz 1 bitti.
 - **Faz 2 durumu:** commit 1–11 ve V16 düzeltmesi main'de. `python -m simulator story` ve `revert <id>` çalışıyor; anahtarsız koşu "Öneri üretilemedi (disabled)" ile biter.
-- **Faz 3 durumu:** commit 1–11 main'de. Docker'sız uçtan uca denendi (yerel PostgreSQL 16 + uvicorn + `simulator http`). Docker imajı (commit 10) bu bilgisayarda denenemedi.
+- **Faz 3 durumu:** commit 1–11 main'de. Docker'sız uçtan uca denendi (yerel PostgreSQL 16 + uvicorn + `simulator http`). Docker imajı (commit 10) Mehmet'in bilgisayarında denendi ve çalışıyor (2026-12-11). Açık: compose `INGEST_API_KEY` tanımsızken boş anahtar geçiriyor, boş `X-Device-Key` kabul ediliyor (bkz. 2026-12-11 Mehmet kaydı).
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
 | A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 3 commit 1–6, 10, 11 main'de | Faz 4 (opsiyonel) ya da sunum provası |
 | B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 3 commit 7–9 main'de | Gerçek LLM anahtarıyla `story` ve dashboard'dan öneri denemesi |
-| Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta. Faz 3 commit 1–7, 10, 11 Harun'a devredildi (Mehmet onayladı) | Faz 3 commit 10'un Docker imajını denemek |
+| Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta. Docker denemesi bitti, Faz 3 kabul kriteri 1 işaretlendi | Sunum provası ya da Faz 4 (opsiyonel); boş ingest anahtarı açığını Harun'la konuşmak |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -61,6 +61,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-11 — Mehmet (Claude, Faz 3 Docker denemesi)
+- **Yapılan:** Kod değişmedi. Faz 3 kabul kriteri 1 Docker ile doğrulandı ve requirements.md'de işaretlendi (Mehmet onayladı). Adımlar: `INGEST_API_KEY=<rastgele> docker compose up -d --build` (imaj kuruldu), `docker compose exec api alembic upgrade head` (05433e3c3623 → 0df88d6a66ae), `docker compose exec api python -m scripts.seed` (4/6/16/3/4), konteynerde `/api/v1/health` ok, `/` (dashboard) 200, `/comparison` 54,45 / 18,11 / 18,11 Wh. Ardından `simulator http --speed 600`: 4320 paket, 69 120 okuma kabul, tekrar 0, ret 0; koşu sırasında `/rooms` örneklendi, KORIDOR (dolu/ışık açık → boş/ışık kapalı) ve AMFI aynı geçişi yaptı; DB'de R01 turn_off kararları (KORIDOR 6, AMFI 1). Canlı metrik 18,11 Wh, 22 açma-kapama (çevrimdışı akıllı koşuyla aynı). Dashboard tarayıcıda açıldı: dört oda, son kararlar, öneri paneli, üç sütunlu karşılaştırma. Geliştirme veritabanı (`smartcampus`) başlangıçta boştu (tablo yoktu), `down -v` gerekmedi; şimdi demo koşusunun verisi duruyor. Main'de unit 98/98, integration 28/28, `ruff check` temiz.
+- **Karar:** Yeni V kararı yok. Bu oturumun başında Harun'un devrini görmeden Faz 3 commit 1–6'yı yerelde ikinci kez yazmıştım; main'e girmedi, yerel `mehmet/phase3-alt` dalında duruyor (push edilmedi). O dal yüzünden `smartcampus_test` başka bir migration revizyonunda kalmıştı; silindi, testler yeniden oluşturdu.
+- **Sıradaki:** Harun (İz A dosyaları): `docker-compose.yml` `INGEST_API_KEY` tanımsızken `""` geçiriyor; `ingest_api_key` boş `SecretStr`'i kabul ettiği için uygulama açılıyor ve `X-Device-Key: ` (boş) başlıklı istek 202 alıyor (yanlış anahtar 401). Öneri: boş anahtarı reddetmek (açılışta dur ya da ingest 503) veya compose'ta `${INGEST_API_KEY:?}`. Not: demo senaryosunda R01'in varsayılan `vacancy_timeout_min` değeri (10, 30 ya da 3) hiçbir metriği değiştirmiyor, ders dışında R07'nin 5 dakikası önce kapatıyor; AI bu parametreyi önerirse karşılaştırmada etki görünmez. Mehmet: sunum provası ya da Faz 4.
+- **Engel:** Emin'den güç değerleri (V6), Buse'den buton çizelgesi (F1-07), V14.
 
 ### 2026-12-11 — Harun (Claude, doküman: Faz 2 kriterleri, Windows komutları)
 - **Yapılan:** `d51b0d0 docs: check phase 2 acceptance criteria`: requirements.md'deki Faz 2'nin dört kriteri, onları doğrulayan testlerin adlarıyla işaretlendi (test_story, test_advisor, test_validate, test_rule_changes: 23 test geçti). "Tek komut döngü" yalnızca sahte LLM ile doğrulandı (`test_story_runs_full_loop_with_scripted_llm`); gerçek LLM denemesinden sonra kesinleşecek. Aralık dışı değer sahte LLM üzerinden, menü dışı parametre ve bağlam dışı sayı ise LLM çıktısı biçimindeki JSON'un doğrudan doğrulayıcıya verildiği testlerle sınanıyor; kriterin yanına bu yazıldı. `431b229 docs: windows commands in run steps`: README'deki her çalıştırma bloğunun yanına PowerShell karşılığı (`.venv\Scripts\python`, `$env:INGEST_API_KEY`, `$env:OPENROUTER_API_KEY`, PowerShell 5.1'de `&&` yerine `;`, test komutları). Kod dosyalarına dokunulmadı.

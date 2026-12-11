@@ -111,7 +111,7 @@ Faz 3, Faz 1–2'deki çekirdeği değiştirmeden Kasım'da kurulan veritabanı 
 
 Kabul kriterleri:
 
-- [ ] `docker compose up` ve simülatörün HTTP modu çalıştırıldığında dashboard'da bir oda boşalınca ışığı kapanır.
+- [x] `docker compose up` ve simülatörün HTTP modu çalıştırıldığında dashboard'da bir oda boşalınca ışığı kapanır. Elle doğrulandı (Mehmet, 2026-12-11): `docker compose up -d --build`, konteynerde `alembic upgrade head` ve seed, `simulator http --speed 600`; koşu sırasında KORIDOR ve AMFI boşalınca LED'ler R01 ile söndü, dashboard bunu gösterdi.
 - [x] Dashboard'dan onaylanan bir öneri rule_changes tablosunda bir satır oluşturur ve sonraki kararlar yeni parametreyle verilir.
 - [x] Mevcut testlere ek olarak ingest ve onay akışı için entegrasyon testleri geçer.
 
