@@ -3,7 +3,7 @@
 import sys
 from functools import lru_cache
 
-from pydantic import SecretStr, ValidationError
+from pydantic import SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from advisor.client import DEFAULT_MODEL
@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 30
     llm_daily_request_budget: int = 40
 
+    @field_validator("ingest_api_key")
+    @classmethod
+    def ingest_key_not_empty(cls, value: SecretStr) -> SecretStr:
+        if not value.get_secret_value().strip():
+            raise ValueError("must not be empty")
+        return value
+
     @property
     def fallback_models(self) -> list[str]:
         return [m.strip() for m in self.llm_fallback_models.split(",") if m.strip()]
@@ -35,5 +42,5 @@ def get_settings() -> Settings:
         sys.exit(
             f"Configuration error: missing or invalid environment variable(s): {missing}.\n"
             "Set DATABASE_URL, e.g. postgresql+asyncpg://smartcampus:smartcampus@localhost:5432/smartcampus,\n"
-            "and INGEST_API_KEY, the shared key devices send in X-Device-Key."
+            "and INGEST_API_KEY (not empty), the shared key devices send in X-Device-Key."
         )

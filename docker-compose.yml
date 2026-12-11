@@ -19,7 +19,7 @@ services:
     build: ./backend
     environment:
       DATABASE_URL: postgresql+asyncpg://smartcampus:smartcampus@db:5432/smartcampus
-      INGEST_API_KEY: ${INGEST_API_KEY}
+      INGEST_API_KEY: ${INGEST_API_KEY:?INGEST_API_KEY must be set}
     ports:
       - "8000:8000"
     depends_on:

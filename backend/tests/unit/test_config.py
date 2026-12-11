@@ -65,3 +65,11 @@ def test_missing_ingest_key_exits_with_clear_error(monkeypatch):
     monkeypatch.setattr(Settings, "model_config", {**Settings.model_config, "env_file": None})
     with pytest.raises(SystemExit, match="INGEST_API_KEY"):
         get_settings()
+
+
+@pytest.mark.parametrize("value", ["", "   "])
+def test_empty_ingest_key_exits_with_clear_error(monkeypatch, value):
+    monkeypatch.setenv("INGEST_API_KEY", value)
+    monkeypatch.setattr(Settings, "model_config", {**Settings.model_config, "env_file": None})
+    with pytest.raises(SystemExit, match="INGEST_API_KEY"):
+        get_settings()
