@@ -7,7 +7,7 @@
 Her çalışma oturumunun sonunda güncellenir.
 
 - **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2'nin commit'leri bitti ve dört kabul kriteri testleriyle işaretlendi ("tek komut döngü" yalnızca sahte LLM ile doğrulandı; gerçek LLM ile `story` koşusu yapılmadı), 3'ün commit'leri bitti ve üç kabul kriteri işaretlendi (1, Mehmet'in bilgisayarında Docker ile doğrulandı, 2026-12-11). V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `474f5e5 feat: suggestion prompt names metrics, rules and lecture timeout`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Son commit (main):** `d1c4b6c feat: single dashboard with live maket, power and experiments`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
 - **Faz 1 durumu:** commit 1–14 main'de. Faz 1 bitti.
 - **Faz 2 durumu:** commit 1–11 ve V16 düzeltmesi main'de. Gerçek modelle denendi (2026-12-12, ücretli `google/gemma-4-26b-a4b-it`): öneri ve açıklama çalışıyor; önerilerin etkisi zayıf (bkz. V17). `python -m simulator story` ve `revert <id>` çalışıyor; anahtarsız koşu "Öneri üretilemedi (disabled)" ile biter.
 - **Faz 3 durumu:** commit 1–11 main'de. Docker'sız uçtan uca denendi (yerel PostgreSQL 16 + uvicorn + `simulator http`). Docker imajı (commit 10) Mehmet'in bilgisayarında denendi ve çalışıyor (2026-12-11). Açık: compose `INGEST_API_KEY` tanımsızken boş anahtar geçiriyor, boş `X-Device-Key` kabul ediliyor (bkz. 2026-12-11 Mehmet kaydı).
@@ -16,7 +16,7 @@ Her çalışma oturumunun sonunda güncellenir.
 |---|---|---|---|
 | A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 3 commit 1–6, 10, 11 main'de | Faz 4 (opsiyonel) ya da sunum provası |
 | B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 3 commit 7–9 main'de | Dashboard'dan gerçek modelle öneri denemesi; V17 onayı |
-| LLM bağlantısı ve prompt | Mehmet | Gerçek model denemesi bitti, prompt v2 main'de | V17 onaylanırsa ölçülmüş öneri ve çok turlu döngü (`simulator/story.py`); Faz 4 (maket hazır) |
+| Maket entegrasyonu ve dashboard | Mehmet | ESP32 köprüsü ve tek dashboard main'de (sahte ESP32 ile denendi) | `Akilli_Bina_YZ.ino` repoya girince `/veri` alan tiplerini doğrulamak; maketi ortak Wi-Fi'ye bağlayıp `ESP32_URL` ile denemek; Claude Design tasarımını `index.html`'e aktarmak; V17 |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -48,6 +48,9 @@ Bu listedeki bir maddeye dayanan kod, madde onaylanmadan yazılmaz. Onaylanan ma
 | V13 | Oda boşken R06 fanı sıcaklığa bakmadan kapatır. `temperature_c` `None` iken R06 yalnızca oda doluyken susar | Plan §2.2 "sıcaklık `None` ise R06 sessiz kalır" diyor, V2 "oda boşsa fanı R06 kapatır" diyor; ikisi boş oda + sıcaklık yok durumunda çelişiyor | Harun, 2026-12-09 |
 | V15 | R07, hiç hareket kaydedilmemişse (`last_motion_at` `None`) `after_hours_timeout_min` süresini dolmuş sayar ve ders dışında cihazları kapatır | V4 "son hareketten geçince" diyor; hiç hareket olmayan durumu söylemiyor | Harun, 2026-12-09 |
 | V16 | Öneri rationale ve expected_effect metnindeki sayılar yalnızca metrik değerleri (rooms ve total), kuralların mevcut parametre değerleri ve proposed_value ile karşılaştırılır. Menü sınırları, tarih/saat, seed ve step_s bu kümeye girmez. Kanıt kontrolü değişmez. | Bağlamın tamamı kullanılınca menü sınırları (30, 600 gibi) her metinde "bağlamda var" sayılıyordu; "%30 tasarruf" reddedilmiyordu | Harun, 2026-12-09 |
+| V18 | Mimari: maketin ESP32'si (Enes'in firmware'i, `Akilli_Bina_YZ.ino`) ışık ve fanları kendisi yönetir (öğrenen doluluk + bulanık mantık, PWM). Backend ESP32'nin `GET /veri`'sini yalnızca okur (komut göndermez, zamanlayıcı yok; dashboard istedikçe en fazla saniyede bir). Tek dashboard backend'dedir, ESP32'nin kendi paneli kullanılmaz. LLM danışman olarak kalır. Onaylanan ayarın ESP32'ye gönderilmesi sonraki adım (firmware'e `ayar` komutu gerekir). Faz 4'ün "ESP32 backend'e POST eder, desired_state uygular" tasarımının yerini alır | Enes'in firmware'i tek başına çalışan bir kontrol sistemi; iki kontrolcü aynı yükleri sürerse çatışır, firmware'i 4 gün kala yeniden yazmak riskli | Mehmet, 2026-12-12 |
+| V19 | Anma güçleri Enes'in INA219 ölçümüdür (12,05 V, 2026-12-12): AMFI LED 2,33 W, SINIF LED 1,27, LAB LED 1,60, KORIDOR LED 3,56, AMFI fan 1,32, LAB fan 1,26. V6'daki güç değerlerinin yerini alır (V6'nın süre ve eşik değerleri geçerli) | Açık soru "LED ve fanların anma güçleri" kapandı | Mehmet, 2026-12-12 |
+| V20 | Proje adı: "IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi". Dashboard başlığı, FastAPI başlığı ve LLM prompt'undaki asistan adı bu (PROMPT_VERSION v3) | Firmware dokümanındaki adla aynı olsun | Mehmet, 2026-12-12 |
 
 ## Kayıtlar
 
@@ -62,6 +65,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-12 — Mehmet (Claude, maket köprüsü ve tek dashboard)
+- **Yapılan:** `c982bab build: pass llm settings to api container` (compose `OPENROUTER_API_KEY` ve `LLM_*`'ı konteynere hiç geçirmiyordu; Docker'da "Neden?" ve "Öneri iste" hep şablon/"üretilemedi" dönüyordu; düzeltme sonrası dashboard'da gerçek modelle açıklama ve 3 öneri alındı). `979e903 feat: measured power ratings from the maket` (V19; demo seed 42: manuel 57,63 Wh, akıllı 15,69 Wh, tasarruf %72,8). `465e5bf feat: read-only esp32 maket bridge` (`GET /api/v1/maket`, `app/services/maket.py`, `ESP32_URL`, `scripts/fake_esp32.py`, `scripts/esp32_veri_sample.json`). `d1c4b6c feat: single dashboard with live maket, power and experiments` (canlı maket, INA219 gücü ve grafik, deney kovaları, öğrenilen doluluk ısı haritası, LLM danışmanı, simülasyon karşılaştırması, kararlar; maket bağlı değilse simülasyon odalarına düşer). `ruff check` temiz, unit 110/110, integration 28/28. Dashboard tarayıcıda sahte ESP32 ile denendi.
+- **Karar:** V18, V19, V20 onaylandı (Mehmet). Kaynak: Enes'in "Akıllı Bina Firmware – Yazılım Ekibi İçin Teknik Doküman" (2026-12-12): ESP32 4 bölgeyi ve 2 fanı PWM ile sürüyor, sensörler yalnızca amfide (PIR HC-SR505, DHT22, TEMT6000 ham ADC), INA219 toplam yükü ölçüyor, `/veri` JSON ve kendi simüle okul haftası var. `esp32_veri_sample.json` dokümandaki alan listesinden kuruldu, firmware kaynağından değil; alan tipleri (`dolu`/`gorunen` bool mu, yüzdeler 0–100 mü) `.ino` ile doğrulanmalı. Dashboard görsel tasarımı Claude Design ile yapılacak (Mehmet); prompt'ta önerinin yanında "simülasyonda ölçülen etki" alanı var (V17'ye bağlı). Harun bu işlerde yok.
+- **Sıradaki:** `.ino` repoya girince `normalize` ve örnek JSON'u doğrulamak. ESP32'yi Mac'le ortak Wi-Fi'ye bağlamak (ESP32 kendi AP'sinde kalırsa Mac internetten kopar, LLM çalışmaz), `ESP32_URL` ile denemek. Claude Design çıktısını `index.html`'e aktarmak (dış kaynak ve `innerHTML` yok, testler). V17 (ölçülmüş öneri). Demo öncesi veritabanını sıfırlamak (eski simülasyon kararları ve bekleyen 3 öneri duruyor).
+- **Engel:** `Akilli_Bina_YZ.ino` (Enes), ortak Wi-Fi, V14 (V18 ile anlamını yitirdi, kapatılabilir), V17.
 
 ### 2026-12-12 — Mehmet (Claude, gerçek LLM denemesi ve prompt v2)
 - **Yapılan:** `474f5e5 feat: suggestion prompt names metrics, rules and lecture timeout` (Harun'un `advisor/service.py` ve `advisor/client.py` dosyaları, Mehmet'in onayıyla): öneri prompt'u metrik adlarını ve kuralları anlatıyor, hatalı kapatmayı önceliyor; açıklama Türkçe cümle istiyor; `PROMPT_VERSION` v2; `MAX_TOKENS` 600 → 1500; yeni test `test_suggest_prompt_names_every_metric_and_menu_param`. `.env.example` model satırları güncellendi. `ruff check` temiz, unit 101/101. OpenRouter anahtarı alındı, hesaba 5 $ yüklendi (Mehmet); kök `.env`'de duruyor.
