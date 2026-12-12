@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SmartCampus AI</title>
+<title>IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi</title>
 <style>
   :root { --bg: #f5f6f8; --card: #fff; --line: #d9dde3; --text: #1d232b; --muted: #66707c;
           --on: #f2b705; --fan: #2f80ed; --occ: #27ae60; --vac: #95a0ab; --unk: #c0392b; }
@@ -45,35 +45,70 @@
   .card .actions { margin-top: 6px; display: flex; gap: 6px; }
   .muted { color: var(--muted); }
   .error { color: var(--unk); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .chip { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #eceff3; }
+  .chip.ok { background: var(--occ); color: #fff; }
+  .chip.off { background: var(--unk); color: #fff; }
+  .wide { grid-column: 1 / -1; }
+  .bar { height: 8px; border-radius: 4px; background: #eceff3; overflow: hidden; }
+  .bar > span { display: block; height: 100%; }
+  .bar.light > span { background: var(--on); }
+  .bar.fan > span { background: var(--fan); }
+  .barrow { display: grid; grid-template-columns: 38px 1fr 38px; gap: 6px; align-items: center;
+            font-size: 12px; }
+  .sensors { font-size: 12px; background: #f3f6fa; border-radius: 4px; padding: 4px 6px; }
+  .big { font-size: 32px; font-weight: 600; }
+  .kpis { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
+  svg.spark { width: 100%; height: 90px; display: block; margin-top: 8px; }
+  svg.spark polyline { fill: none; stroke: var(--fan); stroke-width: 2; }
+  table.heat td { text-align: center; font-size: 11px; padding: 3px 2px; }
+  .notice { background: #fff6e0; border: 1px solid #f2d27a; border-radius: 6px; padding: 6px 8px;
+            font-size: 13px; margin-bottom: 8px; }
   @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>SmartCampus AI</h1>
+  <div>
+    <h1>IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi</h1>
+    <div class="chips" id="chips"></div>
+  </div>
   <span id="status">yükleniyor…</span>
 </header>
 <main>
   <section>
-    <h2>Maket</h2>
+    <h2>Canlı maket</h2>
+    <div id="maket-msg"></div>
     <div id="plan"></div>
   </section>
   <section>
-    <h2>Son kararlar</h2>
-    <table>
-      <thead><tr><th>Saat</th><th>Cihaz</th><th>Karar</th><th>Kural</th><th></th></tr></thead>
-      <tbody id="decisions"></tbody>
-    </table>
+    <h2>Ölçülen güç (INA219)</h2>
+    <div id="power"></div>
   </section>
-  <section>
-    <h2>Öneriler</h2>
+  <section class="wide">
+    <h2>Yapay zekâ danışmanı</h2>
     <p><button id="ask" class="primary">Öneri iste</button> <span id="ask-msg" class="muted"></span></p>
     <div id="pending"></div>
     <div id="approved"></div>
   </section>
   <section>
-    <h2>Karşılaştırma</h2>
+    <h2>Maket deney sonuçları</h2>
+    <div id="experiments"></div>
+  </section>
+  <section>
+    <h2>Öğrenilen doluluk olasılığı</h2>
+    <div id="heat"></div>
+  </section>
+  <section>
+    <h2>Simülasyon karşılaştırması</h2>
     <div id="comparison"></div>
+  </section>
+  <section>
+    <h2>Kural motoru kararları (simülasyon)</h2>
+    <table>
+      <thead><tr><th>Saat</th><th>Cihaz</th><th>Karar</th><th>Kural</th><th></th></tr></thead>
+      <tbody id="decisions"></tbody>
+    </table>
   </section>
 </main>
 <script>
@@ -82,6 +117,9 @@ const API = "/api/v1";
 const REFRESH_MS = 3000;
 const ACTIONS = { turn_on: "açıldı", turn_off: "kapatıldı" };
 const OCCUPANCY = { occupied: "dolu", vacant: "boş", unknown: "bilinmiyor" };
+const ROOM_NAMES = { AMFI: "Amfi", SINIF: "Sınıf", LAB: "Laboratuvar", KORIDOR: "Koridor" };
+const CONTROL = { KLASIK: "Klasik", KURAL: "Kural tabanlı", YZ: "Yapay zekâ" };
+const SVG = "http://www.w3.org/2000/svg";
 const ROWS = [
   ["Enerji (Wh, tahmini)", "energy_wh_estimated"],
   ["Tasarruf (%)", "savings_pct"],
@@ -137,6 +175,145 @@ function renderRooms(rooms) {
     box.style.gridArea = r.room_code;
     return box;
   }));
+}
+
+function bar(kind, label, pct) {
+  const value = Math.max(0, Math.min(100, Number(pct) || 0));
+  const fill = el("span"); fill.style.width = value + "%";
+  return el("div", { class: "barrow" }, el("span", {}, label),
+    el("div", { class: `bar ${kind}` }, fill), el("span", { class: "num" }, `%${Math.round(value)}`));
+}
+
+function renderMaketRooms(m) {
+  const plan = document.getElementById("plan");
+  plan.replaceChildren(...m.rooms.map((r) => {
+    const state = r.seen_occupied ? "occupied" : "vacant";
+    const meta = [
+      r.daylight == null ? null : `gün ışığı %${Math.round(r.daylight * 100)}`,
+      r.temperature_c == null ? null : `${num(r.temperature_c)} °C`,
+      r.occupancy_p == null ? null : `p=${num(Number(r.occupancy_p).toFixed(2))}`,
+      m.environment === "SIM" && r.occupied !== r.seen_occupied
+        ? `gerçekte ${r.occupied ? "dolu" : "boş"}` : null,
+    ].filter(Boolean).join(" · ");
+    const parts = [
+      el("div", {}, el("span", { class: "name" }, ROOM_NAMES[r.room_code] || r.room_code), " ",
+        el("span", { class: `pill ${state}` }, r.seen_occupied ? "dolu" : "boş")),
+      el("div", { class: "meta" }, meta),
+      bar("light", "Işık", r.light_pct),
+    ];
+    if (r.fan_pct != null) parts.push(bar("fan", "Fan", r.fan_pct));
+    if (r.room_code === "AMFI") {
+      const s = m.sensors;
+      parts.push(el("div", { class: "sensors" }, "Sensörler: " + [
+        `hareket ${s.motion ? "var" : "yok"}`,
+        s.light_raw == null ? null : `ışık ${s.light_raw} (ham)`,
+        s.temperature_c == null ? null : `${num(s.temperature_c)} °C`,
+        s.humidity_pct == null ? null : `nem %${num(s.humidity_pct)}`,
+      ].filter(Boolean).join(" · ")));
+    }
+    const box = el("div", { class: `room ${state}` }, ...parts);
+    box.style.gridArea = r.room_code;
+    return box;
+  }));
+}
+
+function sparkline(points) {
+  const svg = document.createElementNS(SVG, "svg");
+  svg.setAttribute("class", "spark");
+  svg.setAttribute("viewBox", "0 0 300 90");
+  svg.setAttribute("preserveAspectRatio", "none");
+  if (points.length > 1) {
+    const ws = points.map((p) => p[1]);
+    const max = Math.max(...ws, 0.1);
+    const line = document.createElementNS(SVG, "polyline");
+    line.setAttribute("points", ws.map((w, i) =>
+      `${(i / (ws.length - 1)) * 300},${88 - (w / max) * 80}`).join(" "));
+    svg.append(line);
+  }
+  return svg;
+}
+
+function renderPower(m) {
+  const box = document.getElementById("power");
+  if (!m.connected) {
+    box.replaceChildren(el("p", { class: "muted" }, "Maket bağlı değil; ölçüm yok."));
+    return;
+  }
+  const p = m.power;
+  box.replaceChildren(
+    el("div", { class: "kpis" },
+      el("span", { class: "big" }, `${num(p.w)} W`),
+      el("span", {}, `${num(p.v)} V`),
+      el("span", {}, `${num(p.ma)} mA`),
+      el("span", { class: "muted" }, `panel açıldığından beri ${num(m.energy_wh.toFixed(3))} Wh`)),
+    sparkline(m.power_history),
+    el("div", { class: "muted" }, "Işıklar ve fanların toplam tüketimi, saniyede bir ölçülür (ESP32 hariç)."));
+}
+
+function renderExperiments(m) {
+  const box = document.getElementById("experiments");
+  if (!m.connected || !m.experiments.length) {
+    box.replaceChildren(el("p", { class: "muted" }, "Maket bağlı değil."));
+    return;
+  }
+  box.replaceChildren(
+    el("p", { class: "muted" },
+      `Simüle okul haftası (5 gün). Enerji INA219 ile ölçülür. Model ${m.training_weeks ?? 0} hafta gözlemledi.`),
+    el("table", {},
+      el("thead", {}, el("tr", {}, el("th", {}, "Kontrol"), el("th", { class: "num" }, "Enerji (Wh)"),
+        el("th", { class: "num" }, "Boşa yanma (oda·dk)"), el("th", { class: "num" }, "Karanlıkta kalma (oda·dk)"),
+        el("th", { class: "num" }, "Durum"))),
+      el("tbody", {}, ...m.experiments.map((e) => el("tr", {},
+        el("td", {}, e.label),
+        el("td", { class: "num" }, num(e.wh)),
+        el("td", { class: "num" }, num(e.wasted_room_min)),
+        el("td", { class: "num" }, num(e.dark_room_min)),
+        el("td", { class: "num" }, e.done ? "tamam" : e.minutes ? `%${Math.round(e.minutes / 24)}` : "-"))))));
+}
+
+function renderHeat(m) {
+  const box = document.getElementById("heat");
+  if (!m.connected) {
+    box.replaceChildren(el("p", { class: "muted" }, "Maket bağlı değil."));
+    return;
+  }
+  const head = el("tr", {}, el("th"), ...m.model_hours.map((h) => el("th", { class: "num" }, `${h}`)));
+  const rows = m.rooms.map((r) => el("tr", {}, el("td", {}, ROOM_NAMES[r.room_code]),
+    ...m.model_hours.map((_, i) => {
+      const p = r.learned[i];
+      const cell = el("td", {}, p == null ? "" : Number(p).toFixed(1).replace(".", ","));
+      if (p != null) cell.style.background = `rgba(39, 174, 96, ${p})`;
+      return cell;
+    })));
+  box.replaceChildren(
+    el("p", { class: "muted" }, "Yapay zekânın bugünün her saati için öğrendiği doluluk olasılığı (08–15)."),
+    el("table", { class: "heat" }, el("thead", {}, head), el("tbody", {}, ...rows)));
+}
+
+function renderChips(m) {
+  const chips = m.connected
+    ? [el("span", { class: "chip ok" }, "Maket bağlı"),
+       el("span", { class: "chip" }, m.mode === "manual" ? "Manuel mod" : "Otomatik mod"),
+       el("span", { class: "chip" }, "Kontrol: " + (CONTROL[m.control] || m.control || "-")),
+       el("span", { class: "chip" }, m.environment === "GERCEK" ? "Gerçek sensörler" : "Simüle okul haftası")]
+    : [el("span", { class: "chip off" }, "Maket bağlı değil")];
+  document.getElementById("chips").replaceChildren(...chips);
+}
+
+function renderMaket(m, simRooms) {
+  renderChips(m);
+  const msg = document.getElementById("maket-msg");
+  if (m.connected) {
+    msg.replaceChildren();
+    renderMaketRooms(m);
+  } else {
+    msg.replaceChildren(el("div", { class: "notice" },
+      `Maket bağlı değil (${m.error}). Aşağıda backend simülasyonunun oda durumu var.`));
+    renderRooms(simRooms);
+  }
+  renderPower(m);
+  renderExperiments(m);
+  renderHeat(m);
 }
 
 function renderDecisions(decisions) {
@@ -253,9 +430,9 @@ async function refresh() {
   if (busy) return;
   busy = true;
   try {
-    const [rooms, decisions, changes] = await Promise.all([
-      api("/rooms"), api("/decisions?limit=20"), api("/rule-changes?status=all")]);
-    renderRooms(rooms);
+    const [maket, rooms, decisions, changes] = await Promise.all([
+      api("/maket"), api("/rooms"), api("/decisions?limit=20"), api("/rule-changes?status=all")]);
+    renderMaket(maket, rooms);
     renderDecisions(decisions);
     renderChanges(changes);
     setStatus("güncellendi " + new Date().toLocaleTimeString("tr-TR"));

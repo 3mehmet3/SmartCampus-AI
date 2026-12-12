@@ -8,6 +8,7 @@ HTML = (Path(__file__).resolve().parents[2] / "app" / "static" / "index.html").r
 
 def test_dashboard_uses_phase3_endpoints():
     for path in [
+        "/maket",
         "/rooms",
         "/decisions?limit=20",
         "/rule-changes?status=all",

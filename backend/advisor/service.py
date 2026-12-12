@@ -18,9 +18,9 @@ from smartcore.types import (
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "v2"
+PROMPT_VERSION = "v3"
 UNAVAILABLE = "Öneri üretilemedi"
-ASSISTANT = "Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi"
+ASSISTANT = "IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi"
 
 EXPLAIN_SYSTEM = (
     f"Sen {ASSISTANT}'nin açıklama asistanısın. Yalnızca CONTEXT içindeki bilgileri kullan. "

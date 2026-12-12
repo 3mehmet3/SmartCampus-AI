@@ -2,6 +2,7 @@
 
 from datetime import timedelta
 
+from app.main import TITLE
 from simulator.story import AFTER, BEFORE
 from tests.integration.test_ingest import T0, packet, post
 
@@ -72,4 +73,4 @@ async def test_comparison_has_three_columns(client):
 async def test_dashboard_served_at_root(client):
     response = await client.get("/")
     assert response.status_code == 200
-    assert "<title>SmartCampus AI</title>" in response.text
+    assert f"<title>{TITLE}</title>" in response.text

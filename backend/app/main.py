@@ -1,4 +1,4 @@
-"""SmartCampus AI backend entry point."""
+"""IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi: backend entry point."""
 
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -18,7 +18,8 @@ async def lifespan(app: FastAPI):
     await dispose_engine()
 
 
-app = FastAPI(title="SmartCampus AI", version="0.1.0", lifespan=lifespan)
+TITLE = "IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi"
+app = FastAPI(title=TITLE, version="0.1.0", lifespan=lifespan)
 app.include_router(health.router, prefix="/api/v1")
 app.include_router(ingest.router, prefix="/api/v1")
 app.include_router(status.router, prefix="/api/v1")
