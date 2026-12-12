@@ -64,6 +64,11 @@
   table.heat td { text-align: center; font-size: 11px; padding: 3px 2px; }
   .notice { background: #fff6e0; border: 1px solid #f2d27a; border-radius: 6px; padding: 6px 8px;
             font-size: 13px; margin-bottom: 8px; }
+  .effect { margin-top: 6px; font-size: 13px; background: #f3f6fa; border-radius: 4px; padding: 4px 8px; }
+  .verdict { font-size: 12px; padding: 1px 8px; border-radius: 10px; color: #fff; margin-left: 4px; }
+  .verdict.better { background: var(--occ); }
+  .verdict.neutral { background: var(--vac); }
+  .verdict.worse { background: var(--unk); }
   @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -120,6 +125,7 @@ const OCCUPANCY = { occupied: "dolu", vacant: "boş", unknown: "bilinmiyor" };
 const ROOM_NAMES = { AMFI: "Amfi", SINIF: "Sınıf", LAB: "Laboratuvar", KORIDOR: "Koridor" };
 const CONTROL = { KLASIK: "Klasik", KURAL: "Kural tabanlı", YZ: "Yapay zekâ" };
 const SVG = "http://www.w3.org/2000/svg";
+const VERDICTS = { better: "iyileştirir", neutral: "etkisiz", worse: "kötüleştirir" };
 const ROWS = [
   ["Enerji (Wh, tahmini)", "energy_wh_estimated"],
   ["Tasarruf (%)", "savings_pct"],
@@ -362,7 +368,19 @@ function suggestionCard(change, buttons) {
     el("div", {}, s.rationale),
     el("div", { class: "muted" }, "Kanıt: " + s.evidence.map((e) => `${e.room_code} ${e.metric} = ${num(e.value)}`).join(", ")),
     el("div", { class: "muted" }, "Beklenen etki: " + s.expected_effect),
+    effectLine(change.measured_effect),
     el("div", { class: "actions" }, ...buttons));
+}
+
+function effectLine(e) {
+  if (!e) return "";
+  const pair = (key, unit) => `${num(e.before[key])} → ${num(e.after[key])}${unit}`;
+  return el("div", { class: "effect" },
+    `Simülasyonda ölçülen etki (${e.scenario}, seed ${e.seed}): `,
+    `enerji ${pair("energy_wh_estimated", " Wh")} · `,
+    `hatalı kapatma ${pair("false_off_count", "")} · `,
+    `boşken açık ${pair("vacant_on_minutes", " dk")}`,
+    el("span", { class: `verdict ${e.verdict}` }, VERDICTS[e.verdict] || e.verdict));
 }
 
 function act(id, verb) {
@@ -399,7 +417,7 @@ async function askSuggestions(event) {
   try {
     const r = await api("/llm/suggestions", "POST");
     msg.textContent = r.status === "ok"
-      ? `${r.rule_changes.length} öneri geldi, ${r.rejected.length} öneri doğrulamadan geçemedi.`
+      ? `${r.rule_changes.length} öneri geldi (${r.rule_changes.filter((c) => c.measured_effect?.verdict === "worse").length} tanesi simülasyonda kötüleştiriyor), ${r.rejected.length} öneri doğrulamadan geçemedi.`
       : r.message;
   } catch (err) {
     msg.textContent = err.message;

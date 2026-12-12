@@ -30,3 +30,11 @@ def test_dashboard_is_self_contained_and_never_injects_html():
     assert "insertAdjacentHTML" not in HTML
     for area in ["AMFI", "SINIF", "LAB", "KORIDOR"]:
         assert area in HTML
+
+
+def test_suggestion_cards_show_measured_effect():
+    assert "change.measured_effect" in HTML
+    for key in ["energy_wh_estimated", "false_off_count", "vacant_on_minutes"]:
+        assert f'pair("{key}"' in HTML
+    for verdict in ["better", "neutral", "worse"]:
+        assert f".verdict.{verdict}" in HTML
