@@ -1,5 +1,8 @@
 """LLM explanations and suggestions with llm_interactions logging, rule_changes rows (F3-06)."""
 
+import asyncio
+import json
+from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any
@@ -13,10 +16,15 @@ from app.core.config import get_settings
 from app.models import AutomationDecision, AutomationRule, Classroom, Device, LLMInteraction
 from app.models import RuleChange as RuleChangeRow
 from app.services.automation import load_rules, rule_config
-from app.services.metrics import demo_smart_report
+from app.services.metrics import DEMO, DEMO_SEED, demo_smart_report
 from simulator.context import suggestion_context
+from simulator.effect import Effect, measure_change
+from simulator.scenario import load_scenario
 from smartcore import rule_changes
-from smartcore.types import DecisionRecord, LLMCallRecord, RuleChange
+from smartcore.campus import load_campus
+from smartcore.types import DecisionRecord, LLMCallRecord, RuleChange, RuleConfig
+
+_effect_cache: dict[tuple[Any, ...], Effect] = {}
 
 
 @lru_cache
@@ -100,7 +108,10 @@ async def suggest_changes(session: AsyncSession, client: LLMClient) -> dict[str,
         )
         session.add(row)
         await session.flush()
-        created.append({"id": row.id, "suggestion": s})
+        effect = await measured_effect(
+            list(configs.values()), change.rule_code, change.old_params, change.new_params
+        )
+        created.append({"id": row.id, "suggestion": s, "measured_effect": effect})
     return {
         "status": result["status"],
         "message": result["message"],
@@ -122,18 +133,56 @@ async def list_changes(session: AsyncSession, status: str) -> list[dict[str, Any
         .join(AutomationRule, RuleChangeRow.rule_id == AutomationRule.id)
         .order_by(RuleChangeRow.id.desc())
     )
-    return [
-        {
-            "id": row.id,
-            "rule_code": code,
-            "status": change_status(row),
-            "suggestion": row.suggestion,
-            "approved_at": row.approved_at.isoformat() if row.approved_at else None,
-            "reverted_at": row.reverted_at.isoformat() if row.reverted_at else None,
-        }
-        for row, code in rows
-        if status == "all" or change_status(row) == status
-    ]
+    current = [rule_config(r) for r in await load_rules(session)]
+    result = []
+    for row, code in rows:
+        state = change_status(row)
+        if status != "all" and state != status:
+            continue
+        shown = state == "pending" or (state == "approved" and row.reverted_at is None)
+        effect = (
+            await measured_effect(current, code, row.old_params, row.new_params) if shown else None
+        )
+        result.append(
+            {
+                "id": row.id,
+                "rule_code": code,
+                "status": state,
+                "suggestion": row.suggestion,
+                "approved_at": row.approved_at.isoformat() if row.approved_at else None,
+                "reverted_at": row.reverted_at.isoformat() if row.reverted_at else None,
+                "measured_effect": effect,
+            }
+        )
+    return result
+
+
+async def measured_effect(
+    current: Sequence[RuleConfig],
+    rule_code: str,
+    old_params: Mapping[str, Any],
+    new_params: Mapping[str, Any],
+) -> Effect:
+    """Demo scenario and seed, the other rules as they are now; cached per rule versions."""
+    key = (
+        tuple((r.code, r.version) for r in current),
+        rule_code,
+        json.dumps(old_params, sort_keys=True),
+        json.dumps(new_params, sort_keys=True),
+    )
+    if key not in _effect_cache:
+        _effect_cache[key] = await asyncio.to_thread(
+            _measure, list(current), rule_code, dict(old_params), dict(new_params)
+        )
+    return _effect_cache[key]
+
+
+def _measure(
+    current: list[RuleConfig], rule_code: str, old: dict[str, Any], new: dict[str, Any]
+) -> Effect:
+    campus = load_campus()
+    scenario = load_scenario(DEMO, campus.timezone)
+    return measure_change(scenario, DEMO_SEED, campus, current, rule_code, old, new)
 
 
 async def decide(session: AsyncSession, change_id: int, verb: str) -> dict[str, Any]:

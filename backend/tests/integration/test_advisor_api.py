@@ -95,7 +95,13 @@ async def test_suggestions_create_pending_rule_changes_and_log_interaction(clien
     pending = (await client.get("/api/v1/rule-changes")).json()
     assert {c["status"] for c in pending} == {"pending"}
     assert set(pending[0]) == {
-        "id", "rule_code", "status", "suggestion", "approved_at", "reverted_at",
+        "id",
+        "rule_code",
+        "status",
+        "suggestion",
+        "approved_at",
+        "reverted_at",
+        "measured_effect",
     }
     [(_, user, _)] = llm.calls
     assert "readings" not in user
@@ -124,9 +130,10 @@ async def test_reject_leaves_params(client, session, llm):
     rule = await r05(session)
     assert (rule.params["lux_on_below"], rule.version) == (300, 1)
     assert (await client.post(f"/api/v1/rule-changes/{first}/approve")).status_code == 409
-    statuses = {c["id"]: c["status"] for c in (await client.get(
-        "/api/v1/rule-changes", params={"status": "all"}
-    )).json()}
+    statuses = {
+        c["id"]: c["status"]
+        for c in (await client.get("/api/v1/rule-changes", params={"status": "all"})).json()
+    }
     assert statuses[first] == "rejected"
 
 
@@ -184,3 +191,22 @@ async def test_explain_without_key_returns_template_and_logs(client, session):
     )
     assert interaction.decision_id == decisions[0]["id"]
     assert (await client.post("/api/v1/llm/explain/999999")).status_code == 404
+
+
+async def test_suggestions_and_listing_carry_measured_effect(client, llm):
+    body = (await client.post("/api/v1/llm/suggestions")).json()
+    effects = [c["measured_effect"] for c in body["rule_changes"]]
+
+    assert len(effects) == 2
+    for effect in effects:
+        assert (effect["scenario"], effect["seed"]) == ("demo", DEMO_SEED)
+        assert effect["before"]["energy_wh_estimated"] == DEMO_TOTAL["energy_wh_estimated"]
+        assert effect["verdict"] in {"better", "neutral", "worse"}
+
+    pending = (await client.get("/api/v1/rule-changes")).json()
+    assert [c["measured_effect"] for c in pending] == effects[::-1]
+
+    first = body["rule_changes"][0]["id"]
+    await client.post(f"/api/v1/rule-changes/{first}/reject")
+    listed = {c["id"]: c for c in (await client.get("/api/v1/rule-changes?status=all")).json()}
+    assert listed[first]["measured_effect"] is None
