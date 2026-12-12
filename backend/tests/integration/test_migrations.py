@@ -1,4 +1,4 @@
-"""alembic upgrade head and downgrade base both work on the test database."""
+"""alembic upgrade head, downgrade -1 and downgrade base all work on the test database."""
 
 import asyncio
 
@@ -22,6 +22,7 @@ EXPECTED_TABLES = {
     "energy_consumption",
     "llm_interactions",
     "rule_changes",
+    "maket_samples",
 }
 
 
@@ -43,6 +44,18 @@ def test_downgrade_base_and_upgrade_head():
 
     command.downgrade(cfg, "base")
     assert _tables() & EXPECTED_TABLES == set()
+
+    command.upgrade(cfg, "head")
+    assert EXPECTED_TABLES <= _tables()
+
+
+def test_downgrade_one_drops_maket_samples_only():
+    cfg = alembic_config()
+
+    command.downgrade(cfg, "-1")
+    tables = _tables()
+    assert "maket_samples" not in tables
+    assert EXPECTED_TABLES - {"maket_samples"} <= tables
 
     command.upgrade(cfg, "head")
     assert EXPECTED_TABLES <= _tables()
