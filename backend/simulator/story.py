@@ -7,6 +7,7 @@ from pathlib import Path
 from advisor.client import LLMClient
 from advisor.service import suggest
 from simulator.context import suggestion_context
+from simulator.effect import Effect, measure_change
 from simulator.manual import ButtonChart
 from simulator.offline import run
 from simulator.scenario import Scenario
@@ -95,6 +96,16 @@ async def story(
     for s in result["accepted"]:
         change = propose(rules[s["rule_code"]], s, max((c.id for c in changes), default=0) + 1)
         say(describe(change.id, s))
+        effect = measure_change(
+            scenario,
+            seed,
+            campus,
+            list(rules.values()),
+            change.rule_code,
+            change.old_params,
+            change.new_params,
+        )
+        say(describe_effect(effect))
         if ask("Onaylıyor musunuz? (e/h) ").strip().lower() == "e":
             rules[change.rule_code], change = approve(rules[change.rule_code], change, now())
             approved += 1
@@ -122,23 +133,37 @@ def revert_change(state_dir: Path, campus: Campus, change_id: int, now: datetime
     return rule
 
 
+VERDICTS = {"better": "iyileştirir", "neutral": "etkisiz", "worse": "kötüleştirir"}
+
+
+def describe_effect(e: Effect) -> str:
+    b, a = e["before"], e["after"]
+    return (
+        f"Simülasyonda ölçülen etki ({e['scenario']}, seed {e['seed']}): "
+        f"enerji {_cell(b['energy_wh_estimated'])} → {_cell(a['energy_wh_estimated'])} Wh · "
+        f"hatalı kapatma {_cell(b['false_off_count'])} → {_cell(a['false_off_count'])} · "
+        f"boşken açık {_cell(b['vacant_on_minutes'])} → {_cell(a['vacant_on_minutes'])} dk · "
+        f"{VERDICTS[e['verdict']]}"
+    )
+
+
 def describe(change_id: int, s: Suggestion) -> str:
     where = s["room_code"] or "tüm odalar"
     evidence = ", ".join(
         f"{e['room_code']} {e['metric']}={_cell(e['value'])}" for e in s["evidence"]
     )
-    return "\n".join([
-        f"Öneri #{change_id}: {s['rule_code']} {s['param']} ({where}) "
-        f"{_cell(s['current_value'])} → {_cell(s['proposed_value'])}",
-        f"  Gerekçe: {s['rationale']}",
-        f"  Kanıt: {evidence}",
-        f"  Beklenen etki: {s['expected_effect']}",
-    ])
+    return "\n".join(
+        [
+            f"Öneri #{change_id}: {s['rule_code']} {s['param']} ({where}) "
+            f"{_cell(s['current_value'])} → {_cell(s['proposed_value'])}",
+            f"  Gerekçe: {s['rationale']}",
+            f"  Kanıt: {evidence}",
+            f"  Beklenen etki: {s['expected_effect']}",
+        ]
+    )
 
 
-def load_state(
-    state_dir: Path, campus: Campus
-) -> tuple[dict[str, RuleConfig], list[RuleChange]]:
+def load_state(state_dir: Path, campus: Campus) -> tuple[dict[str, RuleConfig], list[RuleChange]]:
     rules = {r.code: r for r in campus.rules}
     rules_path, changes_path = state_dir / RULES_FILE, state_dir / CHANGES_FILE
     if rules_path.is_file():

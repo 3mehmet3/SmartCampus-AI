@@ -141,6 +141,9 @@ async def test_story_runs_full_loop_with_scripted_llm(setup, tmp_path):
     assert after["false_off_count"] < before["false_off_count"]
     assert said[-1] == comparison_table(report)
     assert any("Öneri #1: R01 lecture_vacancy_timeout_min (AMFI) 15 → 25" in s for s in said)
+    effect = said[said.index(next(s for s in said if s.startswith("Öneri #1"))) + 1]
+    assert effect.startswith("Simülasyonda ölçülen etki (mini, seed 42)")
+    assert effect.endswith("iyileştirir")
 
     rules, changes = load_state(state, campus)
     assert rules["R01"].version == 2
