@@ -20,6 +20,11 @@ services:
     environment:
       DATABASE_URL: postgresql+asyncpg://smartcampus:smartcampus@db:5432/smartcampus
       INGEST_API_KEY: ${INGEST_API_KEY:?INGEST_API_KEY must be set}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-google/gemma-4-26b-a4b-it:free}
+      LLM_FALLBACK_MODELS: ${LLM_FALLBACK_MODELS:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      LLM_DAILY_REQUEST_BUDGET: ${LLM_DAILY_REQUEST_BUDGET:-40}
     ports:
       - "8000:8000"
     depends_on:
