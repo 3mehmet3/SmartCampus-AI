@@ -53,6 +53,7 @@ async def test_save_sample_commits_one_row():
 
 
 async def test_maket_power_history_comes_from_table(client, session):
+    await session.execute(delete(MaketSample))  # rows a local server committed; rolled back
     now = datetime.now(UTC)
     for seconds_ago, watts in [(2400, 9.0), (9, 4.0), (6, None), (6, 2.0), (3, 3.0)]:
         raw = {**SAMPLE, "W": watts}
