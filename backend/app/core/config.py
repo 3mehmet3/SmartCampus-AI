@@ -20,6 +20,8 @@ class Settings(BaseSettings):
     llm_fallback_models: str = ""
     llm_timeout_seconds: float = 30
     llm_daily_request_budget: int = 40
+    # Optional: base URL of the maket's ESP32 (e.g. http://192.168.1.50); empty = not connected.
+    esp32_url: str = ""
 
     @field_validator("ingest_api_key")
     @classmethod

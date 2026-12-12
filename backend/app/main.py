@@ -6,7 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
-from app.api.v1 import advisor, health, ingest, status
+from app.api.v1 import advisor, health, ingest, maket, status
 from app.core.config import get_settings
 from app.core.db import dispose_engine
 
@@ -23,4 +23,5 @@ app.include_router(health.router, prefix="/api/v1")
 app.include_router(ingest.router, prefix="/api/v1")
 app.include_router(status.router, prefix="/api/v1")
 app.include_router(advisor.router, prefix="/api/v1")
+app.include_router(maket.router, prefix="/api/v1")
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "static", html=True), name="dashboard")
