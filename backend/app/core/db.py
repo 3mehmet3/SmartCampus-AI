@@ -23,10 +23,14 @@ def get_engine() -> AsyncEngine:
     return _engine
 
 
-async def get_session() -> AsyncIterator[AsyncSession]:
+def session_factory() -> async_sessionmaker[AsyncSession]:
     get_engine()
     assert _session_factory is not None
-    async with _session_factory() as session:
+    return _session_factory
+
+
+async def get_session() -> AsyncIterator[AsyncSession]:
+    async with session_factory()() as session:
         yield session
 
 

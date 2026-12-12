@@ -1,11 +1,21 @@
-"""Read-only bridge to the maket's ESP32: GET /veri, normalized for the dashboard."""
+"""Read-only bridge to the maket's ESP32: GET /veri, normalized for the dashboard and stored."""
 
-from collections import deque
-from collections.abc import Callable
+import asyncio
+import logging
+import math
+from collections.abc import Awaitable, Callable, Sequence
+from contextlib import suppress
 from datetime import UTC, datetime
 from typing import Any
 
 import httpx
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.db import session_factory
+from app.models import MaketSample
+
+log = logging.getLogger(__name__)
 
 ROOMS = ("AMFI", "KORIDOR", "SINIF", "LAB")
 FAN_ROOMS = ("AMFI", "LAB")
@@ -13,7 +23,6 @@ EXPERIMENTS = ("Manuel", "Klasik", "Kural tabanlı", "YZ (öğrenmeden)", "YZ (�
 MODEL_HOURS = tuple(range(8, 16))
 TIMEOUT_S = 2.0
 CACHE_S = 1.0
-HISTORY_POINTS = 600
 MAX_GAP_S = 10.0
 
 
@@ -74,7 +83,7 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
 
 
 class MaketBridge:
-    """Fetches /veri at most once per CACHE_S and keeps the measured power history."""
+    """Fetches /veri at most once per CACHE_S; keeps the last successful answer as received."""
 
     def __init__(
         self,
@@ -87,8 +96,7 @@ class MaketBridge:
         self._clock = clock
         self._last: dict[str, Any] | None = None
         self._last_at: datetime | None = None
-        self.history: deque[tuple[datetime, float]] = deque(maxlen=HISTORY_POINTS)
-        self.energy_wh = 0.0
+        self.last_reading: tuple[datetime, dict[str, Any]] | None = None
 
     async def snapshot(self) -> dict[str, Any]:
         if not self.url:
@@ -100,27 +108,123 @@ class MaketBridge:
             async with httpx.AsyncClient(timeout=TIMEOUT_S, transport=self._transport) as http:
                 response = await http.get(f"{self.url}/veri")
                 response.raise_for_status()
-                data = normalize(response.json())
+                raw = response.json()
+                data = normalize(raw)
         except (httpx.HTTPError, ValueError, AttributeError, TypeError) as exc:
             result: dict[str, Any] = {"connected": False, "error": type(exc).__name__}
         else:
-            self._record(now, data["power"]["w"])
-            result = {
-                "connected": True,
-                "fetched_at": now.isoformat(),
-                **data,
-                "power_history": [[t.isoformat(), w] for t, w in self.history],
-                "energy_wh": round(self.energy_wh, 4),
-            }
+            self.last_reading = (now, raw)
+            result = {"connected": True, "fetched_at": now.isoformat(), **data}
         self._last, self._last_at = result, now
         return result
 
-    def _record(self, at: datetime, watts: float | None) -> None:
-        if watts is None:
-            return
-        if self.history:
-            prev_at, prev_w = self.history[-1]
-            gap_s = (at - prev_at).total_seconds()
-            if 0 < gap_s <= MAX_GAP_S:
-                self.energy_wh += prev_w * gap_s / 3600
-        self.history.append((at, float(watts)))
+
+def _int(value: Any) -> int | None:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return int(value) if math.isfinite(value) and value == int(value) else None
+
+
+def _float(value: Any) -> float | None:
+    if isinstance(value, bool) or not isinstance(value, int | float):
+        return None
+    return float(value) if math.isfinite(value) else None
+
+
+def _text(value: Any) -> str | None:
+    return None if value is None else str(value)
+
+
+def sample_from(at: datetime, raw: dict[str, Any]) -> MaketSample:
+    """Columns are best-effort; a field of an unexpected type becomes NULL, raw keeps it."""
+    data = normalize(raw)
+    return MaketSample(
+        fetched_at=at,
+        mode=data["mode"],
+        control=_text(data["control"]),
+        environment=_text(data["environment"]),
+        running=data["running"],
+        sim_day=_int(data["sim_clock"]["day"]),
+        sim_minute=_int(data["sim_clock"]["minute"]),
+        power_w=_float(data["power"]["w"]),
+        voltage_v=_float(data["power"]["v"]),
+        current_ma=_float(data["power"]["ma"]),
+        raw=raw,
+    )
+
+
+async def save_sample(at: datetime, raw: dict[str, Any]) -> None:
+    async with session_factory()() as session:
+        session.add(sample_from(at, raw))
+        await session.commit()
+
+
+async def power_history(session: AsyncSession, since: datetime) -> list[tuple[datetime, float]]:
+    rows = await session.execute(
+        select(MaketSample.fetched_at, MaketSample.power_w)
+        .where(MaketSample.fetched_at >= since, MaketSample.power_w.is_not(None))
+        .order_by(MaketSample.fetched_at)
+    )
+    return [(at, w) for at, w in rows]
+
+
+def energy_wh(points: Sequence[tuple[datetime, float]], max_gap_s: float = MAX_GAP_S) -> float:
+    """Left-rectangle integral; a gap longer than max_gap_s (maket offline) adds nothing."""
+    total = 0.0
+    for (prev_at, prev_w), (at, _) in zip(points, points[1:], strict=False):
+        gap_s = (at - prev_at).total_seconds()
+        if 0 < gap_s <= max_gap_s:
+            total += prev_w * gap_s / 3600
+    return total
+
+
+Writer = Callable[[datetime, dict[str, Any]], Awaitable[None]]
+
+
+async def poll(
+    bridge: MaketBridge,
+    write: Writer,
+    interval_s: float,
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+) -> None:
+    """Stores every new successful reading; logs only when the state changes; never raises."""
+    connected: bool | None = None
+    written: tuple[datetime, dict[str, Any]] | None = None
+    failing = False
+    while True:
+        try:
+            result = await bridge.snapshot()
+            if result["connected"] != connected:
+                connected = result["connected"]
+                if connected:
+                    log.warning("maket connected: %s", bridge.url)
+                else:
+                    log.warning("maket not connected (%s): %s", result.get("error"), bridge.url)
+            reading = bridge.last_reading
+            if connected and reading is not None and reading is not written:
+                await write(*reading)
+                written = reading
+                if failing:
+                    log.warning("maket samples are stored again")
+                failing = False
+        except Exception:
+            if not failing:
+                log.exception("maket sample could not be stored")
+            failing = True
+        await sleep(interval_s)
+
+
+def start_polling(
+    bridge: MaketBridge, interval_s: float, write: Writer = save_sample
+) -> asyncio.Task[None] | None:
+    if not bridge.url:
+        return None
+    return asyncio.create_task(poll(bridge, write, interval_s), name="maket-poll")
+
+
+async def stop_polling(task: asyncio.Task[None] | None) -> None:
+    if task is None:
+        return
+    task.cancel()
+    with suppress(asyncio.CancelledError):
+        await task

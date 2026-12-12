@@ -3,7 +3,7 @@
 import sys
 from functools import lru_cache
 
-from pydantic import SecretStr, ValidationError, field_validator
+from pydantic import Field, SecretStr, ValidationError, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from advisor.client import DEFAULT_MODEL
@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     llm_daily_request_budget: int = 40
     # Optional: base URL of the maket's ESP32 (e.g. http://192.168.1.50); empty = not connected.
     esp32_url: str = ""
+    # With ESP32_URL set, /veri is read and stored in maket_samples this often (V21).
+    maket_poll_seconds: float = Field(3, gt=0)
 
     @field_validator("ingest_api_key")
     @classmethod

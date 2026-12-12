@@ -7,14 +7,18 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 
 from app.api.v1 import advisor, health, ingest, maket, status
+from app.api.v1.maket import get_bridge
 from app.core.config import get_settings
 from app.core.db import dispose_engine
+from app.services.maket import start_polling, stop_polling
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    get_settings()  # fail fast with a clear message if DATABASE_URL is missing
+    settings = get_settings()  # fail fast with a clear message if DATABASE_URL is missing
+    poller = start_polling(get_bridge(), settings.maket_poll_seconds)
     yield
+    await stop_polling(poller)
     await dispose_engine()
 
 

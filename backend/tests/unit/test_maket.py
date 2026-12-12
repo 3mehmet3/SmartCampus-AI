@@ -1,3 +1,4 @@
+import asyncio
 import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -5,7 +6,15 @@ from pathlib import Path
 import httpx
 import pytest
 
-from app.services.maket import MaketBridge, normalize
+from app.services.maket import (
+    MaketBridge,
+    energy_wh,
+    normalize,
+    poll,
+    sample_from,
+    start_polling,
+    stop_polling,
+)
 
 SAMPLE = json.loads(
     (Path(__file__).resolve().parents[2] / "scripts" / "esp32_veri_sample.json").read_text(
@@ -61,7 +70,7 @@ async def test_snapshot_without_url_is_not_connected():
     assert result == {"connected": False, "error": "ESP32_URL tanımlı değil"}
 
 
-async def test_snapshot_reads_veri_and_integrates_power():
+async def test_snapshot_reads_veri_and_keeps_raw_answer():
     calls = []
 
     def handler(request):
@@ -72,26 +81,142 @@ async def test_snapshot_reads_veri_and_integrates_power():
     b = bridge(handler, clock)
     first = await b.snapshot()
     assert first["connected"] is True
+    assert first["fetched_at"] == T0.isoformat()
     assert calls == ["http://esp32.local/veri"]
-    assert first["energy_wh"] == 0
+    assert b.last_reading == (T0, SAMPLE)
 
     clock.now += timedelta(seconds=0.5)
     assert await b.snapshot() is first
     assert len(calls) == 1
 
     clock.now += timedelta(seconds=3)
-    second = await b.snapshot()
-    assert len(calls) == 2
-    assert second["energy_wh"] == pytest.approx(round(4.95 * 3.5 / 3600, 4))
-    assert len(second["power_history"]) == 2
-
-
-async def test_long_gap_adds_no_energy():
-    clock = Clock()
-    b = bridge(lambda request: httpx.Response(200, json=SAMPLE), clock)
     await b.snapshot()
-    clock.now += timedelta(minutes=5)
-    assert (await b.snapshot())["energy_wh"] == 0
+    assert len(calls) == 2
+    assert b.last_reading[0] == clock.now
+
+
+def test_energy_integrates_power_and_skips_long_gaps():
+    points = [
+        (T0, 4.0),
+        (T0 + timedelta(seconds=3), 2.0),
+        (T0 + timedelta(minutes=5), 2.0),
+        (T0 + timedelta(minutes=5, seconds=6), 1.0),
+    ]
+    assert energy_wh(points) == pytest.approx((4.0 * 3 + 2.0 * 6) / 3600)
+    assert energy_wh(points, max_gap_s=300) == pytest.approx((4.0 * 3 + 2.0 * 297 + 12) / 3600)
+    assert energy_wh(points[:1]) == energy_wh([]) == 0
+
+
+def test_sample_from_maps_columns_and_keeps_raw():
+    row = sample_from(T0, SAMPLE)
+    assert (row.fetched_at, row.mode, row.control, row.environment, row.running) == (
+        T0,
+        "auto",
+        "YZ",
+        "SIM",
+        True,
+    )
+    assert (row.sim_day, row.sim_minute) == (2, 125)
+    assert (row.power_w, row.voltage_v, row.current_ma) == (4.95, 12.01, 412.5)
+    assert row.raw is SAMPLE
+
+
+def test_sample_from_unexpected_types_become_null():
+    raw = {"gun": "2", "dk": 12.5, "W": True, "V": None, "mA": "x", "kontrol": 3}
+    row = sample_from(T0, raw)
+    assert (row.sim_day, row.sim_minute, row.power_w, row.voltage_v, row.current_ma) == (None,) * 5
+    assert row.control == "3"
+    assert row.running is False
+    assert row.raw is raw
+
+
+class FakeBridge:
+    url = "http://esp32.local"
+
+    def __init__(self, states):
+        self.states = iter(states)
+        self.last_reading = None
+
+    async def snapshot(self):
+        state = next(self.states)
+        if isinstance(state, Exception):
+            raise state
+        if state is None:
+            return {"connected": False, "error": "ConnectError"}
+        if state == "same":
+            return {"connected": True}
+        self.last_reading = (T0, {"n": state})
+        return {"connected": True}
+
+
+class Stop(Exception):
+    pass
+
+
+def stop_after(turns):
+    count = 0
+
+    async def sleep(seconds):
+        nonlocal count
+        assert seconds == 3
+        count += 1
+        if count == turns:
+            raise Stop
+
+    return sleep
+
+
+async def run_poll(states, write):
+    with pytest.raises(Stop):
+        await poll(FakeBridge(states), write, 3, sleep=stop_after(len(states)))
+
+
+async def test_poll_writes_only_new_connected_readings():
+    written = []
+
+    async def write(at, raw):
+        written.append(raw["n"])
+
+    await run_poll([1, "same", None, 2, None], write)
+    assert written == [1, 2]
+
+
+async def test_poll_logs_connection_changes_only(caplog):
+    async def write(at, raw):
+        pass
+
+    await run_poll([None, None, None, 1, 2, None, None], write)
+    messages = [r.getMessage() for r in caplog.records]
+    assert len(messages) == 3
+    assert "not connected" in messages[0] and "not connected" in messages[2]
+
+
+async def test_poll_survives_errors():
+    written = []
+
+    async def write(at, raw):
+        if raw["n"] == 1:
+            raise OSError("database down")
+        written.append(raw["n"])
+
+    await run_poll([RuntimeError("boom"), 1, 2, 3], write)
+    assert written == [2, 3]
+
+
+async def test_poll_stops_when_cancelled():
+    async def write(at, raw):
+        pass
+
+    b = FakeBridge(iter(lambda: None, 0))
+    task = start_polling(b, 0.01, write)
+    await asyncio.sleep(0.05)
+    await stop_polling(task)
+    assert task.cancelled()
+
+
+async def test_no_polling_without_url():
+    assert start_polling(MaketBridge(""), 3) is None
+    await stop_polling(None)
 
 
 @pytest.mark.parametrize(

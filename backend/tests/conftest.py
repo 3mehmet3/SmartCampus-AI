@@ -1,4 +1,5 @@
-"""Forces DATABASE_URL (test database) and INGEST_API_KEY before anything reads settings.
+"""Forces DATABASE_URL (test database), INGEST_API_KEY and an empty ESP32_URL (no maket
+polling) before anything reads settings.
 
 Unit tests need no database; integration fixtures live in tests/integration/conftest.py.
 """
@@ -11,6 +12,7 @@ TEST_DATABASE_URL = os.environ.get(
 )
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["INGEST_API_KEY"] = "test-ingest-key"
+os.environ["ESP32_URL"] = ""
 
 from app.core.config import get_settings  # noqa: E402  (needs DATABASE_URL set first)
 
