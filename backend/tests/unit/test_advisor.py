@@ -2,9 +2,10 @@ import json
 from datetime import UTC, date, datetime, timedelta
 
 from advisor.client import OpenRouterClient
-from advisor.service import explain, suggest
+from advisor.service import SUGGEST_SYSTEM, explain, suggest
 from smartcore.engine import evaluate
-from smartcore.types import DeviceSnapshot, OccupancyStatus, RoomSnapshot
+from smartcore.menu import MENU
+from smartcore.types import DeviceSnapshot, OccupancyStatus, RoomMetrics, RoomSnapshot
 from tests.fakes import RULES, ScriptedLLM, record_from, sample_context
 
 NOW = datetime(2026, 12, 16, 7, 30, tzinfo=UTC)
@@ -94,3 +95,12 @@ async def test_suggestions_split_accepted_and_rejected():
     assert result["call"]["output_source"] == "llm"
     [(system, user, _)] = llm.calls
     assert "menu" in user and "proposed_value" in system
+
+
+def test_suggest_prompt_names_every_metric_and_menu_param():
+    for metric in RoomMetrics.__annotations__:
+        assert metric in SUGGEST_SYSTEM
+    for rule_code, params in MENU.items():
+        assert rule_code in SUGGEST_SYSTEM
+        for param in params:
+            assert param in SUGGEST_SYSTEM

@@ -13,7 +13,7 @@ log = logging.getLogger(__name__)
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 DEFAULT_MODEL = "google/gemma-4-26b-a4b-it:free"
 TEMPERATURE = 0.2
-MAX_TOKENS = 600
+MAX_TOKENS = 1500
 
 
 @dataclass(frozen=True)

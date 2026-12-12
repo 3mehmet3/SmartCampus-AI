@@ -18,34 +18,56 @@ from smartcore.types import (
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "v1"
+PROMPT_VERSION = "v2"
 UNAVAILABLE = "Öneri üretilemedi"
+ASSISTANT = "Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi"
 
 EXPLAIN_SYSTEM = (
-    "Sen SmartCampus AI'ın açıklama asistanısın. Yalnızca CONTEXT içindeki bilgileri kullan. "
-    "Yeni sayı üretme, hesaplama yapma; CONTEXT'te olmayan hiçbir sayıyı yazma. Bilgi eksikse "
-    "data_gaps alanına yaz. Yanıtı yalnızca şu JSON biçiminde ver: "
+    f"Sen {ASSISTANT}'nin açıklama asistanısın. Yalnızca CONTEXT içindeki bilgileri kullan. "
+    "Yeni sayı üretme, hesaplama yapma; CONTEXT'te olmayan hiçbir sayıyı yazma. summary ve "
+    "reasons içindeki her öğe Türkçe, tam bir cümle olsun; alan adı (ör. occupancy_state) ya da "
+    "anahtar: değer biçimi yazma. Bilgi eksikse data_gaps alanına yaz. "
+    "Yanıtı yalnızca şu JSON biçiminde ver: "
     '{"summary": string, "reasons": [string], "data_gaps": [string]}'
 )
 EXPLAIN_TASK = "GÖREV: Bu otomasyon kararını bir öğretim üyesine 2-3 cümleyle Türkçe açıkla."
 
 SUGGEST_SYSTEM = (
-    "Sen SmartCampus AI'ın enerji tasarrufu danışmanısın. CONTEXT'te simülasyon metrikleri "
-    "(metrics), kuralların şu anki parametreleri (params, by_room oda bazlı değerlerdir) ve "
-    "değiştirilebilecek parametrelerin menüsü (menu: rule_code, param, min, max) var. "
+    f"Sen {ASSISTANT}'nin enerji tasarrufu danışmanısın. CONTEXT'te bir günlük simülasyonun "
+    "metrikleri (metrics: oda başına rooms, toplam total), kuralların şu anki parametreleri "
+    "(params, by_room oda bazlı değerlerdir) ve değiştirilebilecek parametrelerin menüsü "
+    "(menu: rule_code, param, min, max) var.\n"
+    "Metrikler: false_off_count, odada kişi varken bir cihazın kapanma sayısıdır (konfor hatası, "
+    "en önemli sorun). vacant_on_minutes, oda boşken açık kalan cihaz-dakikadır (israf). "
+    "energy_wh_estimated tahmini enerjidir (Wh). toggle_count açma-kapama sayısıdır.\n"
+    "Kurallar: R01 hareket kesilince ışığı kapatır; vacancy_timeout_min ders dışında, "
+    "lecture_vacancy_timeout_min ders sırasında odanın boş sayılması için beklenen hareketsiz "
+    "dakikadır. Süreyi kısaltmak boşken açık kalmayı azaltır ama hareketsiz oturan kişilerin "
+    "üstüne ışığı kapatma riskini artırır; uzatmak bunun tersini yapar. Ders programı olan "
+    "odalarda kişiler ders sırasında bulunduğu için o odalardaki hatalı kapatma "
+    "lecture_vacancy_timeout_min ile giderilir; vacancy_timeout_min ders sırasında kullanılmaz. "
+    "R05 ışığı ölçülen lux'a "
+    "göre yakar (lux_on_below altında) ve söndürür (lux_off_above üstünde). R06 fanı sıcaklığa "
+    "göre açar (fan_on_above_c üstünde) ve kapatır (fan_off_below_c altında); "
+    "min_toggle_interval_s iki fan değişimi arasındaki en kısa süredir. R07 ders dışında son "
+    "hareketten after_hours_timeout_min dakika sonra odadaki her şeyi kapatır.\n"
     "Yalnızca menüdeki parametreleri, menüdeki aralıkta değiştirmeyi öner. current_value "
     "parametrenin şu anki değeri olmalı; room_code null ise varsayılan değer, bir oda kodu ise "
-    "o odanın değeri değişir. evidence içindeki her öğe metrics'teki bir değeri aynen aktarır "
-    "(metric: RoomMetrics anahtarı, room_code: oda kodu ya da TOTAL). Metinlerde CONTEXT'te "
-    "olmayan hiçbir sayı yazma; tek istisna proposed_value. Hesaplama yapma. Yanıtı yalnızca "
-    'şu JSON biçiminde ver: {"suggestions": [{"rule_code": string, "room_code": string|null, '
+    "o odanın değeri değişir. evidence içindeki her öğe metrics'teki bir değeri aynen aktarır: "
+    "metric şu adlardan biridir: energy_wh_estimated, vacant_on_minutes, false_off_count, "
+    "toggle_count; room_code bir oda kodu ya da TOTAL; value o metriğin CONTEXT'teki değeridir. "
+    "Metinlerde CONTEXT'te olmayan hiçbir sayı yazma; tek istisna proposed_value. Hesaplama "
+    "yapma. Yanıtı yalnızca şu JSON biçiminde ver: "
+    '{"suggestions": [{"rule_code": string, "room_code": string|null, '
     '"param": string, "current_value": number, "proposed_value": number, "rationale": string, '
     '"evidence": [{"metric": string, "room_code": string, "value": number}], '
     '"expected_effect": string}]}'
 )
 SUGGEST_TASK = (
-    "GÖREV: Tasarrufu artıracak ya da hatalı kapatmayı azaltacak en fazla 3 parametre "
-    "değişikliği öner. rationale ve expected_effect Türkçe olsun."
+    "GÖREV: Önce false_off_count değeri sıfırdan büyük olan odalardaki konfor hatasını gider, "
+    "sonra vacant_on_minutes değeri yüksek odalardaki israfı azalt. Her öneri, kanıt gösterdiği "
+    "odanın sorununu doğrudan hedeflesin; etkisi belirsiz değişiklik önerme. En fazla 3 öneri "
+    "ver. rationale ve expected_effect Türkçe olsun."
 )
 
 
