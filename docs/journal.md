@@ -7,16 +7,16 @@
 Her çalışma oturumunun sonunda güncellenir.
 
 - **Faz:** 1 bitti (dört kabul kriteri işaretlendi), 2'nin commit'leri bitti ve dört kabul kriteri testleriyle işaretlendi ("tek komut döngü" yalnızca sahte LLM ile doğrulandı; gerçek LLM ile `story` koşusu yapılmadı), 3'ün commit'leri bitti ve üç kabul kriteri işaretlendi (1, Mehmet'in bilgisayarında Docker ile doğrulandı, 2026-12-11). V1–V12 onaylandı (Mehmet, 2026-12-09), V13, V15 ve V16 onaylandı (Harun, 2026-12-09). V14 onay bekliyor.
-- **Son commit (main):** `406e574 feat: reject empty ingest key`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
+- **Son commit (main):** `474f5e5 feat: suggestion prompt names metrics, rules and lecture timeout`. Ayrı dal kullanılmıyor; Mehmet ve Harun sırayla doğrudan main'de çalışıyor.
 - **Faz 1 durumu:** commit 1–14 main'de. Faz 1 bitti.
-- **Faz 2 durumu:** commit 1–11 ve V16 düzeltmesi main'de. `python -m simulator story` ve `revert <id>` çalışıyor; anahtarsız koşu "Öneri üretilemedi (disabled)" ile biter.
+- **Faz 2 durumu:** commit 1–11 ve V16 düzeltmesi main'de. Gerçek modelle denendi (2026-12-12, ücretli `google/gemma-4-26b-a4b-it`): öneri ve açıklama çalışıyor; önerilerin etkisi zayıf (bkz. V17). `python -m simulator story` ve `revert <id>` çalışıyor; anahtarsız koşu "Öneri üretilemedi (disabled)" ile biter.
 - **Faz 3 durumu:** commit 1–11 main'de. Docker'sız uçtan uca denendi (yerel PostgreSQL 16 + uvicorn + `simulator http`). Docker imajı (commit 10) Mehmet'in bilgisayarında denendi ve çalışıyor (2026-12-11). Açık: compose `INGEST_API_KEY` tanımsızken boş anahtar geçiriyor, boş `X-Device-Key` kabul ediliyor (bkz. 2026-12-11 Mehmet kaydı).
 
 | İz | Sahip | Şu an üzerinde çalıştığı | Sıradaki |
 |---|---|---|---|
 | A (çekirdek, migration, ingest, okuma API'leri) | Harun | Boşta. Faz 3 commit 1–6, 10, 11 main'de | Faz 4 (opsiyonel) ya da sunum provası |
-| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 3 commit 7–9 main'de | Gerçek LLM anahtarıyla `story` ve dashboard'dan öneri denemesi |
-| Faz 3 commit 1–6 (İz A'nın Faz 3 kısmı) | Mehmet | Boşta. Docker denemesi bitti, Faz 3 kabul kriteri 1 işaretlendi | Sunum provası ya da Faz 4 (opsiyonel); boş ingest anahtarı açığını Harun'la konuşmak |
+| B (simülatör, metrikler, LLM, dashboard) | Harun | Boşta. Faz 3 commit 7–9 main'de | Dashboard'dan gerçek modelle öneri denemesi; V17 onayı |
+| LLM bağlantısı ve prompt | Mehmet | Gerçek model denemesi bitti, prompt v2 main'de | V17 onaylanırsa ölçülmüş öneri ve çok turlu döngü (`simulator/story.py`); Faz 4 (maket hazır) |
 
 İzler kişiye bağlı değildir. Biri diğerinin işini alırsa tabloyu günceller.
 
@@ -26,6 +26,7 @@ Bu listedeki bir maddeye dayanan kod, madde onaylanmadan yazılmaz. Onaylanan ma
 
 | # | Karar | Neden gerekti |
 |---|---|---|
+| V17 | Ölçülmüş öneri: LLM'in doğrulayıcıdan geçen her önerisi insana gösterilmeden önce simülasyonda (aynı senaryo, ayar için ayrı seed'ler) tek başına koşulur ve Wh, hatalı kapatma, boşken açık dakika etkisiyle birlikte gösterilir; kötüleştiren öneri işaretlenir. Onayı yine insan verir, LLM cihaza erişmez (architecture.md onaylı kararları korunur). İsteğe bağlı: ölçüm sonuçları LLM'e geri verilip en fazla 2–3 tur yeniden öneri istenir. Requirements F2-07/F2-08'e ek madde. | İlk gerçek denemede 3 önerinin 1'i kötüleştirdi (KORIDOR 3 → 5 dk: boşken açık 40,7 → 52,7), 1'i etkisizdi, doğru olan (AMFI ders içi 15 → 20) yetmedi (öğrenciler 22 dk hareketsiz; 25 olunca hatalı kapatma 0). Model bu süreyi bağlamdan bilemez, simülatör 0,18 sn'de ölçer |
 | V14 | Emin'e daha önce gönderilen ESP32 formatı (ayrı GET /commands, PWM, backend zaman damgası, 4 oda) requirements F3-03/F4 ile çelişiyor (desired_state ingest cevabında, PWM kapsam dışı, NTP, tek oda SINIF). Faz 4 öncesi Emin'e requirements'a uygun format iletilecek. Ayrıca Emin'den bilgi: fanlar 2 adet (AMFI, LAB); şu an yalnızca 1 INA219 çalışıyor; LED/fan güç değerleri henüz gelmedi, V6 değerleri kullanılıyor. | Emin'e giden format requirements'tan farklı; Faz 4 öncesi düzeltilmeli |
 
 ## Onaylanan kararlar
@@ -61,6 +62,12 @@ Biçim:
 - **Sıradaki:** bir sonraki adım
 - **Engel:** birini ya da bir şeyi bekleyen işler
 ```
+
+### 2026-12-12 — Mehmet (Claude, gerçek LLM denemesi ve prompt v2)
+- **Yapılan:** `474f5e5 feat: suggestion prompt names metrics, rules and lecture timeout` (Harun'un `advisor/service.py` ve `advisor/client.py` dosyaları, Mehmet'in onayıyla): öneri prompt'u metrik adlarını ve kuralları anlatıyor, hatalı kapatmayı önceliyor; açıklama Türkçe cümle istiyor; `PROMPT_VERSION` v2; `MAX_TOKENS` 600 → 1500; yeni test `test_suggest_prompt_names_every_metric_and_menu_param`. `.env.example` model satırları güncellendi. `ruff check` temiz, unit 101/101. OpenRouter anahtarı alındı, hesaba 5 $ yüklendi (Mehmet); kök `.env`'de duruyor.
+- **Karar:** Ana model ücretli `google/gemma-4-26b-a4b-it` (onaylı aday Gemma'nın ücretli sürümü), yedek `google/gemini-3.8-flash` (Mehmet). Gerekçe: ücretsiz Gemma (26B ve 31B) Google'ın ortak havuzunda sürekli 429 (`upstream_provider_shared_pool`), 16 denemenin 15'i düştü; başka sağlayıcıların ücretsiz modelleri (nemotron) 1500 token'ı düşünmeye harcayıp boş cevap verdi. Ölçülen kullanım: öneri ~1550/550 token, açıklama ~1000/150; ücretli Gemma ile istek başına ~0,0002 $, sunuma kadar tahmini < 0,05 $. Bulgular: prompt v1'de bütün öneriler reddedildi (evidence.metric'e "RoomMetrics" yazıldı); Gemini 600 token'da kesildi. Prompt v2 ile 3 öneri de doğrulamadan geçti ama etkileri zayıf (V17 satırına bakın). V17 onay bekliyor. Denemeler repoya girmeyen bir script'le (`/tmp`) yapıldı; `story` komutu kullanılmadı, kural durumu değişmedi.
+- **Sıradaki:** V17 onayı (Harun). Onaylanırsa Mehmet `simulator/story.py`'de ölçülmüş öneri. Harun: dashboard'dan gerçek modelle "Öneri iste" ve "Neden?" denemesi (Docker'da kök `.env` kullanılır). Faz 4: maket hazır, V14 için Emin'e format iletilmeli.
+- **Engel:** V14, V17.
 
 ### 2026-12-11 — Harun (Claude, boş ingest anahtarı)
 - **Yapılan:** `406e574 feat: reject empty ingest key`: Mehmet'in Docker denemesinde bulduğu açık kapatıldı. `ingest_api_key` boş ya da yalnızca boşluksa geçersiz; uygulama açılışta "missing or invalid environment variable(s): INGEST_API_KEY" hatasıyla duruyor (uvicorn ile `INGEST_API_KEY=""` denendi). `docker-compose.yml`: `${INGEST_API_KEY:?INGEST_API_KEY must be set}`; anahtar tanımsızsa `docker compose up` baştan durur (Docker bu bilgisayarda olmadığı için compose tarafı denenmedi). Yeni test: `test_empty_ingest_key_exits_with_clear_error` ("" ve "   "). `ruff check` temiz, unit + integration 128/128.
