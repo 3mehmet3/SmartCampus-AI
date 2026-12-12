@@ -53,7 +53,7 @@ async def test_metrics_live_has_null_false_off(client):
 
     assert (report["source"], report["scenario"], report["seed"]) == ("live", None, None)
     assert report["total"]["false_off_count"] is None
-    assert report["rooms"]["AMFI"]["energy_wh_estimated"] == round(2.35 * 10 / 60, 2)
+    assert report["rooms"]["AMFI"]["energy_wh_estimated"] == round(2.33 * 10 / 60, 2)
     assert report["rooms"]["KORIDOR"]["energy_wh_estimated"] == 0
     assert report["rule_versions"] == {"R01": 1, "R07": 1, "R05": 1, "R06": 1}
 

@@ -11,8 +11,8 @@ def test_four_rooms_two_fans():
     fans = [d for d in devices if d.device_type == "fan"]
     assert len(lights) == 4
     assert [f.code for f in fans] == ["AMFI-FAN-1", "LAB-FAN-1"]
-    assert sum(d.rated_power_w for d in lights) == 9.4
-    assert sum(d.rated_power_w for d in fans) == 3.6
+    assert round(sum(d.rated_power_w for d in lights), 2) == 8.76
+    assert round(sum(d.rated_power_w for d in fans), 2) == 2.58
     for room in campus.rooms:
         types = sorted(s.sensor_type for s in room.sensors)
         assert types == ["light", "mode", "motion", "temperature"]

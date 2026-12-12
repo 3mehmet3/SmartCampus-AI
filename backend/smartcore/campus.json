@@ -5,8 +5,8 @@
       "code": "AMFI",
       "name": "Amfi",
       "devices": [
-        {"code": "AMFI-LED-1", "device_type": "light", "rated_power_w": 2.35},
-        {"code": "AMFI-FAN-1", "device_type": "fan", "rated_power_w": 1.8}
+        {"code": "AMFI-LED-1", "device_type": "light", "rated_power_w": 2.33},
+        {"code": "AMFI-FAN-1", "device_type": "fan", "rated_power_w": 1.32}
       ],
       "sensors": [
         {"code": "AMFI-PIR-1", "sensor_type": "motion", "unit": "bool", "stale_after_s": 120},
@@ -22,7 +22,7 @@
       "code": "SINIF",
       "name": "Sınıf",
       "devices": [
-        {"code": "SINIF-LED-1", "device_type": "light", "rated_power_w": 2.35}
+        {"code": "SINIF-LED-1", "device_type": "light", "rated_power_w": 1.27}
       ],
       "sensors": [
         {"code": "SINIF-PIR-1", "sensor_type": "motion", "unit": "bool", "stale_after_s": 120},
@@ -38,8 +38,8 @@
       "code": "LAB",
       "name": "Laboratuvar",
       "devices": [
-        {"code": "LAB-LED-1", "device_type": "light", "rated_power_w": 2.35},
-        {"code": "LAB-FAN-1", "device_type": "fan", "rated_power_w": 1.8}
+        {"code": "LAB-LED-1", "device_type": "light", "rated_power_w": 1.6},
+        {"code": "LAB-FAN-1", "device_type": "fan", "rated_power_w": 1.26}
       ],
       "sensors": [
         {"code": "LAB-PIR-1", "sensor_type": "motion", "unit": "bool", "stale_after_s": 120},
@@ -55,7 +55,7 @@
       "code": "KORIDOR",
       "name": "Koridor",
       "devices": [
-        {"code": "KORIDOR-LED-1", "device_type": "light", "rated_power_w": 2.35}
+        {"code": "KORIDOR-LED-1", "device_type": "light", "rated_power_w": 3.56}
       ],
       "sensors": [
         {"code": "KORIDOR-PIR-1", "sensor_type": "motion", "unit": "bool", "stale_after_s": 120},
