@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Akıllı Bina Enerji Yönetimi — İzleme Paneli</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+:root{--zemin:#F5F5F7;--kart:#FFFFFF;--yazi:#1D1D1F;--ikincil:#515154;--ucuncul:#6E6E73;--cizgi:rgba(0,0,0,.08);--cizgi-ince:rgba(0,0,0,.05);--duvar:#D2D2D7;--isik:#FFC400;--isik-2:#FFB000;--isik-koyu:#8A5300;--isik-acik:#FFF5D1;--fan:#0A72EF;--fan-2:#4DA3FF;--fan-koyu:#0058C4;--fan-acik:#E8F1FE;--dolu:#1A7F37;--dolu-koyu:#146C2C;--dolu-acik:#E5F5E9;--uyari:#E0251B;--uyari-koyu:#B0120A;--uyari-acik:#FFEDEC;--yz:#5847E0;--yz-koyu:#4031B5;--yz-acik:#F0EEFD;--yz-2:#8B7CF6;--golge:0 1px 1px rgba(0,0,0,.03),0 2px 6px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.05);--egri:cubic-bezier(.22,1,.36,1)}
+body{margin:0;background:var(--zemin)}
+.dz{min-height:100vh;box-sizing:border-box;background:var(--zemin);color:var(--yazi);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;padding:20px 24px 28px;display:flex;flex-direction:column;gap:20px}
+.dz h1,.dz h2,.dz h3,.dz h4{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;text-wrap:balance}
+.dz p{text-wrap:pretty}
+.sayi{font-variant-numeric:tabular-nums}
+.sira{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+.kart{background:var(--kart);border-radius:24px;box-shadow:var(--golge);padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;min-width:0;position:relative}
+.kart-bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.kart h2{margin:0;font-size:21px;line-height:1.2;font-weight:650;letter-spacing:-.022em}
+.etiket{font-size:14px;font-weight:500;color:var(--ucuncul)}
+.giris{animation:yukari .8s var(--egri) both}
+@keyframes yukari{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes belir{from{opacity:0}}
+@keyframes don{to{transform:rotate(360deg)}}
+@keyframes nabiz{0%{transform:scale(1);opacity:.55}100%{transform:scale(3);opacity:0}}
+@keyframes parla{from{background-position:180% 0}to{background-position:-80% 0}}
+@keyframes ciz{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes dolgu{from{transform:scaleX(0)}}
+@keyframes hucre{from{opacity:0;transform:scale(.86)}}
+@keyframes inis{from{opacity:0;transform:translateY(-10px)}}
+@keyframes cikOnay{to{opacity:0;transform:translateY(28px) scale(.96)}}
+@keyframes cikRet{to{opacity:0;transform:translateX(48px)}}
+@keyframes nefes{0%,100%{opacity:.35}50%{opacity:1}}
+
+.ust{position:sticky;top:12px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:12px 14px 12px 14px;border-radius:24px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 0 0 1px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06)}
+.ust h1{margin:0;font-size:22px;line-height:1.2;font-weight:650;letter-spacing:-.024em}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(180deg,#2C2C2E,#000);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.18)}
+.cipler{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cip{display:inline-flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.045);font-size:15px;font-weight:600;color:var(--yazi);white-space:nowrap;transition:opacity .5s var(--egri),background .3s}
+.cip-iyi{background:var(--dolu-acik);color:var(--dolu-koyu)}
+.cip-kotu{background:var(--uyari-acik);color:var(--uyari-koyu)}
+.cip-koyu{background:var(--yazi);color:#fff}
+.nokta{position:relative;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.nokta::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:nabiz 2s ease-out infinite}
+.seg{display:inline-flex;align-items:center;gap:2px;height:38px;box-sizing:border-box;padding:3px;border-radius:999px;background:rgba(0,0,0,.05);transition:opacity .5s var(--egri),filter .5s}
+.seg-ad{font-size:14px;font-weight:600;color:var(--ucuncul);padding:0 8px 0 11px}
+.seg-oge{display:flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ikincil)}
+.seg-aktif{background:#fff;color:var(--yz-koyu);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.05)}
+.seg-pasif{opacity:.4;filter:grayscale(1)}
+.saat{display:inline-flex;align-items:center;gap:8px;padding:0 6px;font-size:14px;color:var(--ucuncul)}
+.saat strong{font-size:16px;font-weight:650;color:var(--yazi);font-variant-numeric:tabular-nums}
+
+.serit{display:flex;align-items:center;gap:14px;background:var(--uyari);color:#fff;border-radius:18px;padding:14px 20px;font-size:17px;box-shadow:0 10px 30px rgba(224,37,27,.25);animation:inis .6s var(--egri) both}
+
+.plan{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto auto;gap:2px;background:var(--duvar);border:2px solid var(--duvar);border-radius:20px;overflow:hidden}
+.oda{position:relative;isolation:isolate;background:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.oda-yatay{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 26px;padding:16px 20px}
+.oda-isik{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 110% at 50% -15%,rgba(255,200,0,.62) 0%,rgba(255,205,40,.24) 42%,rgba(255,210,60,0) 74%);transition:opacity 1.4s var(--egri);animation:belir 1.6s var(--egri) both}
+.oda-yatay .oda-isik{background:radial-gradient(70% 160% at 30% -40%,rgba(255,200,0,.62) 0%,rgba(255,205,40,.24) 45%,rgba(255,210,60,0) 78%)}
+.oda-bas{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oda h3{margin:0;font-size:22px;font-weight:650;letter-spacing:-.022em}
+.rozet{display:inline-flex;align-items:center;gap:7px;height:30px;box-sizing:border-box;padding:0 12px;border-radius:999px;font-size:14px;font-weight:650;white-space:nowrap}
+.rozet-dolu{background:var(--dolu);color:#fff;box-shadow:0 4px 12px rgba(26,127,55,.25)}
+.rozet-bos{background:rgba(0,0,0,.055);color:var(--ikincil)}
+.rozet-not{background:var(--uyari-acik);color:var(--uyari-koyu);height:26px;font-size:13px;padding:0 10px}
+.rozet-manuel{background:var(--yazi);color:#fff;height:24px;font-size:12px;padding:0 9px}
+.olcer{display:flex;flex-direction:column;gap:7px;min-width:0}
+.olcer-ust{display:flex;justify-content:space-between;align-items:baseline}
+.olcer-ad{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600}
+.olcer-deger{font-size:22px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ray{height:10px;border-radius:99px;background:rgba(0,0,0,.065);overflow:hidden}
+.dolgu{height:100%;border-radius:99px;transform-origin:left center;transition:width 1s var(--egri);animation:dolgu 1.2s var(--egri) both}
+.dolgu-isik{background:linear-gradient(90deg,#FFD84A,var(--isik-2));box-shadow:0 0 12px rgba(255,190,0,.55)}
+.dolgu-fan{background:linear-gradient(90deg,var(--fan-2),var(--fan))}
+.pervane{animation:don linear infinite;transform-origin:50% 50%}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini>div{background:rgba(255,255,255,.72);border-radius:14px;padding:8px 12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.mini-ad{font-size:13px;font-weight:500;color:var(--ikincil)}
+.mini-deger{font-size:20px;font-weight:650;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.sensor{background:rgba(255,255,255,.88);border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:10px}
+.sensor-yok{border-radius:16px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--uyari-koyu);background:rgba(255,237,236,.9)}
+
+.dev{font-size:96px;font-weight:600;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.grafik{position:relative;animation:ciz 1.6s var(--egri) .45s both}
+.canli{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--yazi);box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.25);transition:top .9s var(--egri)}
+.canli::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--yazi);animation:nabiz 1.8s ease-out infinite}
+.ozet{display:flex;align-items:center;gap:18px;border-radius:18px;padding:14px 18px;background:linear-gradient(180deg,#EAF7EE,#E1F3E6)}
+.ozet-sayi{font-size:56px;font-weight:650;line-height:.95;letter-spacing:-.045em;color:var(--dolu-koyu);font-variant-numeric:tabular-nums}
+.ortu{position:absolute;inset:-6px;z-index:5;border-radius:16px;background:rgba(245,245,247,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;animation:belir .6s var(--egri) both}
+
+.tablo{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:15px}
+.tablo thead th{padding:8px 10px;font-size:13px;font-weight:600;color:var(--ucuncul);border-bottom:1px solid var(--cizgi);vertical-align:bottom}
+.tablo tbody th,.tablo tbody td{padding:10px 10px;border-bottom:1px solid var(--cizgi-ince)}
+.tablo tbody tr:last-child th,.tablo tbody tr:last-child td{border-bottom:0}
+.tablo .vurgu{background:var(--yz-acik);color:var(--yz-koyu);font-weight:700}
+.tablo tbody th.vurgu{border-radius:12px 0 0 12px}
+.tablo tbody td.vurgu-son{border-radius:0 12px 12px 0}
+.tablo thead th.vurgu{border-radius:12px 12px 0 0}
+
+.dugme{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:650;cursor:pointer;transition:transform .2s var(--egri),filter .2s,box-shadow .3s,background .2s}
+.dugme:hover{filter:brightness(1.06)}
+.dugme:active{transform:scale(.97)}
+.dugme:focus-visible{outline:3px solid rgba(88,71,224,.45);outline-offset:2px}
+.dugme-yz{background:linear-gradient(180deg,#6A5AF0,var(--yz));color:#fff;box-shadow:0 6px 18px rgba(88,71,224,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+.dugme-yz[disabled]{cursor:progress;filter:none}
+.dugme-onay{flex:1 1 0;background:var(--dolu);color:#fff;box-shadow:0 6px 16px rgba(26,127,55,.25)}
+.dugme-ret{flex:1 1 0;background:var(--uyari-acik);color:var(--uyari-koyu)}
+.dugme-ikincil{height:44px;padding:0 14px;border-radius:12px;font-size:15px;background:rgba(0,0,0,.05);color:var(--yazi)}
+.dugme-neden{justify-self:end;height:44px;padding:0 14px;border-radius:12px;font-size:15px;background:var(--yz-acik);color:var(--yz-koyu)}
+.dugme-neden.acik{background:var(--yz);color:#fff}
+.ok{transition:transform .35s var(--egri)}
+.acik .ok{transform:rotate(180deg)}
+
+.yz-ikon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#7B6CF6,#4A38D6);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 16px rgba(88,71,224,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+.model{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;font-weight:600;color:var(--yz-koyu);background:var(--yz-acik);border-radius:8px;padding:3px 9px}
+.oneri{border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--cizgi),0 2px 8px rgba(0,0,0,.04);animation:yukari .6s var(--egri) both}
+.oneri h4{margin:0;font-size:19px;line-height:1.3;font-weight:650;letter-spacing:-.018em}
+.etki{background:#F7F7F9;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.etki-satir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:15px}
+.etki-rozet{font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px}
+.cikis-onay{animation:cikOnay .42s cubic-bezier(.4,0,.2,1) forwards}
+.cikis-ret{animation:cikRet .42s cubic-bezier(.4,0,.2,1) forwards}
+.cikis-geri{animation:cikRet .42s cubic-bezier(.4,0,.2,1) forwards}
+.dusunuyor{position:relative;border-radius:20px;padding:2px;overflow:hidden;isolation:isolate;box-shadow:0 10px 30px rgba(88,71,224,.18);animation:yukari .5s var(--egri) both}
+.dusunuyor::before{content:"";position:absolute;inset:-80%;z-index:-1;background:conic-gradient(from 0deg,rgba(88,71,224,.15),#5847E0,#8B7CF6,#C9C1FF,rgba(88,71,224,.15) 70%);animation:don 2.4s linear infinite}
+.dusunuyor-ic{background:#fff;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.iskelet{border-radius:7px;background:linear-gradient(90deg,#EEEDF6 30%,#F8F7FD 50%,#EEEDF6 70%);background-size:220% 100%;animation:parla 1.5s ease-in-out infinite}
+.uc-nokta span{display:inline-block;width:6px;height:6px;margin-left:3px;border-radius:50%;background:currentColor;animation:nefes 1.2s ease-in-out infinite}
+.uc-nokta span:nth-child(2){animation-delay:.2s}
+.uc-nokta span:nth-child(3){animation-delay:.4s}
+.uygulanan{display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px 10px 10px 12px;background:#F7F7F9;animation:yukari .6s var(--egri) both}
+
+.isi-sira{display:grid;grid-template-columns:116px repeat(8,minmax(0,1fr));gap:6px;align-items:center}
+.hucre{height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;animation:hucre .6s var(--egri) both;transition:transform .25s var(--egri)}
+.hucre:hover{transform:scale(1.07)}
+
+.karar-bas{display:grid;grid-template-columns:96px minmax(0,1fr) 128px 72px 120px;gap:12px;padding:0 10px 8px;font-size:13px;font-weight:600;color:var(--ucuncul);border-bottom:1px solid var(--cizgi)}
+.karar{border-bottom:1px solid var(--cizgi-ince);animation:yukari .6s var(--egri) both}
+.karar:last-child{border-bottom:0}
+.karar-sira{display:grid;grid-template-columns:96px minmax(0,1fr) 128px 72px 120px;gap:12px;align-items:center;padding:6px 10px;min-height:54px;border-radius:14px;transition:background .2s}
+.karar-sira:hover{background:#F7F7F9}
+.kural{justify-self:start;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14.5px;font-weight:700;background:rgba(0,0,0,.05);border-radius:8px;padding:3px 8px}
+.aciklama{margin:2px 10px 14px;padding:16px 18px;border-radius:16px;display:flex;flex-direction:column;gap:8px;animation:inis .45s var(--egri) both}
+.aciklama-llm{background:linear-gradient(180deg,#F3F1FE,#EEEBFD)}
+.aciklama-sablon{background:#F2F2F5}
+
+@media (prefers-reduced-motion:reduce){.dz *,.dz *::before,.dz *::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</helmet>
+<div class="dz">
+
+<header class="ust giris">
+<div style="display: flex; align-items: center; gap: 14px; flex: 1 1 600px; min-width: 0">
+<div class="logo" aria-hidden="true">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V6l8-3 8 3v15"></path><path d="M10 21v-4h4v4"></path><path d="M8 9h2M14 9h2M8 13h2M14 13h2"></path></svg>
+</div>
+<div style="min-width: 0">
+<h1>IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi</h1>
+<p class="etiket" style="margin: 3px 0 0">Uçta öğrenen kontrol · merkezde yapay zekâ danışmanı · arada insan onayı · ölçümle doğrulama</p>
+</div>
+</div>
+<div class="cipler">
+<sc-if value="{{bagli}}" hint-placeholder-val="{{ true }}"><span class="cip cip-iyi"><span class="nokta"></span>Maket bağlı</span></sc-if>
+<sc-if value="{{sim}}" hint-placeholder-val="{{ false }}"><span class="cip cip-kotu"><span class="nokta"></span>Maket bağlı değil</span></sc-if>
+<sc-if value="{{otomatik}}" hint-placeholder-val="{{ true }}"><span class="cip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"></path><path d="M20 4v4h-4"></path></svg>Otomatik mod</span></sc-if>
+<sc-if value="{{manuel}}" hint-placeholder-val="{{ false }}"><span class="cip cip-koyu"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6"></path><path d="M11 11V4a1.5 1.5 0 0 1 3 0v7"></path><path d="M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.5 1.5 0 0 1 2.5-1.6L8 15"></path></svg>Manuel mod</span></sc-if>
+<div role="group" aria-label="Kontrol tipi" class="seg {{kontrolSinif}}">
+<span class="seg-ad">Kontrol</span>
+<span class="seg-oge">Klasik</span>
+<span class="seg-oge">Kural tabanlı</span>
+<span class="seg-oge seg-aktif">Yapay zekâ</span>
+</div>
+<sc-if value="{{bagli}}" hint-placeholder-val="{{ true }}"><span class="cip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"></path></svg>Gerçek sensörler</span></sc-if>
+<sc-if value="{{sim}}" hint-placeholder-val="{{ false }}"><span class="cip"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Simüle okul haftası</span></sc-if>
+<span class="saat">Son güncelleme <strong>{{sonGuncelleme}}</strong></span>
+</div>
+</header>
+
+<sc-if value="{{sim}}" hint-placeholder-val="{{ false }}">
+<div role="alert" class="serit">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
+<span><strong style="font-weight: 750">Maket bağlı değil.</strong> ESP32'den 2 dk 14 sn'dir veri gelmiyor. Canlı panel simülasyon verisine geçti; güç ölçümü, deney sonuçları ve öğrenilen doluluk tablosu güncellenmiyor.</span>
+</div>
+</sc-if>
+
+<div class="sira">
+
+<section aria-labelledby="baslik-maket" class="kart giris" style="flex: 1.5 1 700px; animation-delay: 80ms">
+<div class="kart-bas">
+<div style="display: flex; align-items: center; gap: 10px">
+<h2 id="baslik-maket">Canlı maket</h2>
+<sc-if value="{{bagli}}" hint-placeholder-val="{{ true }}"><span class="cip cip-iyi" style="height: 28px; font-size: 13px; padding: 0 10px"><span class="nokta"></span>ESP32 · canlı</span></sc-if>
+<sc-if value="{{sim}}" hint-placeholder-val="{{ false }}"><span class="cip cip-kotu" style="height: 28px; font-size: 13px; padding: 0 10px">Simülasyon verisi</span></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 14px; color: var(--ikincil)">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #FFD84A, #FFB000)"></span>Işık (PWM)</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #4DA3FF, #0A72EF)"></span>Fan</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--dolu)"></span>Dolu (algılanan)</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 12px; border-radius: 4px; background: radial-gradient(circle at 50% 0%, #FFD24D, #FFF6D6 80%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06)"></span>Oda parlaklığı = ışık düzeyi</span>
+</div>
+</div>
+
+<div class="plan">
+
+<div class="oda">
+<div class="oda-isik" style="opacity: {{amfi.parlaklik}}; animation-delay: 500ms"></div>
+<div class="oda-bas">
+<div style="display: flex; align-items: center; gap: 8px">
+<h3>Amfi</h3>
+<sc-if value="{{manuel}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-manuel">manuel</span></sc-if>
+</div>
+<sc-if value="{{amfi.dolu}}" hint-placeholder-val="{{ true }}"><span class="rozet rozet-dolu"><span class="nokta" style="width: 7px; height: 7px"></span>Dolu</span></sc-if>
+<sc-if value="{{amfi.bos}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-bos">Boş</span></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="olcer">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--isik-koyu)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg>Işık</span><span class="olcer-deger">{{amfi.isikYazi}}</span></div>
+<div class="ray"><div class="dolgu dolgu-isik" style="width: {{amfi.isikGen}}; animation-delay: 450ms"></div></div>
+</div>
+<div class="olcer">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--fan-koyu)"><svg class="pervane" style="animation-duration: {{amfi.fanSure}}; animation-play-state: {{amfi.fanDurum}}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"></circle><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"></path></svg>Fan</span><span class="olcer-deger">{{amfi.fanYazi}}</span></div>
+<div class="ray"><div class="dolgu dolgu-fan" style="width: {{amfi.fanGen}}; animation-delay: 550ms"></div></div>
+</div>
+</div>
+<div class="mini">
+<div><div class="mini-ad">Gün ışığı</div><div class="mini-deger">{{amfi.gun}}</div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger">{{amfi.sic}}</div></div>
+<div><div class="mini-ad">Doluluk p</div><div class="mini-deger">{{amfi.p}}</div></div>
+</div>
+<sc-if value="{{amfi.sensorVar}}" hint-placeholder-val="{{ true }}">
+<div class="sensor">
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 13px; font-weight: 650; color: var(--ikincil)">Gerçek sensörler</span><span class="cip cip-iyi" style="height: 24px; font-size: 12px; padding: 0 9px; gap: 6px"><span class="nokta" style="width: 6px; height: 6px"></span>canlı</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px">
+<div><div class="mini-ad">Hareket</div><div class="mini-deger" style="font-size: 18px">{{amfi.sensor.hareket}}</div></div>
+<div><div class="mini-ad">Işık (ham ADC)</div><div class="mini-deger" style="font-size: 18px">{{amfi.sensor.adc}} <span style="font-size: 13px; font-weight: 500; color: var(--ucuncul)">/ 4095</span></div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger" style="font-size: 18px">{{amfi.sensor.sic}}</div></div>
+<div><div class="mini-ad">Nem</div><div class="mini-deger" style="font-size: 18px">{{amfi.sensor.nem}}</div></div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{amfi.sensorYok}}" hint-placeholder-val="{{ false }}">
+<div class="sensor-yok">Gerçek sensör verisi yok — maket bağlı değil</div>
+</sc-if>
+</div>
+
+<div class="oda">
+<div class="oda-isik" style="opacity: {{lab.parlaklik}}; animation-delay: 650ms"></div>
+<div class="oda-bas">
+<div style="display: flex; align-items: center; gap: 8px">
+<h3>Laboratuvar</h3>
+<sc-if value="{{manuel}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-manuel">manuel</span></sc-if>
+</div>
+<sc-if value="{{lab.dolu}}" hint-placeholder-val="{{ true }}"><span class="rozet rozet-dolu"><span class="nokta" style="width: 7px; height: 7px"></span>Dolu</span></sc-if>
+<sc-if value="{{lab.bos}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-bos">Boş</span></sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="olcer">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--isik-koyu)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg>Işık</span><span class="olcer-deger">{{lab.isikYazi}}</span></div>
+<div class="ray"><div class="dolgu dolgu-isik" style="width: {{lab.isikGen}}; animation-delay: 600ms"></div></div>
+</div>
+<div class="olcer">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--fan-koyu)"><svg class="pervane" style="animation-duration: {{lab.fanSure}}; animation-play-state: {{lab.fanDurum}}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"></circle><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"></path></svg>Fan</span><span class="olcer-deger">{{lab.fanYazi}}</span></div>
+<div class="ray"><div class="dolgu dolgu-fan" style="width: {{lab.fanGen}}; animation-delay: 700ms"></div></div>
+</div>
+</div>
+<div class="mini">
+<div><div class="mini-ad">Gün ışığı</div><div class="mini-deger">{{lab.gun}}</div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger">{{lab.sic}}</div></div>
+<div><div class="mini-ad">Doluluk p</div><div class="mini-deger">{{lab.p}}</div></div>
+</div>
+<p class="etiket" style="margin: auto 0 0; font-size: 13px; color: var(--ikincil)">Doluluk ve ortam değerleri simüle okul haftasından</p>
+</div>
+
+<div class="oda oda-yatay">
+<div class="oda-isik" style="opacity: {{koridor.parlaklik}}; animation-delay: 800ms"></div>
+<div style="flex: 0 0 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px">
+<h3>Koridor</h3>
+<sc-if value="{{manuel}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-manuel">manuel</span></sc-if>
+</div>
+<sc-if value="{{koridor.dolu}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-dolu"><span class="nokta" style="width: 7px; height: 7px"></span>Dolu</span></sc-if>
+<sc-if value="{{koridor.bos}}" hint-placeholder-val="{{ true }}"><span class="rozet rozet-bos">Boş</span></sc-if>
+</div>
+<div class="olcer" style="flex: 1 1 180px">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--isik-koyu)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg>Işık</span><span class="olcer-deger">{{koridor.isikYazi}}</span></div>
+<div class="ray"><div class="dolgu dolgu-isik" style="width: {{koridor.isikGen}}; animation-delay: 750ms"></div></div>
+</div>
+<div class="mini" style="flex: 1.4 1 280px; min-width: 0">
+<div><div class="mini-ad">Gün ışığı</div><div class="mini-deger">{{koridor.gun}}</div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger">{{koridor.sic}}</div></div>
+<div><div class="mini-ad">Doluluk p</div><div class="mini-deger">{{koridor.p}}</div></div>
+</div>
+</div>
+
+<div class="oda oda-yatay">
+<div class="oda-isik" style="opacity: {{sinif.parlaklik}}; animation-delay: 950ms"></div>
+<div style="flex: 0 0 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px">
+<h3>Sınıf</h3>
+<sc-if value="{{manuel}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-manuel">manuel</span></sc-if>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<sc-if value="{{sinif.dolu}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-dolu"><span class="nokta" style="width: 7px; height: 7px"></span>Dolu</span></sc-if>
+<sc-if value="{{sinif.bos}}" hint-placeholder-val="{{ true }}"><span class="rozet rozet-bos">Boş</span></sc-if>
+<sc-if value="{{sinif.gercekteBos}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-not">gerçekte boş</span></sc-if>
+</div>
+</div>
+<div class="olcer" style="flex: 1 1 180px">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--isik-koyu)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg>Işık</span><span class="olcer-deger">{{sinif.isikYazi}}</span></div>
+<div class="ray"><div class="dolgu dolgu-isik" style="width: {{sinif.isikGen}}; animation-delay: 850ms"></div></div>
+</div>
+<div class="mini" style="flex: 1.4 1 280px; min-width: 0">
+<div><div class="mini-ad">Gün ışığı</div><div class="mini-deger">{{sinif.gun}}</div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger">{{sinif.sic}}</div></div>
+<div><div class="mini-ad">Doluluk p</div><div class="mini-deger">{{sinif.p}}</div></div>
+</div>
+</div>
+
+</div>
+<p class="etiket" style="margin: 0; color: var(--ikincil)">Rozet, ESP32'nin <strong style="color: var(--yazi); font-weight: 650">algıladığı</strong> doluluktur. Hareket, ışık, sıcaklık ve nem sensörleri yalnızca Amfi'de gerçek; ışık yüzdesi bulanık mantığın PWM çıkışıdır (%0–100).</p>
+</section>
+
+<div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-labelledby="baslik-guc" class="kart giris" style="animation-delay: 160ms">
+<div class="kart-bas">
+<h2 id="baslik-guc">Ölçülen güç</h2>
+<span class="etiket">INA219 · tüm yüklerin toplamı</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px">
+<div style="display: flex; align-items: baseline; gap: 8px"><span class="dev">{{guc.w}}</span><span style="font-size: 34px; font-weight: 600; letter-spacing: -0.02em; color: var(--ucuncul)">W</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-bottom: 6px">
+<div class="sayi"><span style="font-size: 28px; font-weight: 650; letter-spacing: -0.02em">{{guc.v}}</span> <span style="font-size: 17px; font-weight: 600; color: var(--ucuncul)">V</span></div>
+<div class="sayi"><span style="font-size: 28px; font-weight: 650; letter-spacing: -0.02em">{{guc.ma}}</span> <span style="font-size: 17px; font-weight: 600; color: var(--ucuncul)">mA</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--ucuncul)"><span style="font-weight: 650; color: var(--ikincil)">Son 30 dakika</span><span>0–6 W</span></div>
+<div style="display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; row-gap: 6px">
+<div aria-hidden="true" class="sayi" style="height: 156px; margin: -8px 0; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 13px; line-height: 16px; color: var(--ucuncul)"><span>6 W</span><span>4</span><span>2</span><span>0</span></div>
+<div class="grafik">
+<svg viewBox="0 0 612 140" preserveAspectRatio="none" role="img" aria-label="Son 30 dakikanın güç grafiği, yaklaşık 3,1 ile 5,1 W arasında" style="width: 100%; height: 140px; display: block; overflow: visible">
+<defs><linearGradient id="alanDolgu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1D1F" stop-opacity="0.16"></stop><stop offset="1" stop-color="#1D1D1F" stop-opacity="0"></stop></linearGradient></defs>
+<path d="M0 0.5H612M0 46.7H612M0 93.3H612" stroke="#E8E8ED" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"></path>
+<path d="M0 139.5H612" stroke="#C7C7CC" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"></path>
+<path d="{{grafik.alan}}" fill="url(#alanDolgu)"></path>
+<path d="{{grafik.cizgi}}" fill="none" stroke="#1D1D1F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>
+<span class="canli" style="left: 98.04%; top: {{grafik.noktaUst}}"></span>
+</div>
+<div></div>
+<div aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 13px; color: var(--ucuncul)"><span>−30 dk</span><span>−20</span><span>−10</span><span style="font-weight: 650; color: var(--yazi)">şimdi</span></div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; border-top: 1px solid var(--cizgi-ince); padding-top: 14px"><span style="font-size: 15px; color: var(--ikincil)">Panel açıldığından beri</span><span class="sayi" style="font-size: 28px; font-weight: 650; letter-spacing: -0.02em">{{guc.wh}} <span style="font-size: 17px; font-weight: 600; color: var(--ucuncul)">Wh</span></span></div>
+<sc-if value="{{sim}}" hint-placeholder-val="{{ false }}">
+<div class="ortu">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari)"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"></path><path d="M3 3l18 18"></path></svg>
+<div style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uyari-koyu)">Maket bağlı değil</div>
+<div style="font-size: 15px; color: var(--ikincil)">Son ölçüm 14:29:54 · değerler güncellenmiyor</div>
+</div>
+</sc-if>
+</div>
+</section>
+
+<section aria-labelledby="baslik-deney" class="kart giris" style="flex: 1 1 auto; animation-delay: 240ms">
+<div class="kart-bas">
+<h2 id="baslik-deney">Maket deney sonuçları</h2>
+<span class="etiket">aynı okul günü · 5 yöntem</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 12px">
+<div class="ozet">
+<div class="ozet-sayi">{{tasarruf}}</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 17px; font-weight: 650; letter-spacing: -0.01em">Klasik binaya göre daha az enerji</div>
+<div style="font-size: 15px; color: var(--ikincil)">Öğrenmeyle karanlıkta kalma <strong style="color: var(--yazi)">183 → 2</strong> oda·dk</div>
+</div>
+</div>
+<table class="tablo">
+<thead>
+<tr>
+<th scope="col" style="width: 31%; text-align: left">Yöntem</th>
+<th scope="col" style="width: 17%; text-align: right">Enerji (Wh)</th>
+<th scope="col" style="width: 19%; text-align: right">Boşa yanma (oda·dk)</th>
+<th scope="col" style="width: 19%; text-align: right">Karanlıkta (oda·dk)</th>
+<th scope="col" style="width: 14%; text-align: right">Durum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Manuel</th>
+<td class="sayi" style="text-align: right; color: var(--ucuncul)">—</td>
+<td class="sayi" style="text-align: right; color: var(--ucuncul)">—</td>
+<td class="sayi" style="text-align: right; color: var(--ucuncul)">—</td>
+<td class="sayi" style="text-align: right; font-weight: 700; color: var(--isik-koyu)">%46</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Klasik</th>
+<td class="sayi" style="text-align: right">396,3</td>
+<td class="sayi" style="text-align: right">5353</td>
+<td class="sayi" style="text-align: right">0</td>
+<td style="text-align: right; font-weight: 600; color: var(--dolu-koyu)">tamam</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Kural tabanlı</th>
+<td class="sayi" style="text-align: right">120,5</td>
+<td class="sayi" style="text-align: right">284</td>
+<td class="sayi" style="text-align: right">183</td>
+<td style="text-align: right; font-weight: 600; color: var(--dolu-koyu)">tamam</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">YZ öğrenmeden</th>
+<td class="sayi" style="text-align: right">109,7</td>
+<td class="sayi" style="text-align: right">291</td>
+<td class="sayi" style="text-align: right">183</td>
+<td style="text-align: right; font-weight: 600; color: var(--dolu-koyu)">tamam</td>
+</tr>
+<tr>
+<th scope="row" class="vurgu" style="text-align: left">YZ öğrendikten sonra</th>
+<td class="sayi vurgu" style="text-align: right">111,6</td>
+<td class="sayi vurgu" style="text-align: right">144</td>
+<td class="sayi vurgu" style="text-align: right">2</td>
+<td class="vurgu vurgu-son" style="text-align: right; color: var(--dolu-koyu)">tamam</td>
+</tr>
+</tbody>
+</table>
+<sc-if value="{{sim}}" hint-placeholder-val="{{ false }}">
+<div class="ortu">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari)"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"></path><path d="M3 3l18 18"></path></svg>
+<div style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uyari-koyu)">Maket bağlı değil</div>
+<div style="font-size: 15px; color: var(--ikincil)">Deney koşusu duraklatıldı · Manuel %46'da kaldı</div>
+</div>
+</sc-if>
+</div>
+</section>
+
+</div>
+
+<section aria-labelledby="baslik-danisman" class="kart giris" style="flex: 1.15 1 500px; animation-delay: 320ms">
+<div class="kart-bas">
+<div style="display: flex; align-items: center; gap: 12px">
+<div class="yz-ikon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg></div>
+<h2 id="baslik-danisman">Yapay zekâ danışmanı</h2>
+</div>
+<sc-if value="{{hazir}}" hint-placeholder-val="{{ true }}">
+<button type="button" class="dugme dugme-yz" onClick="{{oneriIste}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path></svg>Öneri iste</button>
+</sc-if>
+<sc-if value="{{yukleniyor}}" hint-placeholder-val="{{ false }}">
+<button type="button" class="dugme dugme-yz" disabled="{{ true }}" aria-busy="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"></animateTransform></path></svg>Soruluyor…</button>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 15px; color: var(--ikincil)">Kural ayarı önerir ve kararları Türkçe açıklar. <strong style="color: var(--yazi); font-weight: 650">Cihazlara dokunmaz</strong> — her öneri insan onayından geçer, onaylanan geri alınabilir.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ucuncul)">LLM kaynağı <span class="model">{{model}}</span></div>
+</div>
+
+<sc-if value="{{hata}}" hint-placeholder-val="{{ false }}">
+<div role="alert" style="display: flex; gap: 12px; background: var(--uyari-acik); border-radius: 18px; padding: 16px 18px; animation: yukari .5s var(--egri) both">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari); flex: none"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--uyari-koyu)">Öneri üretilemedi</div>
+<div style="font-size: 15px">LLM 8 saniye içinde yanıt vermedi. Kurallar değişmedi; karar açıklamaları şablonla üretiliyor. Tekrar denemek için “Öneri iste”ye bas.</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{yukleniyor}}" hint-placeholder-val="{{ false }}">
+<div class="dusunuyor" aria-live="polite">
+<div class="dusunuyor-ic">
+<div style="display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 650; color: var(--yz-koyu)">Danışman düşünüyor<span class="uc-nokta" aria-hidden="true"><span></span><span></span><span></span></span></div>
+<div style="font-size: 14px; color: var(--ikincil)">Son 24 saatin kararları ve kural parametreleri gönderildi; gelen öneriler önce simülasyonda doğrulanacak. Genellikle 3–5 sn.</div>
+<div aria-hidden="true" style="display: flex; flex-direction: column; gap: 9px">
+<div class="iskelet" style="height: 16px; width: 70%"></div>
+<div class="iskelet" style="height: 12px; width: 96%"></div>
+<div class="iskelet" style="height: 12px; width: 84%"></div>
+</div>
+</div>
+</div>
+</sc-if>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-size: 16px; font-weight: 650">Onay bekleyen</h3><span class="sayi" style="font-size: 13px; font-weight: 700; color: var(--ikincil); background: rgba(0,0,0,.06); border-radius: 999px; padding: 1px 9px">{{bekleyenSayi}}</span></div>
+<sc-for list="{{bekleyen}}" as="c" hint-placeholder-count="1">
+<article class="{{c.sinif}}">
+<h4>{{c.baslik}}</h4>
+<p style="margin: 0; font-size: 16px; line-height: 1.45">{{c.gerekce}}</p>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+<div><span style="color: var(--ucuncul)">Kanıt</span>  <span class="model" style="color: var(--yazi); background: rgba(0,0,0,.05)">{{c.kanit}}</span></div>
+<div><span style="color: var(--ucuncul)">Beklenen etki</span>  {{c.beklenen}}</div>
+</div>
+<div class="etki">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 700">Simülasyonda ölçülen etki</span>
+<sc-if value="{{c.iyi}}" hint-placeholder-val="{{ true }}"><span class="etki-rozet" style="color: #FFFFFF; background: var(--dolu)">iyileştirir</span></sc-if>
+<sc-if value="{{c.etkisiz}}" hint-placeholder-val="{{ false }}"><span class="etki-rozet" style="color: #3A3A3C; background: #E5E5EA">etkisiz</span></sc-if>
+<sc-if value="{{c.kotu}}" hint-placeholder-val="{{ false }}"><span class="etki-rozet" style="color: #FFFFFF; background: var(--uyari)">kötüleştirir</span></sc-if>
+</div>
+<sc-for list="{{c.olcum}}" as="o" hint-placeholder-count="3">
+<div class="etki-satir"><span style="color: var(--ikincil)">{{o.ad}}</span><span class="sayi"><span style="color: var(--ucuncul)">{{o.once}}</span> <span style="color: var(--ucuncul)">→</span> <strong style="font-size: 16px; font-weight: 700">{{o.sonra}}</strong> <span style="color: var(--ucuncul)">{{o.birim}}</span></span></div>
+</sc-for>
+</div>
+<div style="display: flex; gap: 10px">
+<button type="button" class="dugme dugme-onay" onClick="{{c.onayla}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Onayla</button>
+<button type="button" class="dugme dugme-ret" onClick="{{c.reddet}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>Reddet</button>
+</div>
+</article>
+</sc-for>
+<sc-if value="{{bekleyenBos}}" hint-placeholder-val="{{ false }}">
+<div style="border-radius: 16px; padding: 14px 16px; font-size: 15px; color: var(--ikincil); background: #F7F7F9">Onay bekleyen öneri yok. Yeni öneri için “Öneri iste”ye bas.</div>
+</sc-if>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-size: 16px; font-weight: 650">Uygulanan</h3><span class="sayi" style="font-size: 13px; font-weight: 700; color: var(--dolu-koyu); background: var(--dolu-acik); border-radius: 999px; padding: 1px 9px">{{uygulananSayi}}</span></div>
+<sc-for list="{{uygulanan}}" as="a" hint-placeholder-count="1">
+<div class="{{a.sinif}}">
+<div aria-hidden="true" style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--dolu); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(26,127,55,.25)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+<div style="flex: 1 1 auto; min-width: 0"><div style="font-size: 16px; font-weight: 650; letter-spacing: -0.01em">{{a.baslik}}</div><div style="font-size: 13px; color: var(--ucuncul)">{{a.zaman}}</div></div>
+<button type="button" class="dugme dugme-ikincil" onClick="{{a.geriAl}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg>Geri al</button>
+</div>
+</sc-for>
+<sc-if value="{{uygulananBos}}" hint-placeholder-val="{{ false }}">
+<div style="font-size: 15px; color: var(--ucuncul)">Henüz uygulanan öneri yok.</div>
+</sc-if>
+</div>
+
+<div style="margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; border-top: 1px solid var(--cizgi-ince); padding-top: 12px; font-size: 14px; color: var(--ucuncul)">
+<span style="display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--isik-koyu)"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>Doğrulamadan geçemeyen <strong style="color: var(--yazi); font-weight: 650">{{gecemeyen}} öneri</strong> gösterilmedi</span>
+<span>{{sonIslem}}</span>
+</div>
+</section>
+
+</div>
+
+<div class="sira">
+
+<section aria-labelledby="baslik-isi" class="kart giris" style="flex: 1 1 560px; animation-delay: 420ms">
+<div class="kart-bas">
+<h2 id="baslik-isi">Öğrenilen doluluk olasılığı</h2>
+<span class="etiket">ESP32 · bölge × saat · p (0–1)</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<div class="isi-sira" style="align-items: end">
+<div></div>
+<sc-for list="{{isi.saatler}}" as="h" hint-placeholder-count="8">
+<div style="{{h.stil}}">{{h.etiket}}</div>
+</sc-for>
+</div>
+<sc-for list="{{isi.satirlar}}" as="r" hint-placeholder-count="4">
+<div class="isi-sira">
+<div style="font-size: 16px; font-weight: 650; letter-spacing: -0.01em">{{r.ad}}</div>
+<sc-for list="{{r.hucreler}}" as="h" hint-placeholder-count="8">
+<div class="hucre" title="{{h.ipucu}}" style="{{h.stil}}">{{h.p}}</div>
+</sc-for>
+</div>
+</sc-for>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 10px; font-size: 14px; color: var(--ucuncul)">
+<div style="display: flex; align-items: center; gap: 8px"><span>0 boş</span><span aria-hidden="true" style="width: 160px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #F0F9F2, #0F4A24)"></span><span>1 dolu</span></div>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; box-shadow: 0 0 0 2.5px #1D1D1F"></span>koyu etiketli, çerçeveli sütun: şu anki saat</span>
+</div>
+<sc-if value="{{sim}}" hint-placeholder-val="{{ false }}">
+<div class="ortu">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari)"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"></path><path d="M3 3l18 18"></path></svg>
+<div style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uyari-koyu)">Maket bağlı değil</div>
+<div style="font-size: 15px; color: var(--ikincil)">Öğrenilen tablo ESP32'den okunamıyor</div>
+</div>
+</sc-if>
+</div>
+</section>
+
+<section aria-labelledby="baslik-sim" class="kart giris" style="flex: 1 1 460px; animation-delay: 480ms">
+<div class="kart-bas">
+<h2 id="baslik-sim">Simülasyon karşılaştırması</h2>
+<span class="etiket">1 okul günü · tahmini</span>
+</div>
+<table class="tablo" style="font-size: 16px">
+<thead>
+<tr>
+<th scope="col" style="width: 34%; text-align: left">Ölçüt</th>
+<th scope="col" style="width: 22%; text-align: right">Manuel</th>
+<th scope="col" style="width: 22%; text-align: right">Akıllı (önce)</th>
+<th scope="col" class="vurgu" style="width: 22%; text-align: right">Akıllı (sonra)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Enerji <span style="font-size: 13px; font-weight: 500; color: var(--ucuncul)">(Wh, tahmini)</span></th>
+<td class="sayi" style="text-align: right">57,63</td>
+<td class="sayi" style="text-align: right">15,69</td>
+<td class="sayi vurgu" style="text-align: right">15,99</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Tasarruf <span style="font-size: 13px; font-weight: 500; color: var(--ucuncul)">(%)</span></th>
+<td class="sayi" style="text-align: right; color: var(--ucuncul)">—</td>
+<td class="sayi" style="text-align: right">%72,8</td>
+<td class="sayi vurgu" style="text-align: right">%72,3</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Hatalı kapatma</th>
+<td class="sayi" style="text-align: right">0</td>
+<td class="sayi" style="text-align: right">1</td>
+<td class="sayi vurgu" style="text-align: right">0</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Boşken açık <span style="font-size: 13px; font-weight: 500; color: var(--ucuncul)">(dk)</span></th>
+<td class="sayi" style="text-align: right">[MANUEL DK]</td>
+<td class="sayi" style="text-align: right">40,7</td>
+<td class="sayi vurgu" style="text-align: right; border-radius: 0 0 12px 12px">40,7</td>
+</tr>
+</tbody>
+</table>
+<p class="etiket" style="margin: 0"><strong style="color: var(--yz-koyu); font-weight: 650">Akıllı (sonra)</strong>: son değerlendirilen öneri (#3 R01) uygulanmış haliyle aynı okul günü. Enerji 0,30 Wh artıyor, hatalı kapatma sıfırlanıyor.</p>
+</section>
+
+<section aria-labelledby="baslik-karar" class="kart giris" style="flex: 1.4 1 640px; gap: 12px; animation-delay: 540ms">
+<div class="kart-bas">
+<h2 id="baslik-karar">Kural motoru kararları</h2>
+<span class="etiket">son 30 dk · uçta ESP32</span>
+</div>
+<sc-if value="{{manuel}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 10px; background: #F2F2F5; border-radius: 14px; padding: 12px 14px; font-size: 15px; animation: inis .5s var(--egri) both"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg><span><strong style="font-weight: 650">Manuel mod:</strong> kural motoru beklemede. Aşağıdaki kararlar mod değişmeden önce alındı.</span></div>
+</sc-if>
+<div>
+<div class="karar-bas"><span>Saat</span><span>Cihaz</span><span>Karar</span><span>Kural</span><span style="text-align: right">Açıklama</span></div>
+<sc-for list="{{kararlar}}" as="k" hint-placeholder-count="5">
+<div class="karar" style="animation-delay: {{k.gecikme}}">
+<div class="karar-sira">
+<span class="sayi" style="font-size: 16px; font-weight: 600">{{k.saat}}</span>
+<span style="display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16px; font-weight: 600">
+<sc-if value="{{k.isik}}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--isik-acik); color: var(--isik-koyu); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg></span></sc-if>
+<sc-if value="{{k.fan}}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--fan-acik); color: var(--fan-koyu); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"></circle><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"></path></svg></span></sc-if>
+<span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap">{{k.cihaz}}</span>
+</span>
+<span>
+<sc-if value="{{k.acildi}}" hint-placeholder-val="{{ true }}"><span class="rozet" style="height: 28px; font-size: 14px; background: var(--yazi); color: #FFFFFF">açıldı</span></sc-if>
+<sc-if value="{{k.kapandi}}" hint-placeholder-val="{{ false }}"><span class="rozet rozet-bos" style="height: 28px; font-size: 14px">kapatıldı</span></sc-if>
+</span>
+<span class="kural">{{k.kural}}</span>
+<button type="button" class="{{k.dugmeSinif}}" onClick="{{k.ac}}" aria-expanded="{{k.acikYazi}}">{{k.dugmeYazi}}<svg class="ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+<sc-if value="{{k.acik}}" hint-placeholder-val="{{ false }}">
+<div class="{{k.aciklamaSinif}}">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; color: {{k.kaynakRenk}}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path></svg>{{k.kaynak}}</div>
+<p style="margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em">{{k.ozet}}</p>
+<ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.55; color: var(--ikincil)">
+<sc-for list="{{k.nedenler}}" as="n" hint-placeholder-count="3"><li>{{n.t}}</li></sc-for>
+</ul>
+</div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"durum":{"editor":"enum","options":["normal","yukleniyor","baglanti-yok","llm-hata","manuel"],"default":"normal"},"$preview":{"width":1920,"height":1700}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    const bas = performance.now() + 250;
+    const adim = (t) => {
+      const x = Math.min(1, Math.max(0, (t - bas) / 1300));
+      this.setState({ ilerleme: x });
+      if (x < 1) this._kare = requestAnimationFrame(adim);
+    };
+    this._kare = requestAnimationFrame(adim);
+    this._bitis = setTimeout(() => this.setState({ ilerleme: 1 }), 1900);
+    this._aralik = setInterval(() => this.tik(), 2000);
+  }
+
+  componentWillUnmount() {
+    cancelAnimationFrame(this._kare);
+    clearTimeout(this._bitis);
+    clearInterval(this._aralik);
+    clearTimeout(this._zamanlayici);
+    clearTimeout(this._cikis);
+  }
+
+  canliVarsayilan() {
+    return { w: 4.95, v: 12.01, wh: 0.184, amfiIsik: 47, amfiFan: 59, labIsik: 52, adc: 612, saniye: 0 };
+  }
+
+  tik() {
+    const durum = this.props.durum ?? 'normal';
+    if (durum === 'baglanti-yok') return;
+    const c = (this.state && this.state.canli) || this.canliVarsayilan();
+    const r = () => Math.random() - 0.5;
+    const sinir = (x, a, b) => Math.min(b, Math.max(a, x));
+    const sabit = durum === 'manuel';
+    const w = sinir(c.w + r() * 0.18, 4.6, 5.3);
+    this.setState({
+      canli: {
+        w: w,
+        v: 12.01 + r() * 0.03,
+        wh: c.wh + (w * 2) / 3600,
+        amfiIsik: sabit ? c.amfiIsik : sinir(c.amfiIsik + Math.round(r() * 4), 44, 50),
+        amfiFan: sabit ? c.amfiFan : sinir(c.amfiFan + Math.round(r() * 2), 57, 61),
+        labIsik: sabit ? c.labIsik : sinir(c.labIsik + Math.round(r() * 4), 49, 55),
+        adc: sinir(c.adc + Math.round(r() * 20), 590, 635),
+        saniye: c.saniye + 2,
+      },
+    });
+  }
+
+  renk(a, b, t) {
+    const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+    const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+    return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  }
+
+  sayi(n, basamak) {
+    return n.toFixed(basamak).replace('.', ',');
+  }
+
+  simdi() {
+    const d = new Date();
+    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  }
+
+  saatYaz(toplam) {
+    const s = ((toplam % 86400) + 86400) % 86400;
+    const iki = (n) => String(n).padStart(2, '0');
+    return iki(Math.floor(s / 3600)) + ':' + iki(Math.floor((s % 3600) / 60)) + ':' + iki(s % 60);
+  }
+
+  bolge(z) {
+    const fan = z.fan || 0;
+    return {
+      dolu: z.dolu,
+      bos: !z.dolu,
+      isikYazi: '%' + z.isik,
+      isikGen: z.isik + '%',
+      parlaklik: String(Math.min(1, (z.isik / 100) * 1.4)),
+      fanYazi: '%' + fan,
+      fanGen: fan + '%',
+      fanSure: fan > 0 ? (2.2 - (1.6 * fan) / 100).toFixed(2) + 's' : '1s',
+      fanDurum: fan > 0 ? 'running' : 'paused',
+      gun: '%' + z.gun,
+      sic: this.sayi(z.sic, 1) + ' °C',
+      p: this.sayi(z.p, 2),
+      gercekteBos: !!z.gercekteBos,
+      sensorVar: !!z.sensor,
+      sensorYok: !!z.sensorYok,
+      sensor: z.sensor || { hareket: '', adc: '', sic: '', nem: '' },
+    };
+  }
+
+  renderVals() {
+    const durum = this.props.durum ?? 'normal';
+    const sim = durum === 'baglanti-yok';
+    const manuel = durum === 'manuel';
+    const s = this.state || {};
+    const model = 'google/gemma-4-26b-a4b-it';
+    const yukleniyor = s.yukleniyor ?? (durum === 'yukleniyor');
+    const hata = s.hata ?? (durum === 'llm-hata');
+    const bekleyenIds = s.bekleyen ?? (durum === 'llm-hata' ? [] : ['c3']);
+    const uygulananIds = s.uygulanan ?? ['c2'];
+    const acikKarar = 'acik' in s ? s.acik : 'k1';
+    const sonIslem = s.sonIslem ?? 'Son işlem: #2 onaylandı · 14:05';
+    const cikan = s.cikan || null;
+    const cikisTur = s.cikisTur || '';
+    const ilerleme = s.ilerleme ?? 0;
+    const e = 1 - Math.pow(1 - ilerleme, 3);
+    const canli = s.canli || this.canliVarsayilan();
+
+    const Z = sim
+      ? {
+          amfi: { dolu: true, isik: 55, fan: 40, gun: 35, sic: 26.1, p: 0.93, sensorYok: true },
+          lab: { dolu: true, isik: 60, fan: 70, gun: 30, sic: 25.4, p: 0.88 },
+          koridor: { dolu: false, isik: 0, gun: 14, sic: 22.0, p: 0.31 },
+          sinif: { dolu: true, isik: 35, gun: 55, sic: 23.0, p: 0.12, gercekteBos: true },
+        }
+      : {
+          amfi: { dolu: true, isik: canli.amfiIsik, fan: canli.amfiFan, gun: 42, sic: 27.8, p: 0.93, sensor: { hareket: 'Var', adc: String(canli.adc), sic: '24,5 °C', nem: '%41,2' } },
+          lab: { dolu: true, isik: canli.labIsik, fan: 100, gun: 38, sic: 25.1, p: 0.88 },
+          koridor: { dolu: false, isik: 0, gun: 14, sic: 22.4, p: 0.31 },
+          sinif: { dolu: false, isik: 0, gun: 55, sic: 23.0, p: 0.12 },
+        };
+
+    const anlikW = sim ? 4.95 : canli.w;
+    const gosterW = ilerleme < 1 ? anlikW * e : anlikW;
+    const gosterV = sim ? 12.01 : canli.v;
+    const gosterWh = sim ? 0.184 : canli.wh;
+
+    const olcumler = [3.62, 3.58, 3.71, 3.66, 4.12, 4.35, 4.31, 4.28, 4.44, 4.40, 3.15, 3.08, 3.12, 3.86, 4.02, 4.10, 4.07, 4.55, 4.61, 4.58, 4.72, 4.69, 4.80, 4.76, 5.12, 5.08, 4.91, 4.88, 4.97, 4.93, anlikW];
+    const noktalar = olcumler.map((v, i) => [i * 20, 140 - (v / 6) * 140]);
+    const cizgi = 'M' + noktalar.map((p) => p[0] + ' ' + p[1].toFixed(1)).join(' L');
+    const son = noktalar[noktalar.length - 1];
+
+    const saatEtiketleri = ['08', '09', '10', '11', '12', '13', '14', '15'];
+    const simdiSutun = 6;
+    const olasilik = [
+      ['Amfi', [0.18, 0.86, 0.91, 0.74, 0.22, 0.81, 0.93, 0.64]],
+      ['Laboratuvar', [0.05, 0.32, 0.78, 0.84, 0.15, 0.62, 0.88, 0.71]],
+      ['Koridor', [0.44, 0.58, 0.37, 0.52, 0.81, 0.40, 0.31, 0.55]],
+      ['Sınıf', [0.62, 0.90, 0.88, 0.35, 0.10, 0.27, 0.12, 0.08]],
+    ];
+
+    const oneriler = {
+      c2: {
+        no: '#2',
+        baslik: '#2 R05 · koridor boşalma süresi: 10 → 6 dk',
+        gerekce: 'Koridordaki geçişler kısa sürüyor; son geçişten sonra ışık ortalama 10 dakika boşuna açık kalıyor. Süreyi 6 dakikaya indirmek gereksiz yanmayı azaltır.',
+        kanit: 'Koridor boşken açık = 18,2 dk',
+        beklenen: 'Boşken açık süre ve enerji düşer.',
+        olcum: [
+          { ad: 'Enerji', once: '16,40', sonra: '15,69', birim: 'Wh' },
+          { ad: 'Hatalı kapatma', once: '1', sonra: '1', birim: '' },
+          { ad: 'Boşken açık', once: '58,9', sonra: '40,7', birim: 'dk' },
+        ],
+        etki: 'iyi',
+        zaman: '14:05’te onaylandı · simülasyon: iyileştirir',
+      },
+      c3: {
+        no: '#3',
+        baslik: '#3 R01 · ders içi boşalma süresi (Amfi): 15 → 25 dk',
+        gerekce: 'Amfi’de dersin sessiz bölümlerinde hareket sensörü 15 dakikadan uzun süre tetiklenmeyebiliyor; ışık bir kez ders sürerken kapandı. Süreyi 25 dakikaya çıkarmak bu hatalı kapatmayı önler.',
+        kanit: 'Amfi hatalı kapatma = 1',
+        beklenen: 'Hatalı kapatma 0’a iner, enerji çok az artar.',
+        olcum: [
+          { ad: 'Enerji', once: '15,69', sonra: '15,99', birim: 'Wh' },
+          { ad: 'Hatalı kapatma', once: '1', sonra: '0', birim: '' },
+          { ad: 'Boşken açık', once: '40,7', sonra: '40,7', birim: 'dk' },
+        ],
+        etki: 'iyi',
+        zaman: '',
+      },
+      c4: {
+        no: '#4',
+        baslik: '#4 R06 · gün ışığı eşiği (Laboratuvar): %60 → %55',
+        gerekce: 'Laboratuvar pencere tarafında ve öğleden sonra gün ışığı yükseliyor. Eşiği düşürmek ışığın daha erken kısılmasını sağlayabilir.',
+        kanit: 'Laboratuvar 13–15 gün ışığı ort. = %58',
+        beklenen: 'Enerjide küçük bir düşüş.',
+        olcum: [
+          { ad: 'Enerji', once: '15,69', sonra: '15,69', birim: 'Wh' },
+          { ad: 'Hatalı kapatma', once: '1', sonra: '1', birim: '' },
+          { ad: 'Boşken açık', once: '40,7', sonra: '40,7', birim: 'dk' },
+        ],
+        etki: 'etkisiz',
+        zaman: '',
+      },
+    };
+
+    const listeler = () => {
+      const st = this.state || {};
+      return { b: st.bekleyen ?? bekleyenIds, u: st.uygulanan ?? uygulananIds };
+    };
+    const cikar = (id, tur, sonra) => {
+      if ((this.state || {}).cikan) return;
+      this.setState({ cikan: id, cikisTur: tur });
+      this._cikis = setTimeout(() => {
+        this.setState(Object.assign({ cikan: null, cikisTur: '' }, sonra()));
+      }, 400);
+    };
+    const onayla = (id) => cikar(id, 'onay', () => {
+      const l = listeler();
+      return { bekleyen: l.b.filter((x) => x !== id), uygulanan: l.u.filter((x) => x !== id).concat(id), sonIslem: 'Son işlem: ' + oneriler[id].no + ' onaylandı · ' + this.simdi() };
+    });
+    const reddet = (id) => cikar(id, 'ret', () => {
+      const l = listeler();
+      return { bekleyen: l.b.filter((x) => x !== id), sonIslem: 'Son işlem: ' + oneriler[id].no + ' reddedildi · ' + this.simdi() };
+    });
+    const geriAl = (id) => cikar(id, 'geri', () => {
+      const l = listeler();
+      return { uygulanan: l.u.filter((x) => x !== id), bekleyen: l.b.filter((x) => x !== id).concat(id), sonIslem: 'Son işlem: ' + oneriler[id].no + ' geri alındı, kural eski değerine döndü · ' + this.simdi() };
+    });
+    const oneriIste = () => {
+      clearTimeout(this._zamanlayici);
+      this.setState({ yukleniyor: true, hata: false });
+      this._zamanlayici = setTimeout(() => {
+        if (durum === 'llm-hata') {
+          this.setState({ yukleniyor: false, hata: true, sonIslem: 'Son işlem: LLM yanıt vermedi · ' + this.simdi() });
+          return;
+        }
+        const l = listeler();
+        this.setState({ yukleniyor: false, hata: false, bekleyen: l.b.filter((x) => x !== 'c4').concat('c4'), sonIslem: 'Son işlem: #4 önerisi geldi · ' + this.simdi() });
+      }, 4000);
+    };
+
+    const kart = (id, taban, cikisSinifi) => {
+      const o = oneriler[id];
+      return {
+        sinif: taban + (cikan === id ? ' ' + cikisSinifi : ''),
+        baslik: o.baslik,
+        gerekce: o.gerekce,
+        kanit: o.kanit,
+        beklenen: o.beklenen,
+        olcum: o.olcum,
+        iyi: o.etki === 'iyi',
+        etkisiz: o.etki === 'etkisiz',
+        kotu: o.etki === 'kotu',
+        zaman: o.zaman || 'şimdi onaylandı · simülasyon: ' + (o.etki === 'iyi' ? 'iyileştirir' : o.etki === 'etkisiz' ? 'etkisiz' : 'kötüleştirir'),
+        onayla: () => onayla(id),
+        reddet: () => reddet(id),
+        geriAl: () => geriAl(id),
+      };
+    };
+    const bekleyenCikis = cikisTur === 'onay' ? 'cikis-onay' : 'cikis-ret';
+    const bekleyen = bekleyenIds.map((id) => kart(id, 'oneri', bekleyenCikis));
+    const uygulanan = uygulananIds.map((id) => kart(id, 'uygulanan', 'cikis-geri'));
+
+    const sablon = hata;
+    const kararVerisi = [
+      {
+        id: 'k1', saat: '14:31:40', cihaz: 'Sınıf · ışık', tur: 'isik', acildi: false, kural: 'R01',
+        ozet: 'Sınıfın ışığı kapatıldı, çünkü oda 15 dakikadır boş ve bu saatte dolma olasılığı düşük.',
+        nedenler: ['Son hareket 14:16’da algılandı; R01’in 15 dakikalık boşalma süresi doldu.', 'Bu saat için öğrenilen doluluk olasılığı p = 0,12; kapatma eşiği 0,40.', 'Gün ışığı %55 — oda boşken yapay ışığa gerek yok.'],
+        sOzet: 'R01 tetiklendi: Sınıf ışık → kapatıldı.',
+        sNedenler: ['boş süre ≥ 15 dk (R01)', 'p = 0,12 < 0,40', 'gün ışığı = %55'],
+      },
+      {
+        id: 'k2', saat: '14:29:12', cihaz: 'Laboratuvar · fan', tur: 'fan', acildi: true, kural: 'R07',
+        ozet: 'Laboratuvar fanı tam güce alındı, çünkü oda dolu ve sıcaklık konfor sınırını aştı.',
+        nedenler: ['Sıcaklık 26,9 °C; R07 eşiği 26 °C.', 'Oda dolu (p = 0,88), havalandırma ihtiyacı yüksek.', 'Bulanık mantık çıkışı fan %100.'],
+        sOzet: 'R07 tetiklendi: Laboratuvar fan → açıldı.',
+        sNedenler: ['sıcaklık = 26,9 °C > 26 °C', 'doluluk = dolu', 'fan çıkışı = %100'],
+      },
+      {
+        id: 'k3', saat: '14:24:05', cihaz: 'Koridor · ışık', tur: 'isik', acildi: false, kural: 'R05',
+        ozet: 'Koridor ışığı kapatıldı, çünkü 6 dakikadır geçiş algılanmadı.',
+        nedenler: ['Onaylanan #2 önerisiyle koridor boşalma süresi 6 dakika.', 'Öğrenilen doluluk olasılığı p = 0,31.', 'Gün ışığı %14; ilk geçişte ışık yeniden açılır.'],
+        sOzet: 'R05 tetiklendi: Koridor ışık → kapatıldı.',
+        sNedenler: ['boş süre ≥ 6 dk (R05)', 'p = 0,31', 'gün ışığı = %14'],
+      },
+      {
+        id: 'k4', saat: '14:18:47', cihaz: 'Amfi · ışık', tur: 'isik', acildi: true, kural: 'R06',
+        ozet: 'Amfi ışığı %47 düzeyinde açıldı, çünkü ders başladı ve gün ışığı yetersiz.',
+        nedenler: ['Hareket algılandı; öğrenilen olasılık p = 0,93.', 'Gün ışığı %42; R06 eşiği %60.', 'Bulanık mantık eksik ışığı tamamlamak için PWM %47 seçti.'],
+        sOzet: 'R06 tetiklendi: Amfi ışık → açıldı (%47).',
+        sNedenler: ['hareket = var', 'gün ışığı = %42 < %60', 'PWM = %47'],
+      },
+      {
+        id: 'k5', saat: '14:10:02', cihaz: 'Amfi · fan', tur: 'fan', acildi: true, kural: 'R07',
+        ozet: 'Amfi fanı açıldı, çünkü dolu amfide sıcaklık 27 °C’yi geçti.',
+        nedenler: ['Sıcaklık 27,2 °C; R07 eşiği 26 °C.', 'Oda dolu, öğrenilen olasılık p = 0,93.', 'Fan, sıcaklık farkına göre %59’a ayarlandı.'],
+        sOzet: 'R07 tetiklendi: Amfi fan → açıldı.',
+        sNedenler: ['sıcaklık = 27,2 °C > 26 °C', 'doluluk = dolu', 'fan çıkışı = %59'],
+      },
+    ];
+    const kararlar = kararVerisi.map((k, i) => {
+      const acik = acikKarar === k.id;
+      return {
+        saat: k.saat,
+        cihaz: k.cihaz,
+        isik: k.tur === 'isik',
+        fan: k.tur === 'fan',
+        acildi: k.acildi,
+        kapandi: !k.acildi,
+        kural: k.kural,
+        acik: acik,
+        acikYazi: acik ? 'true' : 'false',
+        dugmeYazi: acik ? 'Gizle' : 'Neden?',
+        dugmeSinif: 'dugme dugme-neden' + (acik ? ' acik' : ''),
+        gecikme: 640 + i * 70 + 'ms',
+        aciklamaSinif: 'aciklama ' + (sablon ? 'aciklama-sablon' : 'aciklama-llm'),
+        kaynakRenk: sablon ? '#515154' : '#4031B5',
+        ozet: sablon ? k.sOzet : k.ozet,
+        nedenler: (sablon ? k.sNedenler : k.nedenler).map((t) => ({ t: t })),
+        kaynak: sablon ? 'Kaynak: şablon — LLM yanıt vermedi' : 'Kaynak: LLM (' + model + ')',
+        ac: () => this.setState({ acik: acik ? null : k.id }),
+      };
+    });
+
+    return {
+      sim: sim,
+      bagli: !sim,
+      manuel: manuel,
+      otomatik: !manuel,
+      kontrolSinif: manuel ? 'seg-pasif' : '',
+      sonGuncelleme: sim ? '14:29:54' : this.saatYaz(14 * 3600 + 32 * 60 + 8 + canli.saniye),
+      model: model,
+      amfi: this.bolge(Z.amfi),
+      lab: this.bolge(Z.lab),
+      koridor: this.bolge(Z.koridor),
+      sinif: this.bolge(Z.sinif),
+      guc: {
+        w: this.sayi(gosterW, 2),
+        v: this.sayi(gosterV, 2),
+        ma: this.sayi((anlikW / gosterV) * 1000, 1),
+        wh: this.sayi(gosterWh * (ilerleme < 1 ? e : 1), 3),
+      },
+      tasarruf: '%' + Math.round(72 * e),
+      grafik: {
+        cizgi: cizgi,
+        alan: cizgi + ' L600 140 L0 140 Z',
+        noktaUst: ((son[1] / 140) * 100).toFixed(2) + '%',
+      },
+      isi: {
+        saatler: saatEtiketleri.map((h, i) => ({
+          etiket: h,
+          stil: 'text-align: center; font-size: 14px; line-height: 26px; border-radius: 8px; font-variant-numeric: tabular-nums; ' + (i === simdiSutun ? 'font-weight: 700; color: #FFFFFF; background: #1D1D1F' : 'font-weight: 600; color: #6E6E73'),
+        })),
+        satirlar: olasilik.map((r, ri) => ({
+          ad: r[0],
+          hucreler: r[1].map((p, i) => ({
+            p: this.sayi(p, 2),
+            ipucu: r[0] + ' · ' + saatEtiketleri[i] + ':00 · p ' + this.sayi(p, 2),
+            stil: 'background: ' + this.renk('#F0F9F2', '#0F4A24', p) + '; color: ' + (p >= 0.5 ? '#FFFFFF' : '#1D1D1F') + '; animation-delay: ' + (700 + (ri * 8 + i) * 22) + 'ms' + (i === simdiSutun ? '; box-shadow: 0 0 0 2.5px #1D1D1F' : ''),
+          })),
+        })),
+      },
+      hazir: !yukleniyor,
+      yukleniyor: yukleniyor,
+      hata: hata && !yukleniyor,
+      oneriIste: oneriIste,
+      bekleyen: bekleyen,
+      bekleyenSayi: String(bekleyen.length),
+      bekleyenBos: bekleyen.length === 0 && !yukleniyor && !hata,
+      uygulanan: uygulanan,
+      uygulananSayi: String(uygulanan.length),
+      uygulananBos: uygulanan.length === 0,
+      gecemeyen: '2',
+      sonIslem: sonIslem,
+      kararlar: kararlar,
+    };
+  }
+}
+</script>
+</body>
+</html>
