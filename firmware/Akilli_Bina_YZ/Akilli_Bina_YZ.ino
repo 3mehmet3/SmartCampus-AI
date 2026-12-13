@@ -8,6 +8,9 @@
 //     YAPAY ZEKA  : 1) ders programini gozlemleyerek ogrenen doluluk
 //                      tahmini (cevrimici ogrenme)
 //                   2) bulanik mantik ile kademeli isik ve fan kontrolu
+//     BACKEND     : sensor okumalari backend'e gider (POST /api/v1/ingest/readings),
+//                   isik ve fanlari backend'in kural motoru acar/kapatir (V22).
+//                   Backend'e ulasilamazsa o adimda YAPAY ZEKA calisir.
 //  Ortam: SIMULASYON (haftalik ders programi + gunluk hava) ya da
 //         GERCEK SENSOR (amfideki PIR, isik ve sicaklik sensoru)
 //  Panel: bilgisayardan http://192.168.4.1 (AkilliBina agi)
@@ -21,6 +24,8 @@
 #include <ArduinoOTA.h>
 #include <Preferences.h>
 #include <math.h>
+#include <HTTPClient.h>
+#include <time.h>
 
 // ================= WIFI =================
 // Telefon hotspot'u ya da ev agi: adi ve sifreyi birebir yaz (2,4 GHz olmali).
@@ -34,12 +39,15 @@ const char* OTA_SIFRE  = "";            // kablosuz yukleme sifresi (bos = sifre
 WebServer server(80);
 Preferences ayar;              // panelden girilen Wi-Fi bilgisi kalici olarak burada saklanir
 String wifiAd, wifiSifre;
+String backendUrl, cihazAnahtari;   // panelden (Wi-Fi ayari) girilir, NVS'de saklanir
 
 // ================= AYARLAR =================
 const float SIM_SAAT_SN = 20.0;          // 1 simule saat = 20 gercek saniye (1 okul haftasi ~13 dk)
 const int   KURAL_BEKLE_DK = 5;          // kural tabanli: 5 sim-dk hareket yoksa isik soner
 const float KURAL_ISIK_ESIK = 0.60;      // kural tabanli: gun isigi bunun ustundeyse isik kapali
 const float OGRENME_HIZI = 0.5;          // yapay zeka ogrenme orani (0-1)
+const float BACKEND_SIM_SAAT_SN = 40.0;  // backend kontrolunde her sim-dakika bir istek: daha yavas hafta
+const unsigned long GERCEK_GONDER_MS = 5000;   // gercek sensorde backend'e gonderme araligi
 // Gercek sensor modu
 const unsigned long BOS_SURE_GERCEK = 15000;  // kural tabanli: 15 sn hareket yoksa soner
 const int   ISIK_COK = 4080, ISIK_AZ = 4000;
@@ -55,9 +63,13 @@ const uint8_t butonBit[N] = {5, 4, 3, 2, 1, 0};   // soldan saga P5..P0
 const int     pin[N]      = {2, 23, 5, 17, 16, 15};
 const char*   ad[N]       = {"Amfi isik", "Koridor isik", "Sinif isik",
                              "Lab isik", "Amfi fan", "Lab fan"};
+// Backend'deki cihaz ve sensor kodlari (smartcore/campus.json)
+const char*   cihazKod[N] = {"AMFI-LED-1", "KORIDOR-LED-1", "SINIF-LED-1",
+                             "LAB-LED-1", "AMFI-FAN-1", "LAB-FAN-1"};
 
 // ================= SIMULE OKUL =================
 const int ODA = 4;                       // 0 amfi, 1 koridor, 2 sinif, 3 lab (pin sirasi ile ayni)
+const char* ODA_KOD[ODA] = {"AMFI", "KORIDOR", "SINIF", "LAB"};
 const int GUN_SAYISI = 5, SAAT_SAYISI = 8;
 const int GUN_DK = SAAT_SAYISI * 60;     // 480 dk (08:00-16:00)
 const int HAFTA_DK = GUN_SAYISI * GUN_DK;
@@ -76,7 +88,7 @@ const float SICAK_TABAN[GUN_SAYISI] = {25.0, 26.5, 28.0, 24.5, 29.5};  // sabah 
 const float CEPHE[ODA]              = {0.90, 0.30, 1.00, 0.85};        // odaya giren gun isigi orani
 
 // ================= DURUM =================
-enum { KLASIK = 1, KURAL = 2, YZ = 3 };
+enum { KLASIK = 1, KURAL = 2, YZ = 3, BACKEND = 4 };
 int  kontrol = YZ;
 bool ortamSim = true;
 bool simCalisiyor = false;
@@ -86,12 +98,12 @@ unsigned long sonSimAdim = 0;
 float model[ODA][GUN_SAYISI][SAAT_SAYISI];   // ogrenilen doluluk olasiligi
 int   egitimHafta = 0;
 int   sonHareketDk[ODA], hareketDk[ODA];
-bool  simDolu[ODA], simGorunen[ODA];
+bool  simDolu[ODA], simGorunen[ODA], simHareket[ODA];
 float simGunIsigi[ODA], simSic[ODA];
 bool  klasikFan[2] = {false, false}, kuralFan[2] = {false, false};
 
-// Sonuc kovalari: 0 manuel, 1 klasik, 2 kural, 3 YZ (ogrenmeden), 4 YZ (ogrendikten sonra)
-const int KOVA = 5;
+// Sonuc kovalari: 0 manuel, 1 klasik, 2 kural, 3 YZ (ogrenmeden), 4 YZ (ogrendikten sonra), 5 backend
+const int KOVA = 6;
 double kovaWh[KOVA];
 long   kovaBosa[KOVA], kovaKaranlik[KOVA], kovaDk[KOVA];
 bool   kovaTamam[KOVA];
@@ -107,6 +119,19 @@ int   gIsik = 0, dhtHata = 0;
 float sicaklik = NAN, nem = NAN;
 
 float sonAkim = 0, sonV = 0, sonW = 0;
+
+// Backend baglantisi
+time_t backendHafta = 0;          // simule haftanin pazartesi 08:00'i (UTC epoch), /api/v1/maket/week-start
+bool  backendSonOk = false;
+int   backendSonKod = 0;
+long  backendHata = 0, backendIstek = 0;
+unsigned long sonGercekGonder = 0;
+bool  gercekHareketVar = false;   // son gonderimden beri PIR hareket gordu mu
+int   gercekHedef[N];             // gercek sensorde backend'in son istedigi cikislar
+unsigned long backendSonHataMs = 0;
+const unsigned long BACKEND_BEKLE_MS = 5000;   // hatadan sonra bu kadar tekrar denenmez (simulasyon yavaslamasin)
+WiFiClient httpIstemci;
+HTTPClient http;                  // tek nesne: baglanti istekler arasinda acik kalir (keep-alive)
 unsigned long sonGuc = 0, sonYazi = 0;
 bool  otomatik = false, oncekiOto = false, ilk = true;
 uint8_t oncekiPCF = 0xFF;
@@ -158,6 +183,132 @@ void cikisYaz(int i, int deger) {
 }
 
 void hepsiKapat() { for (int i = 0; i < N; i++) cikisYaz(i, 0); }
+
+const char* kontrolAd() {
+  return kontrol == KLASIK ? "KLASIK" : kontrol == KURAL ? "KURAL" : kontrol == YZ ? "YZ" : "BACKEND";
+}
+
+float simSaatSn() { return kontrol == BACKEND ? BACKEND_SIM_SAAT_SN : SIM_SAAT_SN; }
+
+// ================= BACKEND =================
+bool backendHazir() {
+  return backendUrl.length() > 0 && cihazAnahtari.length() > 0 && WiFi.status() == WL_CONNECTED;
+}
+
+void backendSonuc(bool ok, int kod) {
+  backendIstek++;
+  if (!ok) { backendHata++; backendSonHataMs = millis(); }
+  if (ok != backendSonOk || (!ok && kod != backendSonKod))
+    Serial.printf(">> Backend %s (kod %d)\n", ok ? "baglandi" : "cevap vermiyor, YAPAY ZEKA devrede", kod);
+  backendSonOk = ok;
+  backendSonKod = kod;
+}
+
+void zamanYaz(char* buf, size_t n, time_t t) {
+  struct tm u;
+  gmtime_r(&t, &u);
+  strftime(buf, n, "%Y-%m-%dT%H:%M:%SZ", &u);
+}
+
+void okumaEkle(String& j, const char* oda, const char* tur, const char* zaman, float deger) {
+  if (isnan(deger)) return;
+  if (j[j.length() - 1] != '[') j += ",";
+  j += "{\"sensor_code\":\""; j += oda; j += "-"; j += tur; j += "-1\",\"measured_at\":\"";
+  j += zaman; j += "\",\"value\":"; j += String(deger, 1); j += "}";
+}
+
+// Backend gun isigini lux olarak bekler (R05: 300 alti ac, 500 ustu kapat): 0-1 -> 0-1000 lux
+float simLux(float gun) { return gun * 1000.0f; }
+
+// Gercek TEMT6000: Enes'in esikleri R05'in varsayilan esiklerine eslenir (ISIK_AZ -> 300, ISIK_COK -> 500 lux)
+float gercekLux(int ham) {
+  float lux = 300.0f + (ham - ISIK_AZ) * 200.0f / (ISIK_COK - ISIK_AZ);
+  return fminf(1000.0f, fmaxf(0.0f, lux));
+}
+
+// Paketi gonderir; cevaptaki desired_state'i hedef[]'e yazar (255 acik, 0 kapali, -1 cevapta yok)
+bool backendGonder(const String& govde, int* hedef) {
+  for (int i = 0; i < N; i++) hedef[i] = -1;
+  if (!backendSonOk && backendSonHataMs && millis() - backendSonHataMs < BACKEND_BEKLE_MS) return false;
+  if (!backendHazir()) { backendSonuc(false, 0); return false; }
+  http.setReuse(true);
+  http.setConnectTimeout(1500);
+  http.setTimeout(1500);
+  if (!http.begin(httpIstemci, backendUrl + "/api/v1/ingest/readings")) { backendSonuc(false, -1); return false; }
+  http.addHeader("Content-Type", "application/json");
+  http.addHeader("X-Device-Key", cihazAnahtari);
+  int kod = http.POST(govde);
+  String cevap = (kod == 202) ? http.getString() : String();
+  http.end();
+  bool ok = kod == 202;
+  if (ok) {
+    for (int i = 0; i < N; i++) {
+      String anahtar = String("\"") + cihazKod[i] + "\":\"";
+      int k = cevap.indexOf(anahtar);
+      if (k < 0) continue;
+      hedef[i] = cevap.startsWith("on", k + anahtar.length()) ? 255 : 0;
+    }
+  }
+  backendSonuc(ok, kod);
+  return ok;
+}
+
+time_t backendHaftaBaslangici() {
+  if (!backendHazir()) return 0;
+  http.setConnectTimeout(1500);
+  http.setTimeout(1500);
+  if (!http.begin(httpIstemci, backendUrl + "/api/v1/maket/week-start")) return 0;
+  int kod = http.GET();
+  String cevap = (kod == 200) ? http.getString() : String();
+  http.end();
+  int k = cevap.indexOf("\"start_epoch\":");
+  if (k < 0) { Serial.printf(">> Backend hafta baslangici alinamadi (kod %d)\n", kod); return 0; }
+  return (time_t)atoll(cevap.c_str() + k + 14);
+}
+
+// Simulasyonda bir adim: 4 odanin okumalari gider, cevaptaki istenen durumlar uygulanir
+bool backendSimAdim(int d, int m) {
+  if (backendHafta == 0) { backendSonuc(false, 0); return false; }
+  char zaman[24];
+  zamanYaz(zaman, sizeof(zaman), backendHafta + (time_t)d * 86400 + (time_t)m * 60);
+  String j = "{\"source\":\"esp32\",\"readings\":[";
+  for (int r = 0; r < ODA; r++) {
+    okumaEkle(j, ODA_KOD[r], "PIR", zaman, simHareket[r] ? 1 : 0);
+    okumaEkle(j, ODA_KOD[r], "LUX", zaman, simLux(simGunIsigi[r]));
+    okumaEkle(j, ODA_KOD[r], "TEMP", zaman, simSic[r]);
+    okumaEkle(j, ODA_KOD[r], "MODE", zaman, 1);
+  }
+  j += "]}";
+  int hedef[N];
+  if (!backendGonder(j, hedef)) return false;
+  for (int i = 0; i < N; i++) if (hedef[i] >= 0) cikisYaz(i, hedef[i]);
+  return true;
+}
+
+// Gercek sensorde: amfinin okumalari GERCEK_GONDER_MS'de bir gider; amfi isigi ve fani backend'den
+bool backendGercek() {
+  if (sonGercekGonder == 0 || millis() - sonGercekGonder >= GERCEK_GONDER_MS) {
+    sonGercekGonder = millis();
+    time_t simdi = time(nullptr);
+    if (simdi < 1700000000) {      // NTP ile saat henuz alinmadi
+      backendSonuc(false, 0);
+    } else {
+      char zaman[24];
+      zamanYaz(zaman, sizeof(zaman), simdi);
+      String j = "{\"source\":\"esp32\",\"readings\":[";
+      okumaEkle(j, "AMFI", "PIR", zaman, gercekHareketVar ? 1 : 0);
+      okumaEkle(j, "AMFI", "LUX", zaman, gercekLux(gIsik));
+      okumaEkle(j, "AMFI", "TEMP", zaman, sicaklik);
+      okumaEkle(j, "AMFI", "MODE", zaman, 1);
+      j += "]}";
+      if (backendGonder(j, gercekHedef)) gercekHareketVar = false;
+    }
+  }
+  if (!backendSonOk) return false;
+  gGorunen = gercekHedef[0] > 0;
+  for (int i = 0; i < N; i++) cikisYaz(i, (i == 0 || i == 4) && gercekHedef[i] > 0 ? 255 : 0);
+  return true;
+}
 
 // Manuel modda butonla degisim: akimi da olcer
 void olcerekDegistir(int i, bool yeni) {
@@ -301,13 +452,19 @@ void haftayiBaslat() {
   simDakika = 0;
   for (int r = 0; r < ODA; r++) { sonHareketDk[r] = -1000; hareketDk[r] = 0; }
   klasikFan[0] = klasikFan[1] = kuralFan[0] = kuralFan[1] = false;
-  aktifKova = (kontrol == KLASIK) ? 1 : (kontrol == KURAL) ? 2 : (egitimHafta == 0 ? 3 : 4);
+  aktifKova = (kontrol == KLASIK) ? 1 : (kontrol == KURAL) ? 2 : (kontrol == BACKEND) ? 5
+              : (egitimHafta == 0 ? 3 : 4);
+  if (kontrol == BACKEND) {
+    backendHafta = backendHaftaBaslangici();
+    char zaman[24];
+    zamanYaz(zaman, sizeof(zaman), backendHafta);
+    Serial.printf(">> Backend haftasi: %s\n", backendHafta ? zaman : "alinamadi, YAPAY ZEKA devrede");
+  }
   kovaWh[aktifKova] = 0; kovaBosa[aktifKova] = 0; kovaKaranlik[aktifKova] = 0;
   kovaDk[aktifKova] = 0; kovaTamam[aktifKova] = false;
   simCalisiyor = true;
   sonSimAdim = millis();
-  Serial.printf("\n>> Hafta basladi. Kontrol: %s\n\n",
-                kontrol == KLASIK ? "KLASIK" : kontrol == KURAL ? "KURAL" : "YAPAY ZEKA");
+  Serial.printf("\n>> Hafta basladi. Kontrol: %s\n\n", kontrolAd());
 }
 
 void haftaBitti() {
@@ -332,34 +489,39 @@ void simAdim() {
   for (int r = 0; r < ODA; r++) {
     simDolu[r] = dunyaDolu(r, d, m, 0);
     bool har = dunyaHareket(r, d, m, 0);
+    simHareket[r] = har;
     if (har) { sonHareketDk[r] = simDakika; hareketDk[r]++; }
     simGunIsigi[r] = gunIsigiSim(r, d, m);
     simSic[r] = sicaklikSim(d, m, simDolu[r]);
     // Yapay zeka: ders saatinde (tahmin yuksek) uzun bekler, bos saatte hemen sondurur
     float pr = model[r][d][h];
-    int bekle = (kontrol == YZ) ? (int)(2 + 13 * pr * pr + 0.5f) : KURAL_BEKLE_DK;
+    int bekle = (kontrol == YZ || kontrol == BACKEND) ? (int)(2 + 13 * pr * pr + 0.5f) : KURAL_BEKLE_DK;
     simGorunen[r] = (simDakika - sonHareketDk[r]) < bekle;
   }
 
-  // 2) Isik kararlari
-  for (int r = 0; r < ODA; r++) {
+  // 2) Backend kontrolunde kararlari backend verir; ulasilamazsa bu adimda YAPAY ZEKA karar verir
+  bool backendKarar = (kontrol == BACKEND) && backendSimAdim(d, m);
+  int  yerel = (kontrol == BACKEND) ? YZ : kontrol;
+
+  // 3) Isik kararlari
+  for (int r = 0; r < ODA && !backendKarar; r++) {
     int deger;
-    if (kontrol == KLASIK)     deger = 255;
-    else if (kontrol == KURAL) deger = (simGorunen[r] && simGunIsigi[r] < KURAL_ISIK_ESIK) ? 255 : 0;
-    else                       deger = simGorunen[r] ? bulanikLed(simGunIsigi[r]) : 0;
+    if (yerel == KLASIK)     deger = 255;
+    else if (yerel == KURAL) deger = (simGorunen[r] && simGunIsigi[r] < KURAL_ISIK_ESIK) ? 255 : 0;
+    else                     deger = simGorunen[r] ? bulanikLed(simGunIsigi[r]) : 0;
     cikisYaz(r, deger);
   }
 
-  // 3) Fan kararlari (amfi fani -> oda 0, lab fani -> oda 3)
+  // 4) Fan kararlari (amfi fani -> oda 0, lab fani -> oda 3)
   const int fanOda[2] = {0, 3};
-  for (int j = 0; j < 2; j++) {
+  for (int j = 0; j < 2 && !backendKarar; j++) {
     int r = fanOda[j];
     float t = simSic[r];
     int deger;
-    if (kontrol == KLASIK) {                   // biri acar, gun sonuna kadar acik kalir
+    if (yerel == KLASIK) {                     // biri acar, gun sonuna kadar acik kalir
       if (t > FAN_AC) klasikFan[j] = true;
       deger = klasikFan[j] ? 255 : 0;
-    } else if (kontrol == KURAL) {
+    } else if (yerel == KURAL) {
       if (t > FAN_AC) kuralFan[j] = true; else if (t < FAN_KAPAT) kuralFan[j] = false;
       deger = (simGorunen[r] && kuralFan[j]) ? 255 : 0;
     } else {
@@ -368,14 +530,14 @@ void simAdim() {
     cikisYaz(4 + j, deger);
   }
 
-  // 4) Olcutler
+  // 5) Olcutler
   for (int r = 0; r < ODA; r++) {
     if (pwmDeger[r] > 0 && !simDolu[r]) kovaBosa[k]++;                                  // bos odada isik
     if (simDolu[r] && pwmDeger[r] < 60 && simGunIsigi[r] < 0.45f) kovaKaranlik[k]++;   // dolu oda karanlik
   }
   kovaDk[k]++;
 
-  // 5) Saat sonunda ogren
+  // 6) Saat sonunda ogren
   if (mm == 59) {
     for (int r = 0; r < ODA; r++) { ogren(r, d, h, hareketDk[r]); hareketDk[r] = 0; }
   }
@@ -387,7 +549,7 @@ void simAdim() {
 // ================= GERCEK SENSORLER =================
 void gercekSensorOku() {
   gHareket = digitalRead(PIR) == HIGH;
-  if (gHareket) sonHareketMs = millis();
+  if (gHareket) { sonHareketMs = millis(); gercekHareketVar = true; }
   gIsik = isikOku();
   if (gIsik > ISIK_COK)     isikAz = false;
   else if (gIsik < ISIK_AZ) isikAz = true;
@@ -410,6 +572,8 @@ void gercekKontrol() {
     fanSicak = kuralFan[0];
   }
 
+  if (kontrol == BACKEND && backendGercek()) return;
+
   if (kontrol == KLASIK) {
     gGorunen = true;
     for (int r = 0; r < ODA; r++) cikisYaz(r, 255);
@@ -430,8 +594,8 @@ void gercekKontrol() {
 
 // ================= KOMUTLAR =================
 void komutUygula(const String& c) {
-  if (c == "klasik" || c == "kural" || c == "yz") {
-    kontrol = (c == "klasik") ? KLASIK : (c == "kural") ? KURAL : YZ;
+  if (c == "klasik" || c == "kural" || c == "yz" || c == "backend") {
+    kontrol = (c == "klasik") ? KLASIK : (c == "kural") ? KURAL : (c == "yz") ? YZ : BACKEND;
     if (simCalisiyor) { simCalisiyor = false; Serial.println(">> Kontrol degisti, hafta durduruldu."); }
   }
   else if (c == "sim")          ortamSim = true;
@@ -452,6 +616,7 @@ void seriKomut() {
     case '1': komutUygula("klasik"); break;
     case '2': komutUygula("kural"); break;
     case '3': komutUygula("yz"); break;
+    case '4': komutUygula("backend"); break;
     case 'b': komutUygula("baslat"); break;
     case 'd': komutUygula("durdur"); break;
     case 'e': komutUygula("egit"); break;
@@ -459,7 +624,7 @@ void seriKomut() {
     case 's': komutUygula("sayacsifirla"); break;
     case 'g': komutUygula(ortamSim ? "gercek" : "sim"); break;
     case 'h':
-      Serial.println("Komutlar: 1 klasik, 2 kural, 3 yapay zeka, b haftayi baslat, d durdur,");
+      Serial.println("Komutlar: 1 klasik, 2 kural, 3 yapay zeka, 4 backend, b haftayi baslat, d durdur,");
       Serial.println("          e hizli egit, m modeli sifirla, s sonuclari sifirla, g sim/gercek");
       break;
   }
@@ -498,6 +663,7 @@ canvas{width:100%;height:150px;background:#1e293b;border-radius:10px}
  <button class="btn" data-c="klasik">Klasik</button>
  <button class="btn" data-c="kural">Kural tabanlı</button>
  <button class="btn" data-c="yz">Yapay zekâ</button>
+ <button class="btn" data-c="backend">Backend</button>
  &nbsp;|&nbsp;
  <button class="btn" data-c="sim">Simülasyon</button>
  <button class="btn" data-c="gercek">Gerçek sensör</button>
@@ -524,7 +690,7 @@ canvas{width:100%;height:150px;background:#1e293b;border-radius:10px}
 const $=id=>document.getElementById(id);
 const GUN=['Pazartesi','Salı','Çarşamba','Perşembe','Cuma'];
 const ODA=['Amfi','Koridor','Sınıf','Lab'];
-const KAD=['Manuel (butonlar)','Klasik (ışıklar gün boyu açık)','Kural tabanlı','Yapay zekâ – öğrenmeden','Yapay zekâ – öğrendikten sonra'];
+const KAD=['Manuel (butonlar)','Klasik (ışıklar gün boyu açık)','Kural tabanlı','Yapay zekâ – öğrenmeden','Yapay zekâ – öğrendikten sonra','Backend (kural motoru)'];
 const HAVA=b=>b<0.3?'Güneşli':b<0.6?'Parçalı bulutlu':b<0.9?'Bulutlu':'Yağmurlu';
 document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>fetch('/komut?c='+b.dataset.c).then(guncelle));
 const g=[];
@@ -540,7 +706,7 @@ function renk(p){return `rgb(${Math.round(30+215*p)},${Math.round(41+160*p)},${M
 async function guncelle(){try{
  const d=await (await fetch('/veri')).json();
  $('mod').textContent=d.mod;
- $('kontrol').textContent={KLASIK:'Klasik',KURAL:'Kural tabanlı',YZ:'Yapay zekâ'}[d.kontrol];
+ $('kontrol').textContent={KLASIK:'Klasik',KURAL:'Kural tabanlı',YZ:'Yapay zekâ',BACKEND:'Backend'}[d.kontrol]+(d.kontrol==='BACKEND'?(d.backend.ok?' ✓':' ✗ (YZ devrede)'):'');
  $('ortam').textContent=d.ortam==='SIM'?'Simülasyon':'Gerçek sensör';
  document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',
    b.dataset.c===d.kontrol.toLowerCase()||(b.dataset.c==='sim'&&d.ortam==='SIM')||(b.dataset.c==='gercek'&&d.ortam!=='SIM')));
@@ -569,14 +735,19 @@ void veriGonder() {
   int d = simGunNo(), h = simSaatNo();
   String j = "{";
   j += "\"mod\":\"";      j += otomatik ? "OTOMATIK" : "MANUEL"; j += "\",";
-  j += "\"kontrol\":\"";  j += kontrol == KLASIK ? "KLASIK" : kontrol == KURAL ? "KURAL" : "YZ"; j += "\",";
+  j += "\"kontrol\":\"";  j += kontrolAd(); j += "\",";
   j += "\"ortam\":\"";    j += ortamSim ? "SIM" : "GERCEK"; j += "\",";
   j += "\"calisiyor\":";  j += simCalisiyor ? "true" : "false"; j += ",";
   j += "\"gun\":";        j += String(d); j += ",";
   j += "\"dk\":";         j += String(simDkGun()); j += ",";
   j += "\"ilerleme\":";   j += String(simDakika * 100.0f / HAFTA_DK, 1); j += ",";
   j += "\"bulut\":";      j += String(BULUT[d], 2); j += ",";
-  j += "\"simSaatSn\":";  j += String(SIM_SAAT_SN, 1); j += ",";
+  j += "\"simSaatSn\":";  j += String(simSaatSn(), 1); j += ",";
+  j += "\"backend\":{\"ok\":"; j += backendSonOk ? "true" : "false";
+  j += ",\"kod\":";        j += String(backendSonKod);
+  j += ",\"istek\":";      j += String(backendIstek);
+  j += ",\"hata\":";       j += String(backendHata);
+  j += ",\"adres\":\"";   j += backendUrl; j += "\"},";
   j += "\"mA\":";         j += String(sonAkim, 0); j += ",";
   j += "\"V\":";          j += String(sonV, 2); j += ",";
   j += "\"W\":";          j += String(sonW, 2); j += ",";
@@ -633,7 +804,10 @@ void wifiBaslat() {
   ayar.begin("wifi", true);
   wifiAd    = ayar.getString("ad", WIFI_AD);      // panelden kaydedilen yoksa koddaki deger
   wifiSifre = ayar.getString("sifre", WIFI_SIFRE);
+  backendUrl = ayar.getString("backend", "");
+  cihazAnahtari = ayar.getString("anahtar", "");
   ayar.end();
+  while (backendUrl.endsWith("/")) backendUrl.remove(backendUrl.length() - 1);
 
   if (wifiAd.length() > 0) {
     WiFi.mode(WIFI_STA);
@@ -645,6 +819,8 @@ void wifiBaslat() {
       Serial.print(">> Baglandi. Bilgisayarda tarayiciya yaz: http://");
       Serial.println(WiFi.localIP());
       Serial.println(">> Ayrica: http://akillibina.local");
+      configTime(0, 0, "pool.ntp.org", "time.google.com");   // gercek sensorde backend'e UTC zaman
+      Serial.printf(">> Backend: %s\n", backendUrl.length() ? backendUrl.c_str() : "(ayarlanmadi, /wifi)");
       return;
     }
     Serial.println(">> Baglanamadi, kendi agimi kuruyorum.");
@@ -663,7 +839,8 @@ const char WIFI_SAYFA[] = R"rawliteral(
 input{display:block;margin:6px 0 14px;padding:9px;width:260px;border-radius:8px;border:0;font-size:15px}
 button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px 14px;font-size:15px;cursor:pointer}a{color:#93c5fd}</style></head>
 <body><h2>Wi-Fi ayarı</h2><p>Kayıtlı ağ: <b>%AD%</b></p>
-<form method="POST" action="/wifikaydet">Hotspot adı (birebir aynı)<input name="ad" value="%AD%">Şifre<input name="sifre" type="password">
+<form method="POST" action="/wifikaydet">Hotspot adı (birebir aynı)<input name="ad" value="%AD%">Şifre (boş bırakılırsa eskisi kalır)<input name="sifre" type="password">
+Backend adresi (ör. http://172.20.10.4:8000)<input name="backend" value="%BACKEND%">Cihaz anahtarı (INGEST_API_KEY; boş bırakılırsa eskisi kalır)<input name="anahtar" type="password">
 <button>Kaydet ve yeniden başlat</button></form>
 <p style="color:#94a3b8;font-size:13px">ESP32 yeniden başlar ve yeni ağa bağlanır. Bağlanamazsa 10 sn sonra AkilliBina ağını kurar, buradan tekrar deneyebilirsin.</p>
 <p><a href="/">← Panele dön</a></p></body></html>
@@ -672,6 +849,7 @@ button{background:#2563eb;color:#fff;border:0;border-radius:8px;padding:9px 14px
 void wifiSayfa() {
   String sayfa = WIFI_SAYFA;
   sayfa.replace("%AD%", wifiAd);
+  sayfa.replace("%BACKEND%", backendUrl);
   server.send(200, "text/html; charset=utf-8", sayfa);
 }
 
@@ -679,7 +857,9 @@ void wifiKaydet() {
   if (!server.hasArg("ad")) { server.send(400, "text/plain", "ad eksik"); return; }
   ayar.begin("wifi", false);
   ayar.putString("ad", server.arg("ad"));
-  ayar.putString("sifre", server.arg("sifre"));
+  if (server.arg("sifre").length() > 0) ayar.putString("sifre", server.arg("sifre"));
+  ayar.putString("backend", server.arg("backend"));
+  if (server.arg("anahtar").length() > 0) ayar.putString("anahtar", server.arg("anahtar"));
   ayar.end();
   server.send(200, "text/html; charset=utf-8",
               "<meta charset='utf-8'><body style='font-family:system-ui;background:#0f172a;color:#e2e8f0;padding:20px'>"
@@ -711,6 +891,7 @@ void setup() {
   dht.begin();
   modelSifirla();
   sayaclariSifirla();
+  for (int i = 0; i < N; i++) gercekHedef[i] = -1;
 
   wifiBaslat();
   otaBaslat();
@@ -761,7 +942,7 @@ void loop() {
   if (otomatik) {
     if (ortamSim) {
       if (simCalisiyor) {
-        unsigned long adim = (unsigned long)(SIM_SAAT_SN * 1000 / 60);
+        unsigned long adim = (unsigned long)(simSaatSn() * 1000 / 60);
         int say = 0;
         while (simCalisiyor && millis() - sonSimAdim >= adim && say < 5) { simAdim(); sonSimAdim += adim; say++; }
         if (say == 5) sonSimAdim = millis();
@@ -796,7 +977,7 @@ void loop() {
     } else {
       int dk = simDkGun();
       Serial.printf("[%s | %s] %s %02d:%02d | %.2f W | Isik %%: %d %d %d %d | Fan %%: %d %d\n",
-                    kontrol == KLASIK ? "KLASIK" : kontrol == KURAL ? "KURAL" : "YZ",
+                    kontrolAd(),
                     ortamSim ? (simCalisiyor ? "SIM" : "SIM durdu") : "GERCEK",
                     GUN_AD[simGunNo()], 8 + dk / 60, dk % 60, sonW,
                     pwmDeger[0] * 100 / 255, pwmDeger[1] * 100 / 255, pwmDeger[2] * 100 / 255,

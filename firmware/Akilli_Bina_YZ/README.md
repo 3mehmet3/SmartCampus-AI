@@ -1,6 +1,6 @@
 # Akilli_Bina_YZ — maket firmware'i
 
-Maketin ışıklarını ve fanlarını yöneten ESP32 kodu. Backend bu cihazın `GET /veri` cevabını yalnızca okur, komut göndermez (V18).
+Maketin ESP32 kodu. **Backend** kontrolünde (V22) sensör okumalarını backend'e gönderir, ışık ve fanları backend'in kural motorunun kararıyla açıp kapatır. Diğer kontrol tiplerinde kararı kendisi verir. Backend her durumda `GET /veri`'yi okur.
 
 ## Derleme ve yükleme
 
@@ -13,6 +13,7 @@ Maketin ışıklarını ve fanlarını yöneten ESP32 kodu. Backend bu cihazın 
 - `WIFI_AD` boşsa ya da 10 sn içinde bağlanamazsa ESP32 kendi ağını kurar: **AkilliBina** / 12345678, panel http://192.168.4.1.
 - Ağ, panelden kalıcı olarak değiştirilebilir: "Wi-Fi ayarı" (`/wifi`). Kayıt NVS'de tutulur ve koddaki değerin yerine geçer.
 - Ağa bağlıyken adres: http://akillibina.local. ESP32 yalnızca 2,4 GHz ağları görür.
+- Aynı sayfada **Backend adresi** (ör. `http://172.20.10.4:8000`, Mac'in hotspot'taki IP'si) ve **Cihaz anahtarı** (`.env`'deki `INGEST_API_KEY`) girilir. Şifre ve anahtar alanları boş bırakılırsa kayıtlı değer korunur. Anahtar repoya girmez, yalnızca NVS'de durur.
 
 ## Pinler
 
@@ -32,6 +33,9 @@ Maketin ışıklarını ve fanlarını yöneten ESP32 kodu. Backend bu cihazın 
   - **Klasik:** okul saatinde ışıklar hep açık.
   - **Kural tabanlı:** 5 dk hareketsizlikte söner, gün ışığı eşiği 0,6.
   - **Yapay zekâ:** öğrenen doluluk tahmini (bekleme = 2 + 13·p² sim-dk) ve bulanık mantık.
+  - **Backend:** her adımda okumalar `POST /api/v1/ingest/readings`'e gider, cevaptaki `desired_state` çıkışlara uygulanır (açık = tam güç). Backend'e ulaşılamazsa o adımda Yapay zekâ karar verir, hatadan sonra 5 sn yeniden denenmez.
+    - Simülasyonda: 4 odanın hareket, gün ışığı (0–1 → 0–1000 lux), sıcaklık ve mod okuması her sim-dakikada bir gider. Hafta başlarken `GET /api/v1/maket/week-start` simüle haftanın takvimdeki yerini verir (2027-01-04'ten itibaren; backend aynı ders programını kullanır). Bu kontrolde 1 sim-saat = 40 sn.
+    - Gerçek sensörde: amfinin okumaları 5 sn'de bir NTP saatiyle gider; yalnızca amfi ışığı ve amfi fanı backend'den sürülür. Işık: `ISIK_AZ` 300 lux'e, `ISIK_COK` 500 lux'e eşlenir (R05'in varsayılan eşikleri).
 - Ortam: simüle okul haftası (5 gün × 08–16, 1 sim-saat = 20 sn) ya da amfideki gerçek sensörler.
 
 ## HTTP
@@ -40,10 +44,12 @@ Maketin ışıklarını ve fanlarını yöneten ESP32 kodu. Backend bu cihazın 
 | --- | --- |
 | `/` | Cihazın kendi paneli |
 | `/veri` | Anlık durum (JSON) |
-| `/komut?c=` | `klasik`, `kural`, `yz`, `sim`, `gercek`, `baslat`, `durdur`, `egit`, `modelsifirla`, `sayacsifirla` |
+| `/komut?c=` | `klasik`, `kural`, `yz`, `backend`, `sim`, `gercek`, `baslat`, `durdur`, `egit`, `modelsifirla`, `sayacsifirla` |
 | `/wifi`, `/wifikaydet` | Wi-Fi ayar sayfası |
 
-`/veri` alanları: `mod`, `kontrol`, `ortam`, `calisiyor`, `gun`, `dk`, `ilerleme`, `bulut`, `simSaatSn`, `mA`, `V`, `W`, `egitim`, `oda[4]` (`dolu`, `gorunen`, `gun`, `isik`, `p`, `sic`), `fan[2]`, `kova[5]` (`wh`, `bosa`, `karanlik`, `dk`, `tamam`), `model[4][8]`, `s` (`hareket`, `isik`, `sic`, `nem`). Oda sırası amfi, koridor, sınıf, lab. Kova sırası manuel, klasik, kural, YZ öğrenmeden, YZ öğrendikten sonra. Sensör değeri yoksa `sic` ve `nem` `null` döner.
+`/veri` alanları: `mod`, `kontrol` (`KLASIK`, `KURAL`, `YZ`, `BACKEND`), `ortam`, `calisiyor`, `gun`, `dk`, `ilerleme`, `bulut`, `simSaatSn`, `backend` (`ok`, `kod`, `istek`, `hata`, `adres`), `mA`, `V`, `W`, `egitim`, `oda[4]` (`dolu`, `gorunen`, `gun`, `isik`, `p`, `sic`), `fan[2]`, `kova[6]` (`wh`, `bosa`, `karanlik`, `dk`, `tamam`), `model[4][8]`, `s` (`hareket`, `isik`, `sic`, `nem`). Oda sırası amfi, koridor, sınıf, lab. Kova sırası manuel, klasik, kural, YZ öğrenmeden, YZ öğrendikten sonra, backend. Sensör değeri yoksa `sic` ve `nem` `null` döner.
+
+Firmware ile backend arasındaki sözleşmeyi `backend/tests/unit/test_maket_week.py` korur: ders programı (`DERS`), cihaz ve sensör kodları `campus.json` ile aynı olmalı.
 
 ## Durum (2026-12-13)
 

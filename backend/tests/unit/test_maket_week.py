@@ -4,6 +4,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from app.services.maket_week import DERS, MAKET_EPOCH, maket_lectures, week_start
+from smartcore.campus import load_campus
 
 FIRMWARE = (
     Path(__file__).resolve().parents[3] / "firmware" / "Akilli_Bina_YZ" / "Akilli_Bina_YZ.ino"
@@ -44,3 +45,17 @@ def test_week_start_is_the_next_monday_after_the_latest_reading():
     assert week_start(sunday_night, TZ).date().isoformat() == "2027-01-11"
     monday_morning = datetime(2027, 1, 11, 7, tzinfo=IST)
     assert week_start(monday_morning, TZ).date().isoformat() == "2027-01-18"
+
+
+def test_firmware_codes_match_campus():
+    source = FIRMWARE.read_text(encoding="utf-8")
+    campus = load_campus()
+    devices = re.search(r"cihazKod\[N\] = \{(.*?)\};", source, re.S).group(1)
+    assert sorted(re.findall(r'"([A-Z]+-[A-Z]+-1)"', devices)) == sorted(
+        d.code for room in campus.rooms for d in room.devices
+    )
+    rooms = re.findall(r'"([A-Z]+)"', re.search(r"ODA_KOD\[ODA\] = \{(.*?)\};", source).group(1))
+    kinds = set(re.findall(r'okumaEkle\(j, [^,]+, "([A-Z]+)"', source))
+    sensors = {s.code for room in campus.rooms for s in room.sensors}
+    assert kinds == {"PIR", "LUX", "TEMP", "MODE"}
+    assert {f"{r}-{k}-1" for r in rooms for k in kinds} == sensors
