@@ -19,7 +19,14 @@ log = logging.getLogger(__name__)
 
 ROOMS = ("AMFI", "KORIDOR", "SINIF", "LAB")
 FAN_ROOMS = ("AMFI", "LAB")
-EXPERIMENTS = ("Manuel", "Klasik", "Kural tabanlı", "YZ (öğrenmeden)", "YZ (öğrendikten sonra)")
+EXPERIMENTS = (
+    "Manuel",
+    "Klasik",
+    "Kural tabanlı",
+    "YZ (öğrenmeden)",
+    "YZ (öğrendikten sonra)",
+    "Backend (kural motoru)",
+)
 MODEL_HOURS = tuple(range(8, 16))
 TIMEOUT_S = 2.0
 CACHE_S = 1.0

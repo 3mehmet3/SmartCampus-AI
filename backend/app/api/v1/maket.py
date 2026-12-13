@@ -5,10 +5,14 @@ from functools import lru_cache
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends
+from sqlalchemy import func, select
 
 from app.api.deps import SessionDep
 from app.core.config import get_settings
+from app.models import SensorReading
+from app.services.automation import TIMEZONE
 from app.services.maket import MAX_GAP_S, MaketBridge, energy_wh, power_history
+from app.services.maket_week import week_start
 
 router = APIRouter()
 
@@ -35,3 +39,10 @@ async def maket(bridge: BridgeDep, session: SessionDep) -> dict[str, Any]:
         "power_history": [[at.isoformat(), w] for at, w in points],
         "energy_wh": round(energy_wh(points, max_gap_s), 4),
     }
+
+
+@router.get("/maket/week-start")
+async def maket_week_start(session: SessionDep) -> dict[str, Any]:
+    """Where the ESP32 puts its next simulated week (Backend control) on the calendar."""
+    start = week_start(await session.scalar(select(func.max(SensorReading.measured_at))), TIMEZONE)
+    return {"start": start.isoformat(), "start_epoch": int(start.timestamp())}

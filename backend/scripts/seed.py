@@ -5,7 +5,7 @@ nothing new. Run with:  python -m scripts.seed
 """
 
 import asyncio
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 
 from sqlalchemy import select
@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_asyn
 
 from app.core.config import get_settings
 from app.models import AutomationRule, Classroom, Device, Schedule, Sensor
+from app.services.maket_week import MAKET_EPOCH, maket_lectures
 from smartcore.campus import load_campus
 from smartcore.types import Campus
 
@@ -23,8 +24,9 @@ RULE_NAMES = {
     "R06": ("Dolu odada fan (hysteresis)", "fan"),
     "R07": ("Ders dışı saatlerde tüm cihazları kapat", "any"),
 }
-# campus.json lectures repeat every week with no end date
-VALID_FROM, VALID_TO = date(2000, 1, 1), date(2099, 12, 31)
+# campus.json lectures repeat every week until the maket's simulated weeks begin
+VALID_FROM, VALID_TO = date(2000, 1, 1), MAKET_EPOCH - timedelta(days=1)
+MAKET_VALID_TO = date(2099, 12, 31)
 
 
 async def get_or_create(session: AsyncSession, model: type, code: str, values: dict[str, Any]):
@@ -70,20 +72,24 @@ async def seed(session: AsyncSession, campus: Campus | None = None) -> dict[str,
             _, new = await get_or_create(session, Sensor, sensor.code, values)
             created["sensors"] += new
 
-        for lec in room.lectures:
+        lectures = [(lec, VALID_FROM, VALID_TO) for lec in room.lectures]
+        lectures += [(lec, MAKET_EPOCH, MAKET_VALID_TO) for lec in maket_lectures(room.code)]
+        for lec, valid_from, valid_to in lectures:
             key = {
                 "classroom_id": classroom.id,
                 "course_code": lec.course_code,
                 "day_of_week": lec.day_of_week,
                 "start_time": lec.start,
             }
-            exists = await session.scalar(select(Schedule.id).filter_by(**key))
-            if exists is None:
+            row = await session.scalar(select(Schedule).filter_by(**key))
+            if row is None:
                 session.add(
-                    Schedule(**key, end_time=lec.end, valid_from=VALID_FROM, valid_to=VALID_TO)
+                    Schedule(**key, end_time=lec.end, valid_from=valid_from, valid_to=valid_to)
                 )
                 await session.flush()
                 created["schedules"] += 1
+            else:
+                row.valid_to = valid_to
 
     for rule in campus.rules:
         name, target_type = RULE_NAMES[rule.code]
