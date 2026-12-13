@@ -174,6 +174,7 @@ body{margin:0;background:var(--zemin)}
 <span class="seg-oge" data-kontrol="KLASIK">Klasik</span>
 <span class="seg-oge" data-kontrol="KURAL">Kural tabanlı</span>
 <span class="seg-oge" data-kontrol="YZ">Yapay zekâ</span>
+<span class="seg-oge" data-kontrol="BACKEND" data-b="backendEtiket">Backend</span>
 </div>
 <span class="cip" data-if="bagli" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"></path></svg>Gerçek sensörler</span>
 <span class="cip" data-if="sim" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Simüle okul haftası</span>
@@ -399,6 +400,7 @@ body{margin:0;background:var(--zemin)}
 <tr data-deney><th scope="row" style="text-align: left; font-weight: 600">Kural tabanlı</th><td class="sayi" style="text-align: right" data-c="wh">—</td><td class="sayi" style="text-align: right" data-c="bosa">—</td><td class="sayi" style="text-align: right" data-c="karanlik">—</td><td class="sayi" style="text-align: right" data-c="durum">—</td></tr>
 <tr data-deney><th scope="row" style="text-align: left; font-weight: 600">YZ öğrenmeden</th><td class="sayi" style="text-align: right" data-c="wh">—</td><td class="sayi" style="text-align: right" data-c="bosa">—</td><td class="sayi" style="text-align: right" data-c="karanlik">—</td><td class="sayi" style="text-align: right" data-c="durum">—</td></tr>
 <tr data-deney><th scope="row" class="vurgu" style="text-align: left">YZ öğrendikten sonra</th><td class="sayi vurgu" style="text-align: right" data-c="wh">—</td><td class="sayi vurgu" style="text-align: right" data-c="bosa">—</td><td class="sayi vurgu" style="text-align: right" data-c="karanlik">—</td><td class="vurgu vurgu-son" style="text-align: right" data-c="durum">—</td></tr>
+<tr data-deney><th scope="row" style="text-align: left; font-weight: 600">Backend (kural motoru)</th><td class="sayi" style="text-align: right" data-c="wh">—</td><td class="sayi" style="text-align: right" data-c="bosa">—</td><td class="sayi" style="text-align: right" data-c="karanlik">—</td><td class="sayi" style="text-align: right" data-c="durum">—</td></tr>
 </tbody>
 </table>
 <div class="ortu" data-if="sim" hidden>
@@ -677,6 +679,7 @@ function sahteApi(durum) {
       { label: "Kural tabanlı", wh: 120.5, wasted_room_min: 284, dark_room_min: 183, minutes: 2400, done: true },
       { label: "YZ (öğrenmeden)", wh: 109.7, wasted_room_min: 291, dark_room_min: 183, minutes: 2400, done: true },
       { label: "YZ (öğrendikten sonra)", wh: 111.6, wasted_room_min: 144, dark_room_min: 2, minutes: 2400, done: true },
+      { label: "Backend (kural motoru)", wh: 0, wasted_room_min: 0, dark_room_min: 0, minutes: 0, done: false },
     ],
     model_hours: [8, 9, 10, 11, 12, 13, 14, 15],
     power_history: OLCUMLER.map((w, i) => [new Date(an - (OLCUMLER.length - i) * 60000).toISOString(), w])
@@ -798,7 +801,7 @@ const api = MOCK ? sahteApi(DURUM) : gercekApi;
 
 const ODA_ADI = { AMFI: "Amfi", LAB: "Laboratuvar", KORIDOR: "Koridor", SINIF: "Sınıf", TOTAL: "Toplam" };
 const ISI_SIRASI = ["AMFI", "LAB", "KORIDOR", "SINIF"];
-const DENEY_ADI = ["Manuel", "Klasik", "Kural tabanlı", "YZ öğrenmeden", "YZ öğrendikten sonra"];
+const DENEY_ADI = ["Manuel", "Klasik", "Kural tabanlı", "YZ öğrenmeden", "YZ öğrendikten sonra", "Backend (kural motoru)"];
 const HUKUM = { better: "iyileştirir", neutral: "etkisiz", worse: "kötüleştirir" };
 const PARAMETRE = {
   vacancy_timeout_min: ["boşalma süresi", "dk"],
@@ -932,6 +935,8 @@ function ustCiz() {
   goster("otomatik", !manuel);
   $("#kontrol").classList.toggle("seg-pasif", manuel);
   for (const n of $$("[data-kontrol]")) n.classList.toggle("seg-aktif", n.dataset.kontrol === k?.control);
+  const kopuk = k?.control === "BACKEND" && k?.backend_link?.ok === false;
+  yaz("backendEtiket", kopuk ? "Backend (bağlantı yok, YZ devrede)" : "Backend");
   yaz("sonGuncelleme", saatYaz(k?.fetched_at));
   let sure = "ESP32'den veri gelmiyor.";
   if (D.sonBagliAn != null) {

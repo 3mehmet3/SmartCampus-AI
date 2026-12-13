@@ -54,8 +54,16 @@ def test_normalize_maps_rooms_fans_and_experiments():
         "Kural tabanlı",
         "YZ (öğrenmeden)",
         "YZ (öğrendikten sonra)",
+        "Backend (kural motoru)",
     ]
     assert data["experiments"][1]["wh"] == 396.3
+    assert data["backend_link"] == {
+        "ok": True,
+        "status_code": 202,
+        "requests": 1105,
+        "errors": 0,
+        "url": "http://172.20.10.4:8000",
+    }
 
 
 def test_normalize_tolerates_missing_fields():
@@ -63,6 +71,7 @@ def test_normalize_tolerates_missing_fields():
     assert data["mode"] == "manual"
     assert data["rooms"][0]["light_pct"] is None
     assert data["experiments"] == []
+    assert data["backend_link"]["ok"] is None
 
 
 async def test_snapshot_without_url_is_not_connected():

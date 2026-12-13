@@ -54,6 +54,7 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
             }
         )
     s = raw.get("s") or {}
+    link = raw.get("backend") or {}
     return {
         "mode": "manual" if raw.get("mod") == "MANUEL" else "auto",
         "control": raw.get("kontrol"),
@@ -66,6 +67,13 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
             "cloud": raw.get("bulut"),
         },
         "training_weeks": raw.get("egitim"),
+        "backend_link": {
+            "ok": link.get("ok"),
+            "status_code": link.get("kod"),
+            "requests": link.get("istek"),
+            "errors": link.get("hata"),
+            "url": link.get("adres"),
+        },
         "power": {"ma": raw.get("mA"), "v": raw.get("V"), "w": raw.get("W")},
         "rooms": rooms,
         "sensors": {

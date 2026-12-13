@@ -12,6 +12,7 @@
   "V": 12.01,
   "W": 4.95,
   "egitim": 3,
+  "backend": {"ok": true, "kod": 202, "istek": 1105, "hata": 0, "adres": "http://172.20.10.4:8000"},
   "oda": [
     {"dolu": true, "gorunen": true, "gun": 0.42, "isik": 47, "p": 0.93, "sic": 27.8},
     {"dolu": false, "gorunen": false, "gun": 0.14, "isik": 0, "p": 0.31, "sic": 26.9},
@@ -24,7 +25,8 @@
     {"wh": 396.3, "bosa": 5353, "karanlik": 0, "dk": 2400, "tamam": true},
     {"wh": 120.5, "bosa": 284, "karanlik": 183, "dk": 2400, "tamam": true},
     {"wh": 109.7, "bosa": 291, "karanlik": 183, "dk": 2400, "tamam": true},
-    {"wh": 51.2, "bosa": 70, "karanlik": 1, "dk": 1105, "tamam": false}
+    {"wh": 51.2, "bosa": 70, "karanlik": 1, "dk": 1105, "tamam": false},
+    {"wh": 0.0, "bosa": 0, "karanlik": 0, "dk": 0, "tamam": false}
   ],
   "model": [
     [0.95, 0.94, 0.06, 0.05, 0.10, 0.08, 0.93, 0.96],
