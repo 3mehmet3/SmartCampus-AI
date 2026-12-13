@@ -643,7 +643,7 @@ body{margin:0;background:var(--zemin)}
 <div class="dusunuyor" aria-live="polite" data-if="yukleniyor" hidden>
 <div class="dusunuyor-ic">
 <div style="display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 650; color: var(--yz-koyu)">Danışman düşünüyor<span class="uc-nokta" aria-hidden="true"><span></span><span></span><span></span></span></div>
-<div style="font-size: 14px; color: var(--ikincil)">Maket haftasının metrikleri ve kural parametreleri gönderildi; gelen öneriler aynı haftada ölçülecek. Genellikle 3–5 sn.</div>
+<div style="font-size: 14px; color: var(--ikincil)">Maket haftasının metrikleri ve kural parametreleri gönderildi; gelen öneriler aynı haftada ölçülecek. Genellikle 10–20 sn.</div>
 <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 9px">
 <div class="iskelet" style="height: 16px; width: 70%"></div>
 <div class="iskelet" style="height: 12px; width: 96%"></div>
@@ -800,7 +800,8 @@ body{margin:0;background:var(--zemin)}
 const API = "/api/v1";
 const YOKLAMA_MS = 2000;
 const TELEMETRI_ESIK_S = 10;
-const LLM_ZAMAN_ASIMI_MS = 8000;
+const LLM_ZAMAN_ASIMI_MS = 60000;
+const LLM_ZAMAN_ASIMI_YAZI = `LLM ${LLM_ZAMAN_ASIMI_MS / 1000} saniye içinde yanıt vermedi.`;
 const DENEY_TOPLAM_DK = 2400;
 const SAAT_DILIMI = "Europe/Istanbul";
 const DURUMLAR = ["normal", "baglanti-yok", "llm-hata", "manuel", "yukleniyor"];
@@ -981,7 +982,7 @@ function sahteApi(durum) {
       model: MODEL,
       gecemeyen: 2,
       yukleniyor: durum === "yukleniyor",
-      hata: durum === "llm-hata" ? "LLM 8 saniye içinde yanıt vermedi." : null,
+      hata: durum === "llm-hata" ? LLM_ZAMAN_ASIMI_YAZI : null,
       ...(durum === "baglanti-yok" ? { sonBagli: maket(baslangic - 134000), sonBagliAn: baslangic - 134000 } : {}),
     },
     maket: () => bekle(80, durum === "baglanti-yok" ? { connected: false, error: "ConnectError" } : maket(Date.now())),
@@ -1947,8 +1948,9 @@ async function oneriIste() {
     D.oneriDamga++;
     D.oneriler = await api.oneriler().catch(() => D.oneriler);
   } catch (hata) {
-    D.hata = hata instanceof ZamanAsimi ? "LLM 8 saniye içinde yanıt vermedi." : `LLM yanıt vermedi (${hata.message}).`;
+    D.hata = hata instanceof ZamanAsimi ? LLM_ZAMAN_ASIMI_YAZI : `LLM yanıt vermedi (${hata.message}).`;
     D.sonIslem = `Son işlem: LLM yanıt vermedi · ${simdi()}`;
+    D.oneriler = await api.oneriler().catch(() => D.oneriler);
   } finally {
     D.yukleniyor = false;
     danismanCiz();
@@ -1967,7 +1969,7 @@ function sablonAciklama(k, hata) {
     explanation: {
       summary: `${k.rule_code} tetiklendi: ${ODA_ADI[k.room_code] ?? k.room_code} ${cihazTuru(k) === "fan" ? "fan" : "ışık"} → ${eylemYazi(k)}.`,
       reasons: [],
-      data_gaps: [hata instanceof ZamanAsimi ? "LLM 8 saniye içinde yanıt vermedi." : `Açıklama alınamadı (${hata.message}).`],
+      data_gaps: [hata instanceof ZamanAsimi ? LLM_ZAMAN_ASIMI_YAZI : `Açıklama alınamadı (${hata.message}).`],
     },
   };
 }

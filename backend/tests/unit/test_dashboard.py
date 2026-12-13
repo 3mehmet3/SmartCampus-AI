@@ -32,7 +32,8 @@ def test_dashboard_reads_backend_through_one_data_layer():
 def test_dashboard_polls_and_times_out_as_specified():
     assert "const YOKLAMA_MS = 2000" in SCRIPT
     assert re.search(r"const TELEMETRI_ESIK_S = \d+;", SCRIPT)
-    assert "const LLM_ZAMAN_ASIMI_MS = 8000" in SCRIPT
+    assert "const LLM_ZAMAN_ASIMI_MS = 60000" in SCRIPT
+    assert "8 saniye" not in SCRIPT
     assert "Math.random" not in SCRIPT
 
 
