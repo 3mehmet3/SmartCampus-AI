@@ -11,18 +11,22 @@ def test_dashboard_reads_backend_through_one_data_layer():
     for path in [
         'istek("/maket")',
         'istek("/rooms")',
-        'istek("/decisions?limit=30")',
+        'istek("/decisions?limit=100")',
         'istek("/rule-changes?status=all")',
         'istek("/comparison")',
+        'istek("/rules")',
+        'istek("/schedule")',
         'istek("/llm/suggestions", "POST")',
-        "istek(`/rule-changes/${id}/${fiil}`, \"POST\")",
-        "istek(`/llm/explain/${id}`, \"POST\")",
+        'istek(`/rule-changes/${id}/${fiil}`, "POST")',
+        'istek(`/llm/explain/${id}`, "POST")',
+        'istek("/rule-changes", "POST", govde)',
+        'istek("/maket/command", "POST", { command: c })',
     ]:
         assert path in SCRIPT, path
     assert SCRIPT.count("fetch(") == 1
     assert 'const API = "/api/v1"' in SCRIPT
     for verb in ["approve", "reject", "revert"]:
-        assert f'"{verb}", n)' in SCRIPT
+        assert f'"{verb}", n)' in SCRIPT or f'"{verb}")' in SCRIPT
 
 
 def test_dashboard_polls_and_times_out_as_specified():
@@ -51,10 +55,39 @@ def test_dashboard_is_self_contained_and_never_injects_html():
         assert f'data-oda="{area}"' in HTML
 
 
-def test_only_advisor_requests_write():
-    assert SCRIPT.count('"POST"') == 3
+def test_writes_are_advisor_rule_changes_and_maket_commands_only():
+    assert SCRIPT.count('"POST"') == 5
     for path in ["/ingest", "/komut"]:
         assert path not in SCRIPT
+
+
+def test_every_page_has_a_menu_entry_and_a_title():
+    pages = re.findall(r'data-sayfa="([a-z]+)"', HTML)
+    assert pages == re.findall(r'data-menu="([a-z]+)"', HTML)
+    assert set(pages) == {
+        "genel",
+        "maket",
+        "kurallar",
+        "program",
+        "kararlar",
+        "danisman",
+        "karsilastirma",
+    }
+    for page in pages:
+        assert f"  {page}: [" in SCRIPT, page
+
+
+def test_maket_buttons_send_only_firmware_commands():
+    from app.services.maket import COMMANDS
+
+    assert set(re.findall(r'data-komut="([a-z]+)"', HTML)) == set(COMMANDS)
+
+
+def test_rooms_open_their_details():
+    for area in ["AMFI", "SINIF", "LAB", "KORIDOR"]:
+        pattern = rf'class="oda[^"]* tikla" role="button" tabindex="0" data-oda="{area}"'
+        assert re.search(pattern, HTML), area
+    assert 'id="cekmece"' in HTML
 
 
 def test_suggestion_cards_show_measured_effect():

@@ -145,56 +145,139 @@ body{margin:0;background:var(--zemin)}
 
 @media (prefers-reduced-motion:reduce){.dz *,.dz *::before,.dz *::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 .dz [hidden]{display:none!important}
-@media (max-width:1499px){.sira>*{flex:1 1 100%!important}}
+.dz{padding:0;display:block}
+.kabuk{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.yan{position:sticky;top:0;height:100vh;box-sizing:border-box;padding:18px 14px;display:flex;flex-direction:column;gap:4px;background:rgba(255,255,255,.75);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-right:1px solid var(--cizgi);z-index:30}
+.marka{display:flex;align-items:center;gap:12px;padding:4px 6px 16px}
+.marka .logo{width:42px;height:42px;border-radius:12px}
+.marka strong{display:block;font-size:16px;font-weight:700;letter-spacing:-.015em}
+.marka span{display:block;font-size:12.5px;line-height:1.3;color:var(--ucuncul)}
+.menu{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:12px;color:var(--ikincil);font-size:15.5px;font-weight:600;text-decoration:none;transition:background .2s,color .2s}
+.menu:hover{background:rgba(0,0,0,.045);color:var(--yazi)}
+.menu[aria-current="page"]{background:#fff;color:var(--yazi);box-shadow:0 1px 3px rgba(0,0,0,.1),0 0 0 .5px rgba(0,0,0,.05)}
+.menu svg{flex:none}
+.menu .say{margin-left:auto;min-width:22px;height:22px;box-sizing:border-box;padding:0 7px;border-radius:999px;background:var(--yz);color:#fff;font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.yan-alt{margin-top:auto;display:flex;flex-direction:column;gap:8px;padding:12px 6px 0;border-top:1px solid var(--cizgi-ince);font-size:13px;color:var(--ucuncul)}
+.icerik{min-width:0;padding:20px 28px 32px;display:flex;flex-direction:column;gap:20px}
+.sayfa{display:flex;flex-direction:column;gap:20px}
+.ust{top:12px}
+.ust h1{font-size:26px}
+.tikla{cursor:pointer;transition:box-shadow .2s,transform .2s var(--egri)}
+.tikla:hover{box-shadow:inset 0 0 0 2px rgba(88,71,224,.35)}
+.tikla:focus-visible{outline:3px solid rgba(88,71,224,.45);outline-offset:-3px}
+.kutular{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.kutu{all:unset;box-sizing:border-box;cursor:pointer;background:var(--kart);border-radius:20px;box-shadow:var(--golge);padding:16px 18px;display:flex;flex-direction:column;gap:4px;min-width:0;transition:transform .2s var(--egri),box-shadow .2s}
+.kutu:hover{transform:translateY(-2px);box-shadow:0 0 0 2px rgba(88,71,224,.25),var(--golge)}
+.kutu:focus-visible{outline:3px solid rgba(88,71,224,.45)}
+.kutu-ad{font-size:13.5px;font-weight:600;color:var(--ucuncul)}
+.kutu-deger{font-size:26px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kutu-alt{font-size:13.5px;color:var(--ikincil);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grup{display:flex;flex-direction:column;gap:8px}
+.grup-ad{font-size:13.5px;font-weight:650;color:var(--ucuncul);text-transform:uppercase;letter-spacing:.04em}
+.secenekler{display:flex;flex-wrap:wrap;gap:8px}
+.secenek{height:44px;padding:0 16px;border:0;border-radius:12px;font:inherit;font-size:15px;font-weight:650;cursor:pointer;background:rgba(0,0,0,.05);color:var(--yazi);transition:background .2s,box-shadow .2s,transform .2s var(--egri)}
+.secenek:hover{background:rgba(0,0,0,.08)}
+.secenek:active{transform:scale(.97)}
+.secenek[aria-pressed="true"]{background:var(--yz);color:#fff;box-shadow:0 4px 12px rgba(88,71,224,.3)}
+.secenek[disabled]{opacity:.45;cursor:not-allowed}
+.secenek.tehlike{background:var(--uyari-acik);color:var(--uyari-koyu)}
+.secenek.tehlike.emin{background:var(--uyari);color:#fff}
+.bilgi{border-radius:14px;padding:12px 14px;font-size:15px;background:#F2F2F5;color:var(--ikincil)}
+.bilgi strong{color:var(--yazi);font-weight:650}
+.bilgi-kotu{background:var(--uyari-acik);color:var(--uyari-koyu)}
+.ilerleme{height:8px;border-radius:99px;background:rgba(0,0,0,.065);overflow:hidden}
+.ilerleme i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--yz-2),var(--yz));transition:width 1s var(--egri)}
+.olcu{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.olcu>div{background:#F7F7F9;border-radius:14px;padding:10px 14px}
+.kural-izgara{display:grid;grid-template-columns:repeat(auto-fit,minmax(440px,1fr));gap:20px}
+.param{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:#F7F7F9}
+.param-ad{font-size:15px;font-weight:650}
+.param-deger{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums;text-align:right}
+.param-oda{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.oda-cip{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:650;background:#fff;box-shadow:inset 0 0 0 1px var(--cizgi)}
+.oda-cip:hover{box-shadow:inset 0 0 0 2px rgba(88,71,224,.35)}
+.duzen{display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:16px;background:var(--yz-acik);animation:inis .4s var(--egri) both}
+.duzen-sira{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+.duzen label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:650;color:var(--yz-koyu)}
+.duzen select,.duzen input{height:44px;box-sizing:border-box;border:0;border-radius:12px;padding:0 12px;font:inherit;font-size:16px;background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);color:var(--yazi)}
+.duzen input{width:130px;font-variant-numeric:tabular-nums}
+.gecmis{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px;border-radius:14px;background:#F7F7F9}
+.gecmis-ust{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.durum-cip{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#E5E5EA;color:#3A3A3C}
+.program{display:grid;grid-template-columns:72px repeat(5,minmax(0,1fr));gap:6px}
+.program-bas{font-size:14px;font-weight:650;color:var(--ucuncul);text-align:center;padding:6px 0;border-radius:10px}
+.program-bas.simdi{background:var(--yazi);color:#fff}
+.program-saat{font-size:14px;font-weight:650;color:var(--ucuncul);display:flex;align-items:center;font-variant-numeric:tabular-nums}
+.program-hucre{min-height:46px;border-radius:12px;background:#F7F7F9;padding:5px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.program-hucre.simdi{box-shadow:0 0 0 2.5px var(--yazi)}
+.ders{all:unset;cursor:pointer;height:30px;padding:0 10px;border-radius:9px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center}
+.ders:hover{filter:brightness(.95)}
+.filtre{display:flex;flex-wrap:wrap;gap:6px}
+.filtre .secenek{height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.perde{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.18);animation:belir .3s var(--egri) both}
+.cekmece{position:fixed;top:12px;right:12px;bottom:12px;z-index:41;width:min(460px,calc(100vw - 24px));box-sizing:border-box;overflow-y:auto;background:var(--kart);border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.2);padding:22px 24px;display:flex;flex-direction:column;gap:16px;animation:cekmeceGir .45s var(--egri) both}
+@keyframes cekmeceGir{from{opacity:0;transform:translateX(40px)}}
+.cekmece h3{margin:0;font-size:16px;font-weight:650}
+.bos-satir{border-radius:14px;padding:12px 14px;font-size:15px;color:var(--ikincil);background:#F7F7F9}
 .liste-kaydir{display:flex;flex-direction:column;gap:16px}
 .mini-deger,.dugme{white-space:nowrap}
-@media (min-width:1500px){#ilk-sira{flex-wrap:nowrap;height:calc(100vh - 121px);min-height:760px}.serit:not([hidden])+#ilk-sira{height:calc(100vh - 195px)}#ilk-sira>div,#ilk-sira .kart{min-height:0}#ilk-sira .kart{overflow:hidden}.liste-kaydir{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;margin:-4px;padding:4px}}
+@media (max-width:1100px){.sira>*{flex:1 1 100%!important}}
+@media (max-width:900px){.kabuk{grid-template-columns:1fr}.yan{position:sticky;height:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:10px}.marka,.yan-alt{display:none}.menu{flex:none}.icerik{padding:16px}.kural-izgara{grid-template-columns:1fr}}
+[data-kural]{scroll-margin-top:110px}
+.karar-bas,.karar-sira{grid-template-columns:170px minmax(0,1fr) 128px 72px 120px}
 </style>
 </head>
 <body>
 <div class="dz">
+<div class="kabuk">
+
+<nav class="yan" aria-label="Bölümler">
+<div class="marka">
+<div class="logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V6l8-3 8 3v15"></path><path d="M10 21v-4h4v4"></path><path d="M8 9h2M14 9h2M8 13h2M14 13h2"></path></svg></div>
+<div><strong>Akıllı Bina</strong><span>IoT ve Yapay Zekâ Tabanlı Enerji Yönetim Sistemi</span></div>
+</div>
+<a class="menu" href="#genel" data-menu="genel"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"></rect><rect x="14" y="3" width="7" height="5" rx="1.5"></rect><rect x="14" y="12" width="7" height="9" rx="1.5"></rect><rect x="3" y="16" width="7" height="5" rx="1.5"></rect></svg>Genel bakış</a>
+<a class="menu" href="#maket" data-menu="maket"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"></path><rect x="9" y="9" width="6" height="6"></rect></svg>Maket kontrolü</a>
+<a class="menu" href="#kurallar" data-menu="kurallar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"></path></svg>Kurallar</a>
+<a class="menu" href="#program" data-menu="program"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Ders programı</a>
+<a class="menu" href="#kararlar" data-menu="kararlar"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path></svg>Kararlar</a>
+<a class="menu" href="#danisman" data-menu="danisman"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path></svg>YZ danışmanı<span class="say" data-b="bekleyenSayi" data-if="bekleyenVar" hidden>0</span></a>
+<a class="menu" href="#karsilastirma" data-menu="karsilastirma"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg>Karşılaştırma</a>
+<div class="yan-alt">
+<span class="cip cip-iyi" data-if="bagli" hidden style="height: 30px; font-size: 13px"><span class="nokta"></span>Maket bağlı</span>
+<span class="cip cip-kotu" data-if="sim" hidden style="height: 30px; font-size: 13px"><span class="nokta"></span>Maket bağlı değil</span>
+<span>Son güncelleme <strong class="sayi" style="color: var(--yazi)" data-b="sonGuncelleme">—</strong></span>
+</div>
+</nav>
+
+<main class="icerik">
 
 <header class="ust giris">
-<div style="display: flex; align-items: center; gap: 14px; flex: 1 1 600px; min-width: 0">
-<div class="logo" aria-hidden="true">
-<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V6l8-3 8 3v15"></path><path d="M10 21v-4h4v4"></path><path d="M8 9h2M14 9h2M8 13h2M14 13h2"></path></svg>
-</div>
 <div style="min-width: 0">
-<h1>IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi</h1>
-<p class="etiket" style="margin: 3px 0 0">Uçta öğrenen kontrol · merkezde yapay zekâ danışmanı · arada insan onayı · ölçümle doğrulama</p>
-</div>
+<h1 data-b="sayfaBaslik">Genel bakış</h1>
+<p class="etiket" style="margin: 3px 0 0" data-b="sayfaAlt"></p>
 </div>
 <div class="cipler">
-<span class="cip cip-iyi" data-if="bagli" hidden><span class="nokta"></span>Maket bağlı</span>
-<span class="cip cip-kotu" data-if="sim" hidden><span class="nokta"></span>Maket bağlı değil</span>
 <span class="cip" data-if="otomatik"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"></path><path d="M20 4v4h-4"></path></svg>Otomatik mod</span>
 <span class="cip cip-koyu" data-if="manuel" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6"></path><path d="M11 11V4a1.5 1.5 0 0 1 3 0v7"></path><path d="M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.5 1.5 0 0 1 2.5-1.6L8 15"></path></svg>Manuel mod</span>
-<div role="group" aria-label="Kontrol tipi" class="seg" id="kontrol">
-<span class="seg-ad">Kontrol</span>
-<span class="seg-oge" data-kontrol="KLASIK">Klasik</span>
-<span class="seg-oge" data-kontrol="KURAL">Kural tabanlı</span>
-<span class="seg-oge" data-kontrol="YZ">Yapay zekâ</span>
-<span class="seg-oge" data-kontrol="BACKEND" data-b="backendEtiket">Backend</span>
-</div>
-<span class="cip" data-if="bagli" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"></path></svg>Gerçek sensörler</span>
-<span class="cip" data-if="sim" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Simüle okul haftası</span>
-<span class="saat">Son güncelleme <strong data-b="sonGuncelleme">—</strong></span>
+<a class="cip" href="#maket" style="text-decoration: none"><span style="color: var(--ucuncul); font-weight: 500">Kontrol</span> <span data-b="kontrolAd">—</span></a>
+<span class="cip" data-if="bagli" hidden data-b="ortamAd"></span>
 </div>
 </header>
 
 <div role="alert" class="serit" data-if="sim" hidden>
 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
-<span><strong style="font-weight: 750">Maket bağlı değil.</strong> <span data-b="seritSure"></span> Canlı panel simülasyon verisine geçti; güç ölçümü, deney sonuçları ve öğrenilen doluluk tablosu güncellenmiyor.</span>
+<span><strong style="font-weight: 750">Maket bağlı değil.</strong> <span data-b="seritSure"></span> Odalar backend'in son kararlarını gösteriyor; güç ölçümü, deney sonuçları ve öğrenilen doluluk tablosu güncellenmiyor, maket komutları gönderilemiyor.</span>
 </div>
 
-<div class="sira" id="ilk-sira">
-
-<section aria-labelledby="baslik-maket" class="kart giris" style="flex: 1.5 1 700px; animation-delay: 80ms">
+<div class="sayfa" data-sayfa="genel">
+<div class="sira">
+<section aria-labelledby="baslik-maket" class="kart giris" style="flex: 1.5 1 560px; animation-delay: 80ms">
 <div class="kart-bas">
 <div style="display: flex; align-items: center; gap: 10px">
 <h2 id="baslik-maket">Canlı maket</h2>
 <span class="cip cip-iyi" data-if="bagli" hidden style="height: 28px; font-size: 13px; padding: 0 10px"><span class="nokta"></span>ESP32 · canlı</span>
-<span class="cip cip-kotu" data-if="sim" hidden style="height: 28px; font-size: 13px; padding: 0 10px">Simülasyon verisi</span>
+<span class="cip cip-kotu" data-if="sim" hidden style="height: 28px; font-size: 13px; padding: 0 10px">backend'in son kararları</span>
 </div>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 14px; color: var(--ikincil)">
 <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #FFD84A, #FFB000)"></span>Işık (PWM)</span>
@@ -206,7 +289,7 @@ body{margin:0;background:var(--zemin)}
 
 <div class="plan">
 
-<div class="oda" data-oda="AMFI">
+<div class="oda tikla" role="button" tabindex="0" data-oda="AMFI">
 <div class="oda-isik" data-r="zemin" style="opacity: 0; animation-delay: 500ms"></div>
 <div class="oda-bas">
 <div style="display: flex; align-items: center; gap: 8px">
@@ -246,7 +329,7 @@ body{margin:0;background:var(--zemin)}
 <div class="sensor-yok" data-r="sensorYok" hidden>Gerçek sensör verisi yok — maket bağlı değil</div>
 </div>
 
-<div class="oda" data-oda="LAB">
+<div class="oda tikla" role="button" tabindex="0" data-oda="LAB">
 <div class="oda-isik" data-r="zemin" style="opacity: 0; animation-delay: 650ms"></div>
 <div class="oda-bas">
 <div style="display: flex; align-items: center; gap: 8px">
@@ -277,7 +360,7 @@ body{margin:0;background:var(--zemin)}
 <p class="etiket" style="margin: auto 0 0; font-size: 13px; color: var(--ikincil)">Doluluk ve ortam değerleri simüle okul haftasından</p>
 </div>
 
-<div class="oda oda-yatay" data-oda="KORIDOR">
+<div class="oda oda-yatay tikla" role="button" tabindex="0" data-oda="KORIDOR">
 <div class="oda-isik" data-r="zemin" style="opacity: 0; animation-delay: 800ms"></div>
 <div style="flex: 0 0 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
 <div style="display: flex; align-items: center; gap: 8px">
@@ -301,7 +384,7 @@ body{margin:0;background:var(--zemin)}
 </div>
 </div>
 
-<div class="oda oda-yatay" data-oda="SINIF">
+<div class="oda oda-yatay tikla" role="button" tabindex="0" data-oda="SINIF">
 <div class="oda-isik" data-r="zemin" style="opacity: 0; animation-delay: 950ms"></div>
 <div style="flex: 0 0 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
 <div style="display: flex; align-items: center; gap: 8px">
@@ -326,11 +409,9 @@ body{margin:0;background:var(--zemin)}
 </div>
 
 </div>
-<p class="etiket" style="margin: 0; color: var(--ikincil)">Rozet, ESP32'nin <strong style="color: var(--yazi); font-weight: 650">algıladığı</strong> doluluktur. Hareket, ışık, sıcaklık ve nem sensörleri yalnızca Amfi'de gerçek; ışık yüzdesi bulanık mantığın PWM çıkışıdır (%0–100).</p>
+<p class="etiket" style="margin: 0; color: var(--ikincil)">Rozet, ESP32'nin <strong style="color: var(--yazi); font-weight: 650">algıladığı</strong> doluluktur. Hareket, ışık, sıcaklık ve nem sensörleri yalnızca Amfi'de gerçek; ışık yüzdesi ESP32'nin PWM çıkışıdır (%0–100). Ayrıntı için bir odaya bas.</p>
 </section>
-
-<div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
-
+<div style="flex: 1 1 400px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 <section aria-labelledby="baslik-guc" class="kart giris" style="animation-delay: 160ms">
 <div class="kart-bas">
 <h2 id="baslik-guc">Ölçülen güç</h2>
@@ -370,11 +451,78 @@ body{margin:0;background:var(--zemin)}
 </div>
 </div>
 </section>
+<div class="kutular">
+<button type="button" class="kutu" data-git="maket"><span class="kutu-ad">Maket</span><span class="kutu-deger" data-b="kontrolAd">—</span><span class="kutu-alt" data-b="haftaOzet">—</span></button>
+<button type="button" class="kutu" data-git="danisman"><span class="kutu-ad">Onay bekleyen öneri</span><span class="kutu-deger" data-b="bekleyenSayi">0</span><span class="kutu-alt">YZ danışmanına git</span></button>
+<button type="button" class="kutu" data-git="karsilastirma"><span class="kutu-ad">Kurallarla tasarruf</span><span class="kutu-deger" data-b="ozetTasarruf">—</span><span class="kutu-alt">Klasik binaya göre · maket haftası simülasyonu</span></button>
+<button type="button" class="kutu" data-git="kararlar"><span class="kutu-ad">Son karar</span><span class="kutu-deger" data-b="sonKarar">—</span><span class="kutu-alt" data-b="sonKararAlt">—</span></button>
+</div>
+</div>
+</div>
+</div>
 
-<section aria-labelledby="baslik-deney" class="kart giris" style="flex: 1 1 auto; animation-delay: 240ms">
+<div class="sayfa" data-sayfa="maket" hidden>
+<div class="sira">
+<section aria-labelledby="baslik-kontrol" class="kart" style="flex: 1.3 1 560px">
+<div class="kart-bas"><h2 id="baslik-kontrol">Maket kontrolü</h2><span class="etiket">komutlar backend üzerinden ESP32'ye gider</span></div>
+<div class="bilgi bilgi-kotu" data-if="komutKapali" hidden><strong style="color: inherit">Maket bağlı değil.</strong> Komut gönderilemez; bağlantı gelince düğmeler açılır.</div>
+<div class="bilgi" data-if="manuel" hidden><strong>Maketteki anahtar manuel (O) konumda.</strong> Işık ve fanları maketteki butonlar yönetir; aşağıdaki kontrol tipi anahtar otomatiğe (I) alınınca devreye girer.</div>
+<div class="grup">
+<span class="grup-ad">Kontrol tipi</span>
+<div class="secenekler">
+<button type="button" class="secenek" data-komut="klasik" data-kontrol="KLASIK">Klasik</button>
+<button type="button" class="secenek" data-komut="kural" data-kontrol="KURAL">Kural tabanlı</button>
+<button type="button" class="secenek" data-komut="yz" data-kontrol="YZ">Yapay zekâ</button>
+<button type="button" class="secenek" data-komut="backend" data-kontrol="BACKEND">Backend (kural motoru)</button>
+</div>
+<p class="etiket" style="margin: 0; color: var(--ikincil)" data-b="kontrolAciklama"></p>
+</div>
+<div class="grup">
+<span class="grup-ad">Ortam</span>
+<div class="secenekler">
+<button type="button" class="secenek" data-komut="sim" data-ortam="SIM">Simüle okul haftası</button>
+<button type="button" class="secenek" data-komut="gercek" data-ortam="GERCEK">Amfinin gerçek sensörleri</button>
+</div>
+</div>
+<div class="grup">
+<span class="grup-ad">Simüle hafta</span>
+<div class="secenekler">
+<button type="button" class="secenek" data-komut="baslat"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align: -2px"><path d="M7 4v16l13-8z"></path></svg> Haftayı başlat</button>
+<button type="button" class="secenek" data-komut="durdur"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align: -2px"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg> Durdur</button>
+</div>
+<p class="etiket" style="margin: 0; color: var(--ikincil)">Kontrol tipini değiştirmek çalışan haftayı durdurur. Her kontrol tipi kendi deney satırına yazar.</p>
+</div>
+<div class="grup">
+<span class="grup-ad">Yapay zekâ modeli ve sonuçlar</span>
+<div class="secenekler">
+<button type="button" class="secenek" data-komut="egit">Hızlı eğit (3 hafta)</button>
+<button type="button" class="secenek tehlike" data-komut="modelsifirla" data-emin>Modeli sıfırla</button>
+<button type="button" class="secenek tehlike" data-komut="sayacsifirla" data-emin>Deney sonuçlarını sıfırla</button>
+</div>
+</div>
+<p class="etiket" style="margin: 0" data-b="komutDurum" aria-live="polite"></p>
+</section>
+
+<section aria-labelledby="baslik-durum" class="kart" style="flex: 1 1 420px">
+<div class="kart-bas"><h2 id="baslik-durum">Maketin durumu</h2><span class="etiket">ESP32'den, saniyede bir</span></div>
+<div class="grup">
+<div style="display: flex; justify-content: space-between; align-items: baseline"><span class="grup-ad">Simüle zaman</span><strong class="sayi" style="font-size: 22px" data-b="simZaman">—</strong></div>
+<div class="ilerleme"><i id="sim-ilerleme" style="width: 0%"></i></div>
+</div>
+<div class="olcu">
+<div><div class="mini-ad">Hafta</div><div class="mini-deger" style="font-size: 18px" data-b="haftaDurum">—</div></div>
+<div><div class="mini-ad">Hava</div><div class="mini-deger" style="font-size: 18px" data-b="hava">—</div></div>
+<div><div class="mini-ad">YZ'nin gördüğü veri</div><div class="mini-deger" style="font-size: 18px" data-b="egitim">—</div></div>
+<div><div class="mini-ad">Backend bağlantısı</div><div class="mini-deger" style="font-size: 18px" data-b="backendBag">—</div></div>
+</div>
+<p class="etiket" style="margin: 0; color: var(--ikincil)">Simüle haftada 5 okul günü 08:00–16:00 oynatılır. Backend kontrolünde her sim-dakika okumalar backend'e gider ve kararı backend'in kural motoru verir; kararlar "Kararlar" sayfasına düşer.</p>
+</section>
+</div>
+<div class="sira">
+<section aria-labelledby="baslik-deney" class="kart giris" style="flex: 1 1 560px; animation-delay: 80ms">
 <div class="kart-bas">
 <h2 id="baslik-deney">Maket deney sonuçları</h2>
-<span class="etiket">aynı okul günü · 5 yöntem</span>
+<span class="etiket">ESP32 · aynı simüle hafta · 6 yöntem</span>
 </div>
 <div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div class="ozet">
@@ -410,10 +558,67 @@ body{margin:0;background:var(--zemin)}
 </div>
 </div>
 </section>
-
+<section aria-labelledby="baslik-isi" class="kart giris" style="flex: 1 1 560px; animation-delay: 160ms">
+<div class="kart-bas">
+<h2 id="baslik-isi">Öğrenilen doluluk olasılığı</h2>
+<span class="etiket">ESP32 · bölge × saat · p (0–1)</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<div id="isi" style="display: contents"></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 10px; font-size: 14px; color: var(--ucuncul)">
+<div style="display: flex; align-items: center; gap: 8px"><span>0 boş</span><span aria-hidden="true" style="width: 160px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #F0F9F2, #0F4A24)"></span><span>1 dolu</span></div>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; box-shadow: 0 0 0 2.5px #1D1D1F"></span>koyu etiketli, çerçeveli sütun: şu anki saat</span>
+</div>
+<div class="ortu" data-if="sim" hidden>
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari)"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"></path><path d="M3 3l18 18"></path></svg>
+<div style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uyari-koyu)">Maket bağlı değil</div>
+<div style="font-size: 15px; color: var(--ikincil)">Öğrenilen tablo ESP32'den okunamıyor</div>
+</div>
+</div>
+</section>
+</div>
 </div>
 
-<section aria-labelledby="baslik-danisman" class="kart giris" style="flex: 1.15 1 500px; animation-delay: 320ms">
+<div class="sayfa" data-sayfa="kurallar" hidden>
+<div class="bilgi">Kural motoru bu dört kuralla karar verir. Bir değeri değiştirince değişiklik önce <strong>maketin simüle okul haftasında</strong> ölçülür; etkisini görüp uygularsın. Uygulanan son değişiklik geri alınabilir. Değerler menüdeki aralıkla sınırlıdır.</div>
+<div class="kural-izgara" id="kural-listesi"></div>
+<section aria-labelledby="baslik-gecmis" class="kart">
+<div class="kart-bas"><h2 id="baslik-gecmis">Değişiklik geçmişi</h2><span class="etiket">elle yapılanlar ve YZ önerileri</span></div>
+<div id="gecmis" style="display: flex; flex-direction: column; gap: 8px"></div>
+</section>
+</div>
+
+<div class="sayfa" data-sayfa="program" hidden>
+<section aria-labelledby="baslik-program" class="kart">
+<div class="kart-bas"><h2 id="baslik-program">Maketin haftalık ders programı</h2><span class="etiket" data-b="programKaynak">firmware ders tablosu</span></div>
+<div class="filtre" id="programOdalar"></div>
+<div class="program" id="program-tablo"></div>
+<p class="etiket" style="margin: 0; color: var(--ikincil)">Ders programı maketin firmware'inde tanımlıdır ve buradan değiştirilmez; backend aynı tabloyu kullanır (ders sırasında oda daha geç "boş" sayılır). Koridor teneffüslerde dolar. Bir derse ya da oda adına basınca odanın ayrıntısı açılır.</p>
+</section>
+<section aria-labelledby="baslik-diger" class="kart">
+<div class="kart-bas"><h2 id="baslik-diger">Diğer dersler</h2><span class="etiket">demo günü · campus.json</span></div>
+<div id="programDiger" style="display: flex; flex-direction: column; gap: 8px"></div>
+</section>
+</div>
+
+<div class="sayfa" data-sayfa="kararlar" hidden>
+<section aria-labelledby="baslik-karar" class="kart giris" style="gap: 12px; animation-delay: 80ms">
+<div class="kart-bas">
+<h2 id="baslik-karar">Kural motoru kararları</h2>
+<span class="etiket">backend kural motoru · son 100 karar</span>
+</div>
+<div data-if="manuel" hidden style="display: flex; align-items: center; gap: 10px; background: #F2F2F5; border-radius: 14px; padding: 12px 14px; font-size: 15px; animation: inis .5s var(--egri) both"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg><span><strong style="font-weight: 650">Manuel mod:</strong> kural motoru beklemede. Aşağıdaki kararlar mod değişmeden önce alındı.</span></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px 24px"><div class="grup"><span class="grup-ad">Oda</span><div class="filtre" id="filtre-oda"></div></div><div class="grup"><span class="grup-ad">Kural</span><div class="filtre" id="filtre-kural"></div></div></div>
+<div>
+<div class="karar-bas"><span>Saat</span><span>Cihaz</span><span>Karar</span><span>Kural</span><span style="text-align: right">Açıklama</span></div>
+<div id="karar-listesi"></div>
+<div class="bos-satir" data-if="kararYok" hidden>Bu filtreye uyan karar yok.</div>
+</div>
+</section>
+</div>
+
+<div class="sayfa" data-sayfa="danisman" hidden>
+<section aria-labelledby="baslik-danisman" class="kart giris" style="animation-delay: 80ms">
 <div class="kart-bas">
 <div style="display: flex; align-items: center; gap: 12px">
 <div class="yz-ikon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg></div>
@@ -423,7 +628,7 @@ body{margin:0;background:var(--zemin)}
 <button type="button" class="dugme dugme-yz" data-if="yukleniyor" hidden disabled aria-busy="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"></animateTransform></path></svg>Soruluyor…</button>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
-<p style="margin: 0; font-size: 15px; color: var(--ikincil)">Kural ayarı önerir ve kararları Türkçe açıklar. <strong style="color: var(--yazi); font-weight: 650">Cihazlara dokunmaz</strong> — her öneri insan onayından geçer, onaylanan geri alınabilir.</p>
+<p style="margin: 0; font-size: 15px; color: var(--ikincil)">Kural ayarı önerir ve kararları Türkçe açıklar. Öneriler <strong style="color: var(--yazi); font-weight: 650">maketin simüle okul haftasından</strong> (5 gün) üretilir ve önce aynı haftada ölçülür. <strong style="color: var(--yazi); font-weight: 650">Cihazlara dokunmaz</strong> — her öneri insan onayından geçer, onaylanan geri alınabilir.</p>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ucuncul)">LLM kaynağı <span class="model" data-b="model">—</span></div>
 </div>
 
@@ -438,7 +643,7 @@ body{margin:0;background:var(--zemin)}
 <div class="dusunuyor" aria-live="polite" data-if="yukleniyor" hidden>
 <div class="dusunuyor-ic">
 <div style="display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 650; color: var(--yz-koyu)">Danışman düşünüyor<span class="uc-nokta" aria-hidden="true"><span></span><span></span><span></span></span></div>
-<div style="font-size: 14px; color: var(--ikincil)">Son 24 saatin kararları ve kural parametreleri gönderildi; gelen öneriler önce simülasyonda doğrulanacak. Genellikle 3–5 sn.</div>
+<div style="font-size: 14px; color: var(--ikincil)">Maket haftasının metrikleri ve kural parametreleri gönderildi; gelen öneriler aynı haftada ölçülecek. Genellikle 3–5 sn.</div>
 <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 9px">
 <div class="iskelet" style="height: 16px; width: 70%"></div>
 <div class="iskelet" style="height: 12px; width: 96%"></div>
@@ -447,7 +652,7 @@ body{margin:0;background:var(--zemin)}
 </div>
 </div>
 
-<div class="liste-kaydir">
+<div class="liste-kaydir" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 20px; align-items: start">
 <div style="display: flex; flex-direction: column; gap: 10px">
 <div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-size: 16px; font-weight: 650">Onay bekleyen</h3><span class="sayi" style="font-size: 13px; font-weight: 700; color: var(--ikincil); background: rgba(0,0,0,.06); border-radius: 999px; padding: 1px 9px" data-b="bekleyenSayi">0</span></div>
 <div id="bekleyen" style="display: contents"></div>
@@ -466,42 +671,22 @@ body{margin:0;background:var(--zemin)}
 <span data-b="sonIslem"></span>
 </div>
 </section>
-
 </div>
 
+<div class="sayfa" data-sayfa="karsilastirma" hidden>
 <div class="sira">
-
-<section aria-labelledby="baslik-isi" class="kart giris" style="flex: 1 1 560px; animation-delay: 420ms">
-<div class="kart-bas">
-<h2 id="baslik-isi">Öğrenilen doluluk olasılığı</h2>
-<span class="etiket">ESP32 · bölge × saat · p (0–1)</span>
-</div>
-<div style="position: relative; display: flex; flex-direction: column; gap: 6px">
-<div id="isi" style="display: contents"></div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 10px; font-size: 14px; color: var(--ucuncul)">
-<div style="display: flex; align-items: center; gap: 8px"><span>0 boş</span><span aria-hidden="true" style="width: 160px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #F0F9F2, #0F4A24)"></span><span>1 dolu</span></div>
-<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; box-shadow: 0 0 0 2.5px #1D1D1F"></span>koyu etiketli, çerçeveli sütun: şu anki saat</span>
-</div>
-<div class="ortu" data-if="sim" hidden>
-<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari)"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"></path><path d="M3 3l18 18"></path></svg>
-<div style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uyari-koyu)">Maket bağlı değil</div>
-<div style="font-size: 15px; color: var(--ikincil)">Öğrenilen tablo ESP32'den okunamıyor</div>
-</div>
-</div>
-</section>
-
-<section aria-labelledby="baslik-sim" class="kart giris" style="flex: 1 1 460px; animation-delay: 480ms">
+<section aria-labelledby="baslik-sim" class="kart giris" style="flex: 1 1 640px; animation-delay: 80ms">
 <div class="kart-bas">
 <h2 id="baslik-sim">Simülasyon karşılaştırması</h2>
-<span class="etiket">1 okul günü · tahmini</span>
+<span class="etiket">maketin simüle okul haftası · 5 gün · tahmini</span>
 </div>
 <table class="tablo" style="font-size: 16px">
 <thead>
 <tr>
 <th scope="col" style="width: 34%; text-align: left">Ölçüt</th>
-<th scope="col" style="width: 22%; text-align: right">Manuel</th>
-<th scope="col" style="width: 22%; text-align: right">Akıllı (önce)</th>
-<th scope="col" class="vurgu" style="width: 22%; text-align: right">Akıllı (sonra)</th>
+<th scope="col" style="width: 22%; text-align: right" data-b="k0-ad">Klasik</th>
+<th scope="col" style="width: 22%; text-align: right" data-b="k1-ad">Kurallar (ilk)</th>
+<th scope="col" class="vurgu" style="width: 22%; text-align: right" data-b="k2-ad">Kurallar (şimdi)</th>
 </tr>
 </thead>
 <tbody>
@@ -531,23 +716,22 @@ body{margin:0;background:var(--zemin)}
 </tr>
 </tbody>
 </table>
-<p class="etiket" style="margin: 0"><strong style="color: var(--yz-koyu); font-weight: 650">Akıllı (sonra)</strong>: <span data-b="karsilastirmaNotu"></span></p>
+<p class="etiket" style="margin: 0"><strong style="color: var(--yz-koyu); font-weight: 650" data-b="k2-ad">Kurallar (şimdi)</strong>: <span data-b="karsilastirmaNotu"></span></p>
 </section>
+</div>
+</div>
 
-<section aria-labelledby="baslik-karar" class="kart giris" style="flex: 1.4 1 640px; gap: 12px; animation-delay: 540ms">
+</main>
+</div>
+
+<div class="perde" id="perde" hidden></div>
+<aside class="cekmece" id="cekmece" role="dialog" aria-modal="true" aria-labelledby="cekmece-baslik" hidden>
 <div class="kart-bas">
-<h2 id="baslik-karar">Kural motoru kararları</h2>
-<span class="etiket">son 30 dk · uçta ESP32</span>
+<h2 id="cekmece-baslik" style="margin: 0; font-size: 24px; font-weight: 650; letter-spacing: -0.02em"></h2>
+<button type="button" class="dugme dugme-ikincil" id="cekmece-kapat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>Kapat</button>
 </div>
-<div data-if="manuel" hidden style="display: flex; align-items: center; gap: 10px; background: #F2F2F5; border-radius: 14px; padding: 12px 14px; font-size: 15px; animation: inis .5s var(--egri) both"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg><span><strong style="font-weight: 650">Manuel mod:</strong> kural motoru beklemede. Aşağıdaki kararlar mod değişmeden önce alındı.</span></div>
-<div>
-<div class="karar-bas"><span>Saat</span><span>Cihaz</span><span>Karar</span><span>Kural</span><span style="text-align: right">Açıklama</span></div>
-<div id="kararlar"></div>
-</div>
-</section>
-
-</div>
-</div>
+<div id="cekmece-icerik" style="display: flex; flex-direction: column; gap: 16px"></div>
+</aside>
 
 <template id="t-oneri">
 <article class="oneri">
@@ -558,7 +742,7 @@ body{margin:0;background:var(--zemin)}
 <div><span style="color: var(--ucuncul)">Beklenen etki</span>  <span data-t="beklenen"></span></div>
 </div>
 <div class="etki" data-a="etki">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 700">Simülasyonda ölçülen etki</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 700">Maket haftasında ölçülen etki</span>
 <span class="etki-rozet" data-hukum="better" hidden style="color: #FFFFFF; background: var(--dolu)">iyileştirir</span>
 <span class="etki-rozet" data-hukum="neutral" hidden style="color: #3A3A3C; background: #E5E5EA">etkisiz</span>
 <span class="etki-rozet" data-hukum="worse" hidden style="color: #FFFFFF; background: var(--uyari)">kötüleştirir</span>
@@ -625,11 +809,17 @@ const MOCK = DURUMLAR.includes(DURUM);
 
 class ZamanAsimi extends Error {}
 
-async function istek(yol, method = "GET") {
-  const res = await fetch(API + yol, { method, headers: { Accept: "application/json" } });
+async function istek(yol, method = "GET", govde) {
+  const secenek = { method, headers: { Accept: "application/json" } };
+  if (govde !== undefined) {
+    secenek.headers["Content-Type"] = "application/json";
+    secenek.body = JSON.stringify(govde);
+  }
+  const res = await fetch(API + yol, secenek);
   if (!res.ok) {
-    const govde = await res.json().catch(() => null);
-    const detay = typeof govde?.detail === "string" ? ` ${govde.detail}` : "";
+    const cevap = await res.json().catch(() => null);
+    const d = cevap?.detail;
+    const detay = typeof d === "string" ? ` ${d}` : Array.isArray(d) ? ` ${d.map((x) => x.msg).join("; ")}` : "";
     throw new Error(`HTTP ${res.status}${detay}`);
   }
   return res.json();
@@ -638,12 +828,16 @@ async function istek(yol, method = "GET") {
 const gercekApi = {
   maket: () => istek("/maket"),
   odalar: () => istek("/rooms"),
-  kararlar: () => istek("/decisions?limit=30"),
+  kararlar: () => istek("/decisions?limit=100"),
   oneriler: () => istek("/rule-changes?status=all"),
   karsilastirma: () => istek("/comparison"),
+  kurallar: () => istek("/rules"),
+  program: () => istek("/schedule"),
   oneriIste: () => istek("/llm/suggestions", "POST"),
   karar: (id, fiil) => istek(`/rule-changes/${id}/${fiil}`, "POST"),
   acikla: (id) => istek(`/llm/explain/${id}`, "POST"),
+  elleAyar: (govde) => istek("/rule-changes", "POST", govde),
+  komut: (c) => istek("/maket/command", "POST", { command: c }),
 };
 
 function sahteApi(durum) {
@@ -652,6 +846,7 @@ function sahteApi(durum) {
     `${new Date().toLocaleDateString("sv-SE", { timeZone: SAAT_DILIMI })}T${saat}+03:00`;
   const bekle = (ms, deger) => new Promise((ok) => setTimeout(() => ok(structuredClone(deger)), ms));
   const OLCUMLER = [3.62, 3.58, 3.71, 3.66, 4.12, 4.35, 4.31, 4.28, 4.44, 4.40, 3.15, 3.08, 3.12, 3.86, 4.02, 4.10, 4.07, 4.55, 4.61, 4.58, 4.72, 4.69, 4.80, 4.76, 5.12, 5.08, 4.91, 4.88, 4.97, 4.93];
+  const durumMaket = { control: "BACKEND", environment: "SIM", running: true };
   const oda = (kod, dolu, gun, isik, p, sic, fan, ogrenilen) => ({
     room_code: kod, occupied: dolu, seen_occupied: dolu, daylight: gun, light_pct: isik,
     occupancy_p: p, temperature_c: sic, fan_pct: fan, learned: ogrenilen,
@@ -660,17 +855,18 @@ function sahteApi(durum) {
     connected: true,
     fetched_at: new Date(an).toISOString(),
     mode: durum === "manuel" ? "manual" : "auto",
-    control: "YZ",
-    environment: "SIM",
-    running: true,
-    sim_clock: { day: 3, minute: 392, progress_pct: 46, cloud: 0.4 },
+    control: durumMaket.control,
+    environment: durumMaket.environment,
+    running: durumMaket.running,
+    sim_clock: { day: 2, minute: 272, progress_pct: 51, cloud: 0.45 },
     training_weeks: 3,
+    backend_link: { ok: true, status_code: 202, requests: 1105, errors: 0, url: null },
     power: { ma: 412.2, v: 12.01, w: 4.95 },
     rooms: [
-      oda("AMFI", true, 0.42, 47, 0.93, 27.8, 59, [0.18, 0.86, 0.91, 0.74, 0.22, 0.81, 0.93, 0.64]),
-      oda("KORIDOR", false, 0.14, 0, 0.31, 22.4, null, [0.44, 0.58, 0.37, 0.52, 0.81, 0.40, 0.31, 0.55]),
-      oda("SINIF", false, 0.55, 0, 0.12, 23.0, null, [0.62, 0.90, 0.88, 0.35, 0.10, 0.27, 0.12, 0.08]),
-      oda("LAB", true, 0.38, 52, 0.88, 25.1, 100, [0.05, 0.32, 0.78, 0.84, 0.15, 0.62, 0.88, 0.71]),
+      oda("AMFI", true, 0.42, 100, 0.93, 29.8, 100, [0.18, 0.86, 0.91, 0.74, 0.22, 0.81, 0.93, 0.64]),
+      oda("KORIDOR", false, 0.14, 0, 0.31, 29.4, null, [0.44, 0.58, 0.37, 0.52, 0.81, 0.40, 0.31, 0.55]),
+      oda("SINIF", true, 0.55, 0, 0.82, 29.8, null, [0.62, 0.90, 0.88, 0.35, 0.10, 0.27, 0.12, 0.08]),
+      oda("LAB", true, 0.38, 100, 0.88, 29.8, 100, [0.05, 0.32, 0.78, 0.84, 0.15, 0.62, 0.88, 0.71]),
     ],
     sensors: { motion: true, light_raw: 612, temperature_c: 24.5, humidity_pct: 41.2 },
     experiments: [
@@ -679,7 +875,7 @@ function sahteApi(durum) {
       { label: "Kural tabanlı", wh: 120.5, wasted_room_min: 284, dark_room_min: 183, minutes: 2400, done: true },
       { label: "YZ (öğrenmeden)", wh: 109.7, wasted_room_min: 291, dark_room_min: 183, minutes: 2400, done: true },
       { label: "YZ (öğrendikten sonra)", wh: 111.6, wasted_room_min: 144, dark_room_min: 2, minutes: 2400, done: true },
-      { label: "Backend (kural motoru)", wh: 0, wasted_room_min: 0, dark_room_min: 0, minutes: 0, done: false },
+      { label: "Backend (kural motoru)", wh: 58.2, wasted_room_min: 61, dark_room_min: 4, minutes: 1224, done: false },
     ],
     model_hours: [8, 9, 10, 11, 12, 13, 14, 15],
     power_history: OLCUMLER.map((w, i) => [new Date(an - (OLCUMLER.length - i) * 60000).toISOString(), w])
@@ -700,8 +896,31 @@ function sahteApi(durum) {
     simOda("LAB", "Laboratuvar", "occupied", 25.4, true, true),
     simOda("KORIDOR", "Koridor", "vacant", 22.0, false, null),
   ];
+  const kurallar = [
+    { code: "R01", name: "Boş sınıfta ışıkları kapat", version: 1, params: { vacancy_timeout_min: 10, lecture_vacancy_timeout_min: 15, by_room: { KORIDOR: { vacancy_timeout_min: 3 } } }, menu: [{ param: "vacancy_timeout_min", min: 3, max: 30 }, { param: "lecture_vacancy_timeout_min", min: 10, max: 40 }] },
+    { code: "R07", name: "Ders dışı saatlerde tüm cihazları kapat", version: 1, params: { after_hours_timeout_min: 5 }, menu: [{ param: "after_hours_timeout_min", min: 1, max: 30 }] },
+    { code: "R05", name: "Dolu sınıfta ışık (hysteresis)", version: 1, params: { lux_on_below: 300, lux_off_above: 500 }, menu: [{ param: "lux_on_below", min: 100, max: 600 }, { param: "lux_off_above", min: 400, max: 900 }] },
+    { code: "R06", name: "Dolu odada fan (hysteresis)", version: 1, params: { fan_on_above_c: 26, fan_off_below_c: 23, min_toggle_interval_s: 60 }, menu: [{ param: "fan_on_above_c", min: 22, max: 32 }, { param: "fan_off_below_c", min: 21, max: 25 }, { param: "min_toggle_interval_s", min: 0, max: 600 }] },
+  ];
+  const DERS = {
+    AMFI: ["11001100", "00111100", "11000011", "00110000", "11110000"],
+    SINIF: ["11110011", "11001111", "00111100", "11111100", "00110011"],
+    LAB: ["00111100", "11000011", "11110000", "00001111", "00111100"],
+  };
+  const saat = (h) => `${String(8 + h).padStart(2, "0")}:00`;
+  const program = Object.entries(DERS).flatMap(([kod, gunler]) => gunler.flatMap((g, d) =>
+    [...g].map((b, h) => (b === "1" && g[h - 1] !== "1" ? h : null)).filter((h) => h !== null).map((h) => {
+      let son = h;
+      while (g[son] === "1") son++;
+      return { room_code: kod, course_code: "MAKET", title: null, day_of_week: d + 1, start: saat(h), end: saat(son), valid_from: "2027-01-04", valid_to: "2099-12-31" };
+    })));
+  program.unshift(
+    { room_code: "AMFI", course_code: "BIL101", title: null, day_of_week: 3, start: "09:00", end: "12:00", valid_from: "2026-01-01", valid_to: "2027-01-03" },
+    { room_code: "LAB", course_code: "BIL301", title: null, day_of_week: 3, start: "13:00", end: "16:00", valid_from: "2026-01-01", valid_to: "2027-01-03" },
+    { room_code: "SINIF", course_code: "END201", title: null, day_of_week: 3, start: "13:00", end: "15:00", valid_from: "2026-01-01", valid_to: "2027-01-03" },
+  );
   const etki = (once, sonra, hukum) => ({
-    scenario: "demo", seed: 42, verdict: hukum,
+    scenario: "maket", seed: 0, verdict: hukum,
     before: { energy_wh_estimated: once[0], false_off_count: once[1], vacant_on_minutes: once[2] },
     after: { energy_wh_estimated: sonra[0], false_off_count: sonra[1], vacant_on_minutes: sonra[2] },
   });
@@ -710,53 +929,52 @@ function sahteApi(durum) {
     approved_at: onay, reverted_at: null, measured_effect: olcum,
   });
   const ONERI_4 = degisiklik(4, "pending", null, {
-    rule_code: "R05", room_code: "LAB", param: "lux_off_above", current_value: 500, proposed_value: 450,
-    rationale: "Laboratuvar pencere tarafında ve öğleden sonra gün ışığı yükseliyor. Eşiği düşürmek ışığın daha erken kısılmasını sağlayabilir.",
-    evidence: [{ metric: "energy_wh_estimated", room_code: "LAB", value: 3.12 }],
-    expected_effect: "Enerjide küçük bir düşüş.",
-  }, etki([15.69, 1, 40.7], [15.69, 1, 40.7], "neutral"));
+    rule_code: "R07", room_code: null, param: "after_hours_timeout_min", current_value: 5, proposed_value: 2,
+    rationale: "Ders dışında boş odalarda cihazlar son hareketten sonra 5 dakika açık kalıyor; Koridor'da boşken açık süre en yüksek. Süreyi kısaltmak israfı azaltır.",
+    evidence: [{ metric: "vacant_on_minutes", room_code: "KORIDOR", value: 100 }],
+    expected_effect: "Boşken açık süre ve enerji düşer.",
+  }, etki([125.61, 2, 218], [120.25, 2, 75], "better"));
   const degisiklikler = [
     degisiklik(2, "approved", bugun("14:05:00"), {
-      rule_code: "R01", room_code: "KORIDOR", param: "vacancy_timeout_min", current_value: 10, proposed_value: 6,
-      rationale: "Koridordaki geçişler kısa sürüyor; son geçişten sonra ışık ortalama 10 dakika boşuna açık kalıyor. Süreyi 6 dakikaya indirmek gereksiz yanmayı azaltır.",
-      evidence: [{ metric: "vacant_on_minutes", room_code: "KORIDOR", value: 18.2 }],
-      expected_effect: "Boşken açık süre ve enerji düşer.",
-    }, etki([16.40, 1, 58.9], [15.69, 1, 40.7], "better")),
+      rule_code: "R01", room_code: "KORIDOR", param: "vacancy_timeout_min", current_value: 10, proposed_value: 3,
+      rationale: "Elle ayarlandı.", evidence: [], expected_effect: "", source: "manual",
+    }, etki([125.61, 2, 218], [125.61, 2, 218], "neutral")),
   ];
   if (durum !== "llm-hata") {
     degisiklikler.unshift(degisiklik(3, "pending", null, {
-      rule_code: "R01", room_code: "AMFI", param: "lecture_vacancy_timeout_min", current_value: 15, proposed_value: 25,
-      rationale: "Amfi’de dersin sessiz bölümlerinde hareket sensörü 15 dakikadan uzun süre tetiklenmeyebiliyor; ışık bir kez ders sürerken kapandı. Süreyi 25 dakikaya çıkarmak bu hatalı kapatmayı önler.",
-      evidence: [{ metric: "false_off_count", room_code: "AMFI", value: 1 }],
-      expected_effect: "Hatalı kapatma 0’a iner, enerji çok az artar.",
-    }, etki([15.69, 1, 40.7], [15.99, 0, 40.7], "better")));
+      rule_code: "R05", room_code: null, param: "lux_off_above", current_value: 500, proposed_value: 600,
+      rationale: "Amfi ve Laboratuvar'da ders sırasında gün ışığı 500 lux'ü geçince ışık sönüyor; bu, içeride insan varken kapatma sayılıyor. Kapatma eşiğini yükseltmek hatalı kapatmayı önler.",
+      evidence: [{ metric: "false_off_count", room_code: "TOTAL", value: 2 }],
+      expected_effect: "Hatalı kapatma sıfıra iner, enerji biraz artar.",
+    }, etki([125.61, 2, 218], [129.79, 0, 222], "better")));
   }
-  const karar = (id, saat, oda_, cihaz, eylem, kural, llm, sablon) => ({
-    karar: { id, evaluated_at: bugun(saat), room_code: oda_, device_code: cihaz, action: eylem, rule_code: kural, executed: true, suppressed_by: null },
+  const karar = (id, saat_, oda_, cihaz, eylem, kural, llm, sablon) => ({
+    karar: { id, evaluated_at: bugun(saat_), room_code: oda_, device_code: cihaz, action: eylem, rule_code: kural, executed: true, suppressed_by: null },
     llm, sablon,
   });
   const kararlar = [
-    karar(105, "14:31:40", "SINIF", "SINIF-LED-1", "turn_off", "R01",
-      ["Sınıfın ışığı kapatıldı, çünkü oda 15 dakikadır boş ve bu saatte dolma olasılığı düşük.", ["Son hareket 14:16’da algılandı; R01’in 15 dakikalık boşalma süresi doldu.", "Bu saat için öğrenilen doluluk olasılığı p = 0,12; kapatma eşiği 0,40.", "Gün ışığı %55 — oda boşken yapay ışığa gerek yok."]],
-      ["R01 tetiklendi: Sınıf ışık → kapatıldı.", ["boş süre ≥ 15 dk (R01)", "p = 0,12 < 0,40", "gün ışığı = %55"]]),
+    karar(105, "14:31:40", "SINIF", "SINIF-LED-1", "turn_off", "R07",
+      ["Sınıfın ışığı kapatıldı, çünkü ders yok ve oda 5 dakikadır boş.", ["Son hareket 14:26’da algılandı.", "Ders dışında R07 5 dakika sonra her şeyi kapatır."]],
+      ["R07 tetiklendi: Sınıf ışık → kapatıldı.", ["ders dışı", "boş süre ≥ 5 dk (R07)"]]),
     karar(104, "14:29:12", "LAB", "LAB-FAN-1", "turn_on", "R06",
-      ["Laboratuvar fanı tam güce alındı, çünkü oda dolu ve sıcaklık konfor sınırını aştı.", ["Sıcaklık 26,9 °C; R06 eşiği 26 °C.", "Oda dolu (p = 0,88), havalandırma ihtiyacı yüksek.", "Bulanık mantık çıkışı fan %100."]],
-      ["R06 tetiklendi: Laboratuvar fan → açıldı.", ["sıcaklık = 26,9 °C > 26 °C", "doluluk = dolu", "fan çıkışı = %100"]]),
+      ["Laboratuvar fanı açıldı, çünkü oda dolu ve sıcaklık 26 °C’yi geçti.", ["Sıcaklık 29,8 °C; R06 eşiği 26 °C.", "Oda dolu."]],
+      ["R06 tetiklendi: Laboratuvar fan → açıldı.", ["sıcaklık = 29,8 °C > 26 °C", "doluluk = dolu"]]),
     karar(103, "14:24:05", "KORIDOR", "KORIDOR-LED-1", "turn_off", "R01",
-      ["Koridor ışığı kapatıldı, çünkü 6 dakikadır geçiş algılanmadı.", ["Onaylanan #2 önerisiyle koridor boşalma süresi 6 dakika.", "Öğrenilen doluluk olasılığı p = 0,31.", "Gün ışığı %14; ilk geçişte ışık yeniden açılır."]],
-      ["R01 tetiklendi: Koridor ışık → kapatıldı.", ["boş süre ≥ 6 dk (R01)", "p = 0,31", "gün ışığı = %14"]]),
+      ["Koridor ışığı kapatıldı, çünkü 3 dakikadır geçiş algılanmadı.", ["Koridorun boşalma süresi 3 dakika."]],
+      ["R01 tetiklendi: Koridor ışık → kapatıldı.", ["boş süre ≥ 3 dk (R01)"]]),
     karar(102, "14:18:47", "AMFI", "AMFI-LED-1", "turn_on", "R05",
-      ["Amfi ışığı %47 düzeyinde açıldı, çünkü ders başladı ve gün ışığı yetersiz.", ["Hareket algılandı; öğrenilen olasılık p = 0,93.", "Gün ışığı %42; R05 açma eşiğinin altında.", "Bulanık mantık eksik ışığı tamamlamak için PWM %47 seçti."]],
-      ["R05 tetiklendi: Amfi ışık → açıldı (%47).", ["hareket = var", "gün ışığı = %42", "PWM = %47"]]),
+      ["Amfi ışığı açıldı, çünkü ders başladı ve gün ışığı yetersiz.", ["Hareket algılandı.", "Işık 300 lux’ün altında."]],
+      ["R05 tetiklendi: Amfi ışık → açıldı.", ["hareket = var", "lux < 300"]]),
     karar(101, "14:10:02", "AMFI", "AMFI-FAN-1", "turn_on", "R06",
-      ["Amfi fanı açıldı, çünkü dolu amfide sıcaklık 27 °C’yi geçti.", ["Sıcaklık 27,2 °C; R06 eşiği 26 °C.", "Oda dolu, öğrenilen olasılık p = 0,93.", "Fan, sıcaklık farkına göre %59’a ayarlandı."]],
-      ["R06 tetiklendi: Amfi fan → açıldı.", ["sıcaklık = 27,2 °C > 26 °C", "doluluk = dolu", "fan çıkışı = %59"]]),
+      ["Amfi fanı açıldı, çünkü dolu amfide sıcaklık 26 °C’yi geçti.", ["Sıcaklık 29,8 °C; R06 eşiği 26 °C.", "Oda dolu."]],
+      ["R06 tetiklendi: Amfi fan → açıldı.", ["sıcaklık = 29,8 °C > 26 °C", "doluluk = dolu"]]),
   ];
   const kolon = (label, e, t, h, b) => ({ label, energy_wh_estimated: e, savings_pct: t, false_off_count: h, vacant_on_minutes: b });
   const karsilastirma = {
-    source: "simulation", scenario: "demo", seed: 42,
-    columns: [kolon("Manuel", 57.63, null, 0, 757.0), kolon("Akıllı (önce)", 15.69, 72.8, 1, 40.7), kolon("Akıllı (sonra)", 15.99, 72.3, 0, 40.7)],
+    source: "simulation", scenario: "maket", seed: 0,
+    columns: [kolon("Klasik", 398.36, null, 0, 6412.0), kolon("Kurallar (ilk)", 125.61, 68.5, 2, 218.0), kolon("Kurallar (şimdi)", 125.61, 68.5, 2, 218.0)],
   };
+  let siradaki = 5;
   const baslangic = Date.now();
   return {
     ilkDurum: {
@@ -771,6 +989,8 @@ function sahteApi(durum) {
     kararlar: () => bekle(80, kararlar.map((k) => k.karar)),
     oneriler: () => bekle(80, degisiklikler),
     karsilastirma: () => bekle(80, karsilastirma),
+    kurallar: () => bekle(80, kurallar),
+    program: () => bekle(80, program),
     oneriIste() {
       if (durum === "llm-hata") return new Promise(() => {});
       if (!degisiklikler.some((c) => c.id === 4)) degisiklikler.unshift(structuredClone(ONERI_4));
@@ -780,7 +1000,14 @@ function sahteApi(durum) {
     karar(id, fiil) {
       const c = degisiklikler.find((x) => x.id === id);
       const an = new Date().toISOString();
-      if (fiil === "approve") Object.assign(c, { status: "approved", approved_at: an });
+      if (fiil === "approve") {
+        Object.assign(c, { status: "approved", approved_at: an });
+        const r = kurallar.find((k) => k.code === c.rule_code);
+        const s = c.suggestion;
+        if (s.room_code) ((r.params.by_room ??= {})[s.room_code] ??= {})[s.param] = s.proposed_value;
+        else r.params[s.param] = s.proposed_value;
+        r.version++;
+      }
       if (fiil === "reject") c.status = "rejected";
       if (fiil === "revert") c.reverted_at = an;
       return bekle(150, { id, status: c.status });
@@ -794,18 +1021,58 @@ function sahteApi(durum) {
         explanation: { summary, reasons, data_gaps: [] }, cached: false,
       });
     },
+    elleAyar(g) {
+      const r = kurallar.find((k) => k.code === g.rule_code);
+      const simdiki = r.params.by_room?.[g.room_code]?.[g.param] ?? r.params[g.param];
+      const s = { ...g, current_value: simdiki, proposed_value: g.value, rationale: "Elle ayarlandı.", evidence: [], expected_effect: "", source: "manual" };
+      delete s.value;
+      const c = degisiklik(siradaki++, "pending", null, s, etki([125.61, 2, 218], [123.4, 2, 190.5], "better"));
+      degisiklikler.unshift(c);
+      return bekle(400, { id: c.id, suggestion: s, measured_effect: c.measured_effect });
+    },
+    komut(c) {
+      const kontrol = { klasik: "KLASIK", kural: "KURAL", yz: "YZ", backend: "BACKEND" }[c];
+      if (kontrol) Object.assign(durumMaket, { control: kontrol, running: false });
+      if (c === "sim") durumMaket.environment = "SIM";
+      if (c === "gercek") Object.assign(durumMaket, { environment: "GERCEK", running: false });
+      if (c === "baslat") Object.assign(durumMaket, { environment: "SIM", running: true });
+      if (c === "durdur") durumMaket.running = false;
+      return bekle(200, { ok: true, command: c });
+    },
   };
 }
 
 const api = MOCK ? sahteApi(DURUM) : gercekApi;
 
 const ODA_ADI = { AMFI: "Amfi", LAB: "Laboratuvar", KORIDOR: "Koridor", SINIF: "Sınıf", TOTAL: "Toplam" };
+const ODALAR = ["AMFI", "SINIF", "LAB", "KORIDOR"];
 const ISI_SIRASI = ["AMFI", "LAB", "KORIDOR", "SINIF"];
+const ODA_RENK = {
+  AMFI: ["#F0EEFD", "#4031B5"],
+  SINIF: ["#E5F5E9", "#146C2C"],
+  LAB: ["#E8F1FE", "#0058C4"],
+  KORIDOR: ["#F2F2F5", "#3A3A3C"],
+};
+const GUNLER = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
 const DENEY_ADI = ["Manuel", "Klasik", "Kural tabanlı", "YZ öğrenmeden", "YZ öğrendikten sonra", "Backend (kural motoru)"];
 const HUKUM = { better: "iyileştirir", neutral: "etkisiz", worse: "kötüleştirir" };
+const HUKUM_RENK = { better: ["#FFFFFF", "var(--dolu)"], neutral: ["#3A3A3C", "#E5E5EA"], worse: ["#FFFFFF", "var(--uyari)"] };
+const KONTROL_ADI = { KLASIK: "Klasik", KURAL: "Kural tabanlı", YZ: "Yapay zekâ", BACKEND: "Backend" };
+const KONTROL_ACIKLAMA = {
+  KLASIK: "Klasik: okul saatinde ışıklar hep açık; fan bir kez 29 °C'yi geçince gün sonuna kadar açık kalır. Karşılaştırmanın taban çizgisi.",
+  KURAL: "Kural tabanlı: ESP32'nin sabit kuralları; 5 sim-dakika hareket yoksa ışık söner, gün ışığı yeterliyse yanmaz.",
+  YZ: "Yapay zekâ: ESP32 her oda ve saat için doluluk olasılığını öğrenir, bekleme süresini ona göre ayarlar; ışık ve fan bulanık mantıkla kısılır.",
+  BACKEND: "Backend: okumalar backend'e gider, kararı backend'in kural motoru verir (Kurallar sayfasındaki değerlerle). Backend'e ulaşılamazsa o adımda ESP32'nin yapay zekâsı karar verir.",
+};
+const KURAL_BILGI = {
+  R01: ["Boş odada ışığı kapat", "Hareket kesildikten sonra oda boş sayılır ve ışık söner. Ders sırasında daha uzun beklenir, çünkü öğrenciler hareketsiz oturabilir."],
+  R05: ["Gün ışığına göre ışık", "Dolu odada ölçülen ışık alt eşiğin altındaysa yakar, üst eşiği geçince söndürür. Dolu odada sönme hatalı kapatma sayılır."],
+  R06: ["Sıcaklığa göre fan", "Dolu odada sıcaklık üst eşiği geçince fanı açar, alt eşiğin altına inince kapatır; oda boşsa kapatır."],
+  R07: ["Ders dışında her şeyi kapat", "Ders yokken son hareketten bu kadar süre sonra odadaki bütün cihazları kapatır. Ders dışında boş odayı çoğunlukla bu kural kapatır."],
+};
 const PARAMETRE = {
-  vacancy_timeout_min: ["boşalma süresi", "dk"],
-  lecture_vacancy_timeout_min: ["ders içi boşalma süresi", "dk"],
+  vacancy_timeout_min: ["boşalma süresi (ders dışı)", "dk"],
+  lecture_vacancy_timeout_min: ["boşalma süresi (ders sırasında)", "dk"],
   after_hours_timeout_min: ["ders dışı kapanma süresi", "dk"],
   lux_on_below: ["ışık açma eşiği", "lx"],
   lux_off_above: ["ışık kapatma eşiği", "lx"],
@@ -813,6 +1080,7 @@ const PARAMETRE = {
   fan_off_below_c: ["fan kapatma sıcaklığı", "°C"],
   min_toggle_interval_s: ["fan aç-kapa aralığı", "sn"],
 };
+const ADIM = { dk: 1, lx: 10, "°C": 0.5, sn: 10 };
 const METRIK = {
   energy_wh_estimated: ["enerji", " Wh"],
   vacant_on_minutes: ["boşken açık", " dk"],
@@ -820,12 +1088,22 @@ const METRIK = {
   toggle_count: ["aç-kapa sayısı", ""],
 };
 const FIIL = {
-  approve: { olumlu: "onaylandı", olumsuz: "onaylanamadı", cikis: "cikis-onay" },
+  approve: { olumlu: "uygulandı", olumsuz: "uygulanamadı", cikis: "cikis-onay" },
   reject: { olumlu: "reddedildi", olumsuz: "reddedilemedi", cikis: "cikis-ret" },
   revert: { olumlu: "geri alındı, kural eski değerine döndü", olumsuz: "geri alınamadı", cikis: "cikis-geri" },
 };
+const SAYFA = {
+  genel: ["Genel bakış", "Maketin canlı durumu; bir odaya basınca ayrıntısı açılır"],
+  maket: ["Maket kontrolü", "Kontrol tipi, ortam, simüle hafta, deney sonuçları ve öğrenilen doluluk"],
+  kurallar: ["Kurallar", "Kural motorunun ayarları: değiştir, maket haftasında ölç, uygula"],
+  program: ["Ders programı", "Maketin simüle okul haftasındaki dersler"],
+  kararlar: ["Kararlar", "Kural motorunun kararları ve nedenleri"],
+  danisman: ["YZ danışmanı", "Maket haftasına göre kural önerileri; onay insanda"],
+  karsilastirma: ["Karşılaştırma", "Klasik bina ile kural motoru, maketin simüle okul haftasında"],
+};
 
 const D = {
+  sayfa: "genel",
   bagli: null,
   maket: null,
   sonBagli: null,
@@ -834,6 +1112,8 @@ const D = {
   kararlar: [],
   oneriler: [],
   karsilastirma: null,
+  kurallar: [],
+  program: [],
   model: null,
   yukleniyor: false,
   hata: null,
@@ -845,6 +1125,15 @@ const D = {
   acik: null,
   aciklamalar: new Map(),
   ilerleme: 0,
+  komutta: null,
+  komutDurum: "",
+  emin: null,
+  duzen: null,
+  gecmisDurum: "",
+  filtreOda: null,
+  filtreKural: null,
+  programOda: null,
+  cekmece: null,
   ...api.ilkDurum,
 };
 
@@ -857,9 +1146,11 @@ function el(etiket, ozellik = {}, ...cocuklar) {
   const n = document.createElement(etiket);
   for (const [k, v] of Object.entries(ozellik)) {
     if (k === "style") n.style.cssText = v;
+    else if (k.startsWith("on")) n.addEventListener(k.slice(2), v);
+    else if (k.startsWith("aria") || k.startsWith("data")) n.setAttribute(k.replace(/[A-Z]/g, (h) => `-${h.toLowerCase()}`), v);
     else n[k] = v;
   }
-  n.append(...cocuklar);
+  n.append(...cocuklar.filter((c) => c != null && c !== false));
   return n;
 }
 
@@ -904,6 +1195,19 @@ function saatYaz(iso, saniyeli = true) {
   });
 }
 
+function tarihYaz(iso) {
+  if (!iso) return "—";
+  const [y, a, g] = iso.slice(0, 10).split("-").map(Number);
+  return new Date(Date.UTC(y, a - 1, g)).toLocaleDateString("tr-TR", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" });
+}
+
+function anYaz(iso) {
+  if (!iso) return "—";
+  const gun = new Date(iso).toLocaleDateString("sv-SE", { timeZone: SAAT_DILIMI });
+  const bugun = new Date().toLocaleDateString("sv-SE", { timeZone: SAAT_DILIMI });
+  return gun === bugun ? saatYaz(iso, false) : `${tarihYaz(gun)} ${saatYaz(iso, false)}`;
+}
+
 const simdi = () => saatYaz(new Date().toISOString(), false);
 
 const EK_BIRLER = ["", "de", "de", "te", "te", "te", "da", "de", "de", "da"];
@@ -926,6 +1230,50 @@ function telemetriTaze() {
 
 const canliKaynak = () => (D.bagli ? D.maket : D.sonBagli);
 
+function kontrolYazi(k) {
+  if (!k?.control) return "—";
+  const kopuk = k.control === "BACKEND" && k.backend_link?.ok === false;
+  return kopuk ? "Backend (bağlantı yok, YZ devrede)" : KONTROL_ADI[k.control] ?? k.control;
+}
+
+function simSaat(k) {
+  if (k?.environment !== "SIM" || !gecerli(k.sim_clock?.minute)) return null;
+  const dk = Number(k.sim_clock.minute);
+  const hh = String(8 + Math.floor(dk / 60)).padStart(2, "0");
+  const mm = String(dk % 60).padStart(2, "0");
+  return { gun: Number(k.sim_clock.day), saat: 8 + Math.floor(dk / 60), yazi: `${GUNLER[k.sim_clock.day] ?? "—"} ${hh}:${mm}` };
+}
+
+function haftaDurumu(k) {
+  if (!k) return "—";
+  if (k.environment !== "SIM") return "gerçek sensörler";
+  if (k.running) return "çalışıyor";
+  return Number(k.sim_clock?.progress_pct) >= 100 ? "bitti" : "durdu";
+}
+
+// ---------- sayfalar ----------
+
+function sayfaAc() {
+  const ad = location.hash.slice(1);
+  D.sayfa = SAYFA[ad] ? ad : "genel";
+  for (const s of $$("[data-sayfa]")) s.hidden = s.dataset.sayfa !== D.sayfa;
+  for (const a of $$("[data-menu]")) {
+    if (a.dataset.menu === D.sayfa) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  yaz("sayfaBaslik", SAYFA[D.sayfa][0]);
+  yaz("sayfaAlt", SAYFA[D.sayfa][1]);
+  window.scrollTo(0, 0);
+}
+
+function git(sayfa) {
+  cekmeceKapat();
+  if (location.hash === `#${sayfa}`) sayfaAc();
+  else location.hash = sayfa;
+}
+
+// ---------- üst bilgi ----------
+
 function ustCiz() {
   const k = canliKaynak();
   const manuel = k?.mode === "manual";
@@ -933,10 +1281,8 @@ function ustCiz() {
   goster("sim", D.bagli === false);
   goster("manuel", manuel);
   goster("otomatik", !manuel);
-  $("#kontrol").classList.toggle("seg-pasif", manuel);
-  for (const n of $$("[data-kontrol]")) n.classList.toggle("seg-aktif", n.dataset.kontrol === k?.control);
-  const kopuk = k?.control === "BACKEND" && k?.backend_link?.ok === false;
-  yaz("backendEtiket", kopuk ? "Backend (bağlantı yok, YZ devrede)" : "Backend");
+  yaz("kontrolAd", kontrolYazi(k));
+  yaz("ortamAd", k?.environment === "SIM" ? "Simüle okul haftası" : "Gerçek sensörler");
   yaz("sonGuncelleme", saatYaz(k?.fetched_at));
   let sure = "ESP32'den veri gelmiyor.";
   if (D.sonBagliAn != null) {
@@ -945,6 +1291,8 @@ function ustCiz() {
   }
   yaz("seritSure", sure);
 }
+
+// ---------- genel bakış ----------
 
 function maketOdasi(r, m) {
   return {
@@ -970,6 +1318,15 @@ function simOdasi(r) {
     sic: r.temperature_c,
     p: null,
   };
+}
+
+function odaVerisi(kod) {
+  if (D.bagli) {
+    const r = D.maket.rooms?.find((x) => x.room_code === kod);
+    return r ? maketOdasi(r, D.maket) : null;
+  }
+  const r = D.odalar?.find((x) => x.room_code === kod);
+  return r ? simOdasi(r) : null;
 }
 
 function odaCiz(kod, z, sensor) {
@@ -1005,10 +1362,7 @@ function odaCiz(kod, z, sensor) {
 }
 
 function maketCiz() {
-  const zler = {};
-  if (D.bagli) for (const r of D.maket.rooms ?? []) zler[r.room_code] = maketOdasi(r, D.maket);
-  else if (D.bagli === false) for (const r of D.odalar ?? []) zler[r.room_code] = simOdasi(r);
-  for (const kod of ISI_SIRASI) odaCiz(kod, zler[kod], kod === "AMFI" && D.bagli ? D.maket.sensors : null);
+  for (const kod of ISI_SIRASI) odaCiz(kod, odaVerisi(kod), kod === "AMFI" && D.bagli ? D.maket.sensors : null);
 }
 
 function gucCiz() {
@@ -1032,6 +1386,19 @@ function gucCiz() {
   yaz("sonOlcum", D.sonBagli ? `Son ölçüm ${saatYaz(D.sonBagli.fetched_at)} · değerler güncellenmiyor` : "Henüz ölçüm alınmadı");
 }
 
+function ozetCiz() {
+  const k = canliKaynak();
+  const saat = simSaat(k);
+  yaz("haftaOzet", k ? `${saat ? saat.yazi : "gerçek sensörler"} · ${haftaDurumu(k)}` : "bağlı değil");
+  const tasarruf = D.karsilastirma?.columns?.[2]?.savings_pct;
+  yaz("ozetTasarruf", gecerli(tasarruf) ? `%${sayi(tasarruf, 1)}` : "—");
+  const son = D.kararlar.find((x) => x.executed);
+  yaz("sonKarar", son ? `${ODA_ADI[son.room_code] ?? son.room_code} ${cihazTuru(son) === "fan" ? "fan" : "ışık"} ${eylemYazi(son)}` : "—");
+  yaz("sonKararAlt", son ? `${anYaz(son.evaluated_at)} · ${son.rule_code}` : "henüz karar yok");
+}
+
+// ---------- maket kontrolü ----------
+
 function deneyOzeti(liste) {
   const [, klasik, , once, sonra] = liste;
   const tasarruf = klasik?.done && sonra?.done && klasik.wh > 0 ? (1 - sonra.wh / klasik.wh) * 100 : null;
@@ -1044,9 +1411,10 @@ function deneyCiz() {
   $$("[data-deney]").forEach((satir, i) => {
     const e = liste[i];
     const bitti = !!e?.done;
+    const kismi = !bitti && (e?.minutes ?? 0) > 0;
     const hucre = (ad, metin) => {
       const n = $(`[data-c="${ad}"]`, satir);
-      n.textContent = bitti ? metin : "—";
+      n.textContent = bitti || kismi ? metin : "—";
       n.style.color = bitti ? "" : "var(--ucuncul)";
     };
     hucre("wh", sayi(e?.wh, 1));
@@ -1082,9 +1450,8 @@ function renk(a, b, t) {
 }
 
 function simdiSutunu(m, saatler) {
-  let saat;
-  if (m?.environment === "SIM" && gecerli(m.sim_clock?.minute)) saat = saatler[0] + Math.floor(m.sim_clock.minute / 60);
-  else saat = Number(new Date().toLocaleString("en-GB", { timeZone: SAAT_DILIMI, hour: "2-digit", hour12: false }));
+  const s = simSaat(m);
+  const saat = s ? s.saat : Number(new Date().toLocaleString("en-GB", { timeZone: SAAT_DILIMI, hour: "2-digit", hour12: false }));
   return saatler.indexOf(saat);
 }
 
@@ -1101,25 +1468,325 @@ function isiCiz() {
         (i === sutun ? "font-weight: 700; color: #FFFFFF; background: #1D1D1F" : "font-weight: 600; color: #6E6E73"),
     }, etiket(h))));
   const govde = satirlar.map(([kod, ps], ri) => el("div", { className: "isi-sira" },
-    el("div", { style: "font-size: 16px; font-weight: 650; letter-spacing: -0.01em" }, ODA_ADI[kod]),
+    el("button", { type: "button", className: "oda-cip", style: "justify-self: start; font-size: 15px; height: 32px", onclick: () => odaAc(kod) }, ODA_ADI[kod]),
     ...saatler.map((h, i) => {
       const p = gecerli(ps[i]) ? sinirla(Number(ps[i]), 0, 1) : null;
       const zemin = p == null ? "#F2F2F5" : renk("#F0F9F2", "#0F4A24", p);
       return el("div", {
         className: "hucre",
         title: `${ODA_ADI[kod]} · ${etiket(h)}:00 · p ${sayi(p, 2)}`,
-        style: `background: ${zemin}; color: ${p != null && p >= 0.5 ? "#FFFFFF" : "#1D1D1F"}; animation-delay: ${700 + (ri * 8 + i) * 22}ms` +
+        style: `background: ${zemin}; color: ${p != null && p >= 0.5 ? "#FFFFFF" : "#1D1D1F"}; animation-delay: ${(ri * 8 + i) * 22}ms` +
           (i === sutun ? "; box-shadow: 0 0 0 2.5px #1D1D1F" : ""),
       }, sayi(p, 2));
     })));
   $("#isi").replaceChildren(bas, ...govde);
 }
 
+function maketKontrolCiz() {
+  const k = canliKaynak();
+  const acik = D.bagli === true;
+  goster("komutKapali", !acik);
+  for (const b of $$("[data-komut]")) {
+    b.disabled = !acik || D.komutta != null;
+    let basili = null;
+    if (b.dataset.kontrol) basili = acik && b.dataset.kontrol === k?.control;
+    if (b.dataset.ortam) basili = acik && (b.dataset.ortam === "SIM") === (k?.environment === "SIM");
+    if (b.dataset.komut === "baslat") basili = acik && !!k?.running;
+    if (basili === null) b.removeAttribute("aria-pressed");
+    else b.setAttribute("aria-pressed", String(basili));
+    if (b.hasAttribute("data-emin")) {
+      const emin = D.emin === b.dataset.komut;
+      b.classList.toggle("emin", emin);
+      b.textContent = emin ? "Emin misin? Tekrar bas" : b.dataset.ad;
+    }
+  }
+  yaz("kontrolAciklama", KONTROL_ACIKLAMA[k?.control] ?? "Maket bağlanınca seçili kontrol tipi burada görünür.");
+  yaz("komutDurum", D.komutDurum);
+  const saat = simSaat(k);
+  yaz("simZaman", saat ? saat.yazi : k ? "gerçek sensörler" : "—");
+  $("#sim-ilerleme").style.width = `${sinirla(Number(k?.sim_clock?.progress_pct) || 0, 0, 100)}%`;
+  yaz("haftaDurum", haftaDurumu(k));
+  const bulut = Number(k?.sim_clock?.cloud);
+  yaz("hava", !k || !gecerli(k?.sim_clock?.cloud) ? "—" : bulut < 0.3 ? "Güneşli" : bulut < 0.6 ? "Parçalı bulutlu" : bulut < 0.9 ? "Bulutlu" : "Yağmurlu");
+  yaz("egitim", gecerli(k?.training_weeks) ? `${k.training_weeks} hafta` : "—");
+  const bag = k?.backend_link;
+  yaz("backendBag", k?.control !== "BACKEND" ? "kullanılmıyor"
+    : bag?.ok ? `bağlı · ${deger(bag.requests)} istek` : `yok · ${deger(bag?.errors)} hata`);
+}
+
+async function komutGonder(c) {
+  const b = $(`[data-komut="${c}"]`);
+  if (D.komutta || !b || b.disabled) return;
+  if (b.hasAttribute("data-emin") && D.emin !== c) {
+    D.emin = c;
+    setTimeout(() => {
+      if (D.emin === c) {
+        D.emin = null;
+        maketKontrolCiz();
+      }
+    }, 4000);
+    maketKontrolCiz();
+    return;
+  }
+  D.emin = null;
+  D.komutta = c;
+  D.komutDurum = `“${b.dataset.ad}” gönderiliyor…`;
+  maketKontrolCiz();
+  try {
+    await api.komut(c);
+    D.komutDurum = `“${b.dataset.ad}” makete iletildi · ${simdi()}`;
+  } catch (hata) {
+    D.komutDurum = `“${b.dataset.ad}” iletilemedi (${hata.message}) · ${simdi()}`;
+  }
+  D.komutta = null;
+  await yokla();
+  maketKontrolCiz();
+}
+
+// ---------- kurallar ----------
+
+function cozulmus(kural, oda) {
+  const p = { ...kural.params };
+  delete p.by_room;
+  return { ...p, ...(oda ? kural.params.by_room?.[oda] ?? {} : {}) };
+}
+
+const birimli = (n, birim) => `${deger(n)}${birim ? ` ${birim}` : ""}`;
+
+function duzenAc(kural, param, oda) {
+  const r = D.kurallar.find((x) => x.code === kural);
+  if (!r) return;
+  D.duzen = { kural, param, oda, deger: String(cozulmus(r, oda)[param] ?? ""), durum: "duzen", degisiklik: null, hata: null };
+  kurallarCiz();
+  requestAnimationFrame(() => $("#duzen-deger")?.focus());
+}
+
+function duzenKutusu(r) {
+  const z = D.duzen;
+  const m = r.menu.find((x) => x.param === z.param) ?? r.menu[0];
+  const [ad, birim] = PARAMETRE[m.param] ?? [m.param, ""];
+  const suanki = cozulmus(r, z.oda)[m.param];
+  const kilitli = z.durum === "olculuyor" || z.durum === "olculdu";
+  const secim = (ozellik, secenekler, secili) => el("select", { ...ozellik, disabled: kilitli },
+    ...secenekler.map(([v, metin]) => el("option", { value: v, selected: v === secili }, metin)));
+  const paramSec = secim({ onchange: (e) => duzenAc(r.code, e.target.value, z.oda) },
+    r.menu.map((x) => [x.param, PARAMETRE[x.param]?.[0] ?? x.param]), m.param);
+  const odaSec = secim({ onchange: (e) => duzenAc(r.code, m.param, e.target.value || null) },
+    [["", "Bütün odalar (varsayılan)"], ...ODALAR.map((o) => [o, ODA_ADI[o]])], z.oda ?? "");
+  const giris = el("input", {
+    id: "duzen-deger", type: "number", min: m.min, max: m.max, step: ADIM[birim] ?? 1, value: z.deger, disabled: kilitli,
+    oninput: (e) => { z.deger = e.target.value; },
+    onkeydown: (e) => { if (e.key === "Enter") olc(r, m); },
+  });
+  const kutu = el("div", { className: "duzen" },
+    el("div", { className: "duzen-sira" },
+      el("label", {}, "Ayar", paramSec),
+      el("label", {}, "Kapsam", odaSec),
+      el("label", {}, `Yeni değer${birim ? ` (${birim})` : ""}`, giris)),
+    el("div", { style: "font-size: 14px; color: var(--ikincil)" },
+      `Şu an ${birimli(suanki, birim)} · izin verilen ${deger(m.min)}–${birimli(m.max, birim)}`,
+      z.oda && r.params.by_room?.[z.oda]?.[m.param] == null ? ` · ${ODA_ADI[z.oda]} şu an varsayılanı kullanıyor` : ""));
+  if (z.durum === "hata") kutu.append(el("div", { className: "bilgi bilgi-kotu" }, z.hata));
+  if (z.durum === "olculdu") {
+    kutu.append(etkiKutusu(z.degisiklik.measured_effect));
+    kutu.append(el("div", { style: "display: flex; gap: 10px" },
+      el("button", { type: "button", className: "dugme dugme-onay", onclick: () => duzenBitir("approve") }, "Uygula"),
+      el("button", { type: "button", className: "dugme dugme-ret", onclick: () => duzenBitir("reject") }, "Vazgeç")));
+  } else {
+    kutu.append(el("div", { style: "display: flex; flex-wrap: wrap; gap: 10px" },
+      el("button", { type: "button", className: "dugme dugme-yz", disabled: z.durum === "olculuyor", onclick: () => olc(r, m) },
+        z.durum === "olculuyor" ? "Maket haftasında ölçülüyor…" : "Maket haftasında ölç"),
+      el("button", { type: "button", className: "dugme dugme-ikincil", style: "height: 48px", onclick: () => { D.duzen = null; kurallarCiz(); } }, "Kapat")));
+  }
+  return kutu;
+}
+
+async function olc(r, m) {
+  const z = D.duzen;
+  if (!z || z.durum === "olculuyor") return;
+  const v = Number(String(z.deger).replace(",", "."));
+  const [, birim] = PARAMETRE[m.param] ?? [m.param, ""];
+  if (!String(z.deger).trim() || !Number.isFinite(v) || v < m.min || v > m.max) {
+    Object.assign(z, { durum: "hata", hata: `Değer ${deger(m.min)} ile ${birimli(m.max, birim)} arasında olmalı.` });
+    return kurallarCiz();
+  }
+  Object.assign(z, { durum: "olculuyor", hata: null, param: m.param });
+  kurallarCiz();
+  try {
+    const sonuc = await api.elleAyar({ rule_code: r.code, room_code: z.oda, param: m.param, value: v });
+    if (D.duzen !== z) return;
+    Object.assign(z, { durum: "olculdu", degisiklik: sonuc });
+  } catch (hata) {
+    if (D.duzen !== z) return;
+    Object.assign(z, { durum: "hata", hata: `Kabul edilmedi: ${hata.message}` });
+  }
+  D.oneriler = await api.oneriler().catch(() => D.oneriler);
+  kurallarCiz();
+  gecmisCiz();
+}
+
+async function duzenBitir(fiil) {
+  const z = D.duzen;
+  if (!z?.degisiklik || D.islemde) return;
+  D.islemde = true;
+  const id = z.degisiklik.id;
+  try {
+    await api.karar(id, fiil);
+    D.gecmisDurum = `#${id} ${FIIL[fiil].olumlu} · ${simdi()}`;
+    D.duzen = null;
+  } catch (hata) {
+    Object.assign(z, { durum: "hata", hata: `#${id} ${FIIL[fiil].olumsuz} (${hata.message}).` });
+  }
+  D.islemde = false;
+  await tazele();
+}
+
+function kuralKarti(r) {
+  const [baslik, aciklama] = KURAL_BILGI[r.code] ?? [r.name, ""];
+  const kart = el("section", { className: "kart", dataKural: r.code },
+    el("div", { className: "kart-bas" },
+      el("div", { style: "display: flex; align-items: center; gap: 10px" },
+        el("span", { className: "kural" }, r.code),
+        el("h2", {}, baslik)),
+      el("span", { className: "etiket" }, `sürüm ${r.version}`)),
+    el("p", { style: "margin: 0; font-size: 15px; color: var(--ikincil)" }, aciklama));
+  for (const m of r.menu) {
+    const [ad, birim] = PARAMETRE[m.param] ?? [m.param, ""];
+    const odaya = Object.entries(r.params.by_room ?? {}).filter(([, p]) => p[m.param] != null);
+    kart.append(el("div", { className: "param" },
+      el("div", {},
+        el("div", { className: "param-ad" }, ad),
+        el("div", { style: "font-size: 13px; color: var(--ucuncul)" }, `aralık ${deger(m.min)}–${birimli(m.max, birim)}`)),
+      el("div", { style: "display: flex; align-items: center; gap: 10px" },
+        el("span", { className: "param-deger" }, birimli(r.params[m.param], birim)),
+        el("button", { type: "button", className: "dugme dugme-ikincil", onclick: () => duzenAc(r.code, m.param, null) }, "Değiştir")),
+      odaya.length ? el("div", { className: "param-oda" },
+        ...odaya.map(([oda, p]) => el("button", { type: "button", className: "oda-cip", title: "Bu odanın değerini değiştir", onclick: () => duzenAc(r.code, m.param, oda) },
+          `${ODA_ADI[oda] ?? oda}: ${birimli(p[m.param], birim)}`))) : null));
+  }
+  if (D.duzen?.kural === r.code) kart.append(duzenKutusu(r));
+  return kart;
+}
+
+function kaynakYazi(c) {
+  return c.suggestion?.source === "manual" ? "Elle" : "YZ";
+}
+
+function durumYazi(c) {
+  if (c.status === "pending") return "bekliyor";
+  if (c.status === "rejected") return "reddedildi";
+  return c.reverted_at ? "geri alındı" : "uygulandı";
+}
+
+function gecmisSatiri(c) {
+  const hukum = c.measured_effect?.verdict;
+  const cip = (metin, stil = "") => el("span", { className: "durum-cip", style: stil }, metin);
+  const zaman = c.reverted_at ?? c.approved_at;
+  const islemler = [];
+  if (c.status === "pending") {
+    islemler.push(el("button", { type: "button", className: "dugme dugme-ikincil", onclick: () => gecmisIslem(c, "approve") }, "Uygula"));
+    islemler.push(el("button", { type: "button", className: "dugme dugme-ikincil", onclick: () => gecmisIslem(c, "reject") }, "Reddet"));
+  } else if (c.status === "approved" && !c.reverted_at) {
+    islemler.push(el("button", { type: "button", className: "dugme dugme-ikincil", onclick: () => gecmisIslem(c, "revert") }, "Geri al"));
+  }
+  return el("div", { className: "gecmis" },
+    el("div", { style: "min-width: 0; display: flex; flex-direction: column; gap: 6px" },
+      el("div", { style: "font-size: 15.5px; font-weight: 650" }, oneriBasligi(c)),
+      el("div", { className: "gecmis-ust" },
+        cip(kaynakYazi(c), kaynakYazi(c) === "YZ" ? "background: var(--yz-acik); color: var(--yz-koyu)" : ""),
+        cip(durumYazi(c), durumYazi(c) === "uygulandı" ? "background: var(--dolu-acik); color: var(--dolu-koyu)" : ""),
+        hukum ? cip(`ölçüm: ${HUKUM[hukum]}`, `color: ${HUKUM_RENK[hukum][0]}; background: ${HUKUM_RENK[hukum][1]}`) : null,
+        zaman ? el("span", { style: "font-size: 13px; color: var(--ucuncul)" }, anYaz(zaman)) : null)),
+    el("div", { style: "display: flex; gap: 8px" }, ...islemler));
+}
+
+async function gecmisIslem(c, fiil) {
+  if (D.islemde) return;
+  D.islemde = true;
+  try {
+    await api.karar(c.id, fiil);
+    D.gecmisDurum = `#${c.id} ${FIIL[fiil].olumlu} · ${simdi()}`;
+  } catch (hata) {
+    D.gecmisDurum = `#${c.id} ${FIIL[fiil].olumsuz} (${hata.message}) · ${simdi()}`;
+  }
+  D.islemde = false;
+  await tazele();
+}
+
+function kurallarCiz() {
+  if (!degisti("kurallar", [D.kurallar, D.duzen && { ...D.duzen, deger: null }])) return;
+  const kok = $("#kural-listesi");
+  kok.replaceChildren(...(D.kurallar.length ? D.kurallar.map(kuralKarti) : [el("div", { className: "bos-satir" }, "Kurallar yükleniyor…")]));
+  const odak = $("#duzen-deger");
+  if (odak && D.duzen) odak.value = D.duzen.deger;
+}
+
+function gecmisCiz() {
+  const liste = [...D.oneriler].sort((a, b) => b.id - a.id);
+  if (!degisti("gecmis", [liste, D.gecmisDurum])) return;
+  $("#gecmis").replaceChildren(
+    ...(D.gecmisDurum ? [el("div", { className: "etiket" }, `Son işlem: ${D.gecmisDurum}`)] : []),
+    ...(liste.length ? liste.map(gecmisSatiri) : [el("div", { className: "bos-satir" }, "Henüz değişiklik yok.")]));
+}
+
+// ---------- ders programı ----------
+
+const maketDersleri = () => D.program.filter((x) => x.course_code === "MAKET");
+
+function dersCipi(oda, metin) {
+  const [zemin, yazi] = ODA_RENK[oda] ?? ODA_RENK.KORIDOR;
+  return el("button", { type: "button", className: "ders", style: `background: ${zemin}; color: ${yazi}`, onclick: () => odaAc(oda) }, metin);
+}
+
+function programCiz() {
+  const k = canliKaynak();
+  const s = D.bagli ? simSaat(k) : null;
+  const dersler = maketDersleri();
+  if (!degisti("program", [D.program, D.programOda, s?.gun, s?.saat])) return;
+  $("#programOdalar").replaceChildren(
+    ...[null, ...ODALAR].map((o) => el("button", {
+      type: "button", className: "secenek", ariaPressed: String(D.programOda === o),
+      onclick: () => { D.programOda = o; programCiz(); },
+    }, o ? ODA_ADI[o] : "Bütün odalar")));
+  const kok = $("#program-tablo");
+  const hucreler = [el("div")];
+  for (let g = 1; g <= 5; g++) hucreler.push(el("div", { className: `program-bas${s && s.gun === g - 1 ? " simdi" : ""}` }, GUNLER[g - 1]));
+  for (let h = 8; h < 16; h++) {
+    hucreler.push(el("div", { className: "program-saat" }, `${String(h).padStart(2, "0")}:00`));
+    for (let g = 1; g <= 5; g++) {
+      const saat = `${String(h).padStart(2, "0")}:00`;
+      const odalar = dersler
+        .filter((x) => x.day_of_week === g && x.start <= saat && saat < x.end && (!D.programOda || x.room_code === D.programOda))
+        .map((x) => x.room_code);
+      const simdiki = s && s.gun === g - 1 && s.saat === h;
+      hucreler.push(el("div", { className: `program-hucre${simdiki ? " simdi" : ""}` },
+        ...ODALAR.filter((o) => odalar.includes(o)).map((o) => dersCipi(o, ODA_ADI[o]))));
+    }
+  }
+  kok.replaceChildren(...hucreler);
+  yaz("programKaynak", dersler.length ? `firmware ders tablosu · ${tarihYaz(dersler[0].valid_from)} haftasından itibaren her hafta` : "ders programı yüklenmedi");
+  const diger = D.program.filter((x) => x.course_code !== "MAKET");
+  $("#programDiger").replaceChildren(...(diger.length ? diger.map((x) => el("div", { className: "gecmis" },
+    el("div", { style: "display: flex; flex-wrap: wrap; align-items: center; gap: 10px" },
+      dersCipi(x.room_code, ODA_ADI[x.room_code] ?? x.room_code),
+      el("strong", { style: "font-weight: 650" }, x.course_code),
+      el("span", { className: "sayi" }, `${GUNLER[x.day_of_week - 1]} ${x.start}–${x.end}`)),
+    el("span", { className: "etiket" }, `${tarihYaz(x.valid_from)} – ${tarihYaz(x.valid_to)}`)))
+    : [el("div", { className: "bos-satir" }, "Başka ders yok.")]));
+}
+
+function odaDersleri(oda) {
+  return maketDersleri().filter((x) => x.room_code === oda);
+}
+
+// ---------- karşılaştırma ----------
+
 const uygulananlar = () => D.oneriler.filter((c) => c.status === "approved" && !c.reverted_at);
 
 function karsilastirmaCiz() {
   const kolonlar = D.karsilastirma?.columns ?? [];
   kolonlar.slice(0, 3).forEach((k, i) => {
+    yaz(`k${i}-ad`, k.label);
     yaz(`k${i}-enerji`, sayi(k.energy_wh_estimated, 2));
     yaz(`k${i}-tasarruf`, gecerli(k.savings_pct) ? `%${sayi(k.savings_pct, 1)}` : "—");
     yaz(`k${i}-hatali`, gecerli(k.false_off_count) ? String(k.false_off_count) : "—");
@@ -1128,17 +1795,19 @@ function karsilastirmaCiz() {
   const [, once, sonra] = kolonlar;
   const ids = uygulananlar().map((c) => `#${c.id}`);
   let not = "—";
-  if (once && sonra && !ids.length) not = "henüz onaylanan öneri yok; kurallar başlangıçtaki haliyle aynı okul günü.";
+  if (once && sonra && !ids.length) not = "henüz uygulanan değişiklik yok; kurallar başlangıçtaki haliyle aynı maket haftası.";
   else if (once && sonra) {
     const fark = sonra.energy_wh_estimated - once.energy_wh_estimated;
     const enerji = Math.abs(fark) < 0.005 ? "Enerji değişmiyor"
       : `Enerji ${sayi(Math.abs(fark), 2)} Wh ${fark > 0 ? "artıyor" : "azalıyor"}`;
     const [a, b] = [once.false_off_count, sonra.false_off_count];
     const hatali = a === b ? "hatalı kapatma değişmiyor" : b === 0 ? "hatalı kapatma sıfırlanıyor" : `hatalı kapatma ${a} → ${b}`;
-    not = `onaylanan ${ids.length > 1 ? "öneriler" : "öneri"} (${ids.join(", ")}) uygulanmış haliyle aynı okul günü. ${enerji}, ${hatali}.`;
+    not = `uygulanan ${ids.length > 1 ? "değişiklikler" : "değişiklik"} (${ids.join(", ")}) ile aynı maket haftası. ${enerji}, ${hatali}.`;
   }
   yaz("karsilastirmaNotu", not);
 }
+
+// ---------- YZ danışmanı ----------
 
 function oneriBasligi(c) {
   const s = c.suggestion;
@@ -1152,6 +1821,24 @@ function kanitYazi(s) {
     const [ad, birim] = METRIK[e.metric] ?? [e.metric, ""];
     return `${ODA_ADI[e.room_code] ?? e.room_code} ${ad} = ${deger(e.value)}${birim}`;
   }).join(", ") || "—";
+}
+
+function etkiKutusu(e) {
+  const kutu = el("div", { className: "etki" },
+    el("div", { style: "display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px" },
+      el("span", { style: "font-size: 14px; font-weight: 700" }, "Maket haftasında ölçülen etki"),
+      e ? el("span", { className: "etki-rozet", style: `color: ${HUKUM_RENK[e.verdict][0]}; background: ${HUKUM_RENK[e.verdict][1]}` }, HUKUM[e.verdict]) : null));
+  if (!e) return kutu;
+  for (const [ad, anahtar, basamak, birim] of [
+    ["Enerji", "energy_wh_estimated", 2, "Wh"],
+    ["Hatalı kapatma", "false_off_count", 0, ""],
+    ["Boşken açık", "vacant_on_minutes", 1, "dk"],
+  ]) {
+    const satir = kopya("t-olcum");
+    doldur(satir, { ad, once: sayi(e.before[anahtar], basamak), sonra: sayi(e.after[anahtar], basamak), birim });
+    kutu.append(satir);
+  }
+  return kutu;
 }
 
 function oneriKarti(c) {
@@ -1180,9 +1867,9 @@ function oneriKarti(c) {
 
 function uygulananSatiri(c) {
   const n = kopya("t-uygulanan");
-  const zaman = c.approved_at ? `${saatEki(saatYaz(c.approved_at, false))} onaylandı` : "onaylandı";
-  const hukum = c.measured_effect ? ` · simülasyon: ${HUKUM[c.measured_effect.verdict] ?? c.measured_effect.verdict}` : "";
-  doldur(n, { baslik: oneriBasligi(c), zaman: zaman + hukum });
+  const zaman = c.approved_at ? `${saatEki(saatYaz(c.approved_at, false))} uygulandı` : "uygulandı";
+  const hukum = c.measured_effect ? ` · maket haftası: ${HUKUM[c.measured_effect.verdict] ?? c.measured_effect.verdict}` : "";
+  doldur(n, { baslik: oneriBasligi(c), zaman: `${kaynakYazi(c) === "Elle" ? "Elle · " : ""}${zaman}${hukum}` });
   $('[data-a="geriAl"]', n).addEventListener("click", () => islem(c, "revert", n));
   return n;
 }
@@ -1197,15 +1884,18 @@ function ilkSonIslem() {
   return `Son işlem: ${metin} · ${saatYaz(an, false)}`;
 }
 
+const bekleyenOneriler = () => D.oneriler.filter((c) => c.status === "pending" && c.suggestion?.source !== "manual");
+
 function danismanCiz() {
   goster("hazir", !D.yukleniyor);
   goster("yukleniyor", D.yukleniyor);
   goster("hata", !!D.hata && !D.yukleniyor);
   yaz("hataNedeni", D.hata ?? "");
   yaz("model", D.model ?? "—");
-  const bekleyen = D.oneriler.filter((c) => c.status === "pending");
+  const bekleyen = bekleyenOneriler();
   const uygulanan = uygulananlar();
   yaz("bekleyenSayi", String(bekleyen.length));
+  goster("bekleyenVar", bekleyen.length > 0);
   yaz("uygulananSayi", String(uygulanan.length));
   goster("bekleyenBos", !bekleyen.length && !D.yukleniyor && !D.hata);
   goster("uygulananBos", !uygulanan.length);
@@ -1234,13 +1924,11 @@ async function islem(c, fiil, kart) {
   D.sonIslem = `Son işlem: #${c.id} ${f.olumlu} · ${simdi()}`;
   yaz("sonIslem", D.sonIslem);
   await bekle(400);
-  D.oneriler = await api.oneriler().catch(() => D.oneriler);
-  delete imzalar.bekleyen;
-  delete imzalar.uygulanan;
   D.cikan = null;
   D.islemde = false;
-  danismanCiz();
-  karsilastirmaCiz();
+  delete imzalar.bekleyen;
+  delete imzalar.uygulanan;
+  await tazele();
 }
 
 async function oneriIste() {
@@ -1264,8 +1952,11 @@ async function oneriIste() {
   } finally {
     D.yukleniyor = false;
     danismanCiz();
+    gecmisCiz();
   }
 }
+
+// ---------- kararlar ----------
 
 const cihazTuru = (k) => (/FAN/i.test(k.device_code) ? "fan" : "isik");
 const eylemYazi = (k) => (k.action === "turn_on" ? "açıldı" : "kapatıldı");
@@ -1326,21 +2017,42 @@ function aciklamaKutusu(kayit) {
 
 function kararSatiri(k, i) {
   const n = kopya("t-karar");
-  n.style.animationDelay = `${640 + i * 70}ms`;
+  n.style.animationDelay = `${Math.min(i, 12) * 40}ms`;
   n.dataset.id = k.id;
   const fan = cihazTuru(k) === "fan";
-  doldur(n, { saat: saatYaz(k.evaluated_at), cihaz: `${ODA_ADI[k.room_code] ?? k.room_code} · ${fan ? "fan" : "ışık"}`, kural: k.rule_code });
+  doldur(n, { saat: anYaz(k.evaluated_at), cihaz: `${ODA_ADI[k.room_code] ?? k.room_code} · ${fan ? "fan" : "ışık"}`, kural: k.rule_code });
   $('[data-a="isik"]', n).hidden = fan;
   $('[data-a="fan"]', n).hidden = !fan;
   $('[data-a="acildi"]', n).hidden = k.action !== "turn_on";
   $('[data-a="kapandi"]', n).hidden = k.action === "turn_on";
   $('[data-a="neden"]', n).addEventListener("click", () => nedenAc(k));
+  const cihaz = $('[data-t="cihaz"]', n);
+  cihaz.classList.add("tikla");
+  cihaz.title = "Odanın ayrıntısı";
+  cihaz.addEventListener("click", () => odaAc(k.room_code));
+  const kural = $('[data-t="kural"]', n);
+  kural.classList.add("tikla");
+  kural.title = "Kuralı aç";
+  kural.addEventListener("click", () => kuralaGit(k.rule_code));
   return n;
 }
 
+function filtreCiz() {
+  if (!degisti("filtre", [D.filtreOda, D.filtreKural])) return;
+  const dugme = (secili, deger_, metin, ayarla) => el("button", {
+    type: "button", className: "secenek", ariaPressed: String(secili === deger_), onclick: () => { ayarla(deger_); kararlarCiz(); },
+  }, metin);
+  $("#filtre-oda").replaceChildren(...[null, ...ODALAR].map((o) => dugme(D.filtreOda, o, o ? ODA_ADI[o] : "Tümü", (v) => { D.filtreOda = v; })));
+  $("#filtre-kural").replaceChildren(...[null, "R01", "R05", "R06", "R07"].map((r) => dugme(D.filtreKural, r, r ?? "Tümü", (v) => { D.filtreKural = v; })));
+}
+
 function kararlarCiz() {
-  const liste = D.kararlar.filter((k) => k.executed).slice(0, 5);
-  const kok = $("#kararlar");
+  filtreCiz();
+  const liste = D.kararlar
+    .filter((k) => k.executed && (!D.filtreOda || k.room_code === D.filtreOda) && (!D.filtreKural || k.rule_code === D.filtreKural))
+    .slice(0, 50);
+  goster("kararYok", !liste.length);
+  const kok = $("#karar-listesi");
   if (degisti("kararlar", liste)) kok.replaceChildren(...liste.map(kararSatiri));
   for (const satir of kok.children) {
     const id = Number(satir.dataset.id);
@@ -1361,16 +2073,106 @@ function kararlarCiz() {
   }
 }
 
+function kuralaGit(kod, param, oda) {
+  git("kurallar");
+  if (param) duzenAc(kod, param, oda ?? null);
+  setTimeout(() => $(`[data-kural="${kod}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+
+// ---------- oda çekmecesi ----------
+
+function odaAc(kod) {
+  if (!ODA_ADI[kod]) return;
+  D.cekmece = kod;
+  delete imzalar.cekmece;
+  $("#perde").hidden = false;
+  $("#cekmece").hidden = false;
+  cekmeceCiz();
+  $("#cekmece-kapat").focus();
+}
+
+function cekmeceKapat() {
+  if (!D.cekmece) return;
+  D.cekmece = null;
+  $("#perde").hidden = true;
+  $("#cekmece").hidden = true;
+}
+
+function cekmeceCiz() {
+  const kod = D.cekmece;
+  if (!kod) return;
+  const z = odaVerisi(kod);
+  const dersler = odaDersleri(kod);
+  const kararlar = D.kararlar.filter((k) => k.executed && k.room_code === kod).slice(0, 8);
+  if (!degisti("cekmece", [kod, z, dersler, kararlar, D.kurallar, D.bagli])) return;
+  $("#cekmece-baslik").textContent = ODA_ADI[kod];
+  const olcu = (ad, metin) => el("div", {}, el("div", { className: "mini-ad" }, ad), el("div", { className: "mini-deger", style: "font-size: 18px" }, metin));
+  const bolum = (baslik, ...icerik) => el("section", { style: "display: flex; flex-direction: column; gap: 8px" }, el("h3", {}, baslik), ...icerik);
+  const durum = bolum(D.bagli ? "Şu an (ESP32)" : "Şu an (backend'in son kararları)",
+    el("div", { className: "olcu" },
+      olcu("Doluluk", z ? (z.dolu ? "Dolu" : "Boş") + (z.gercekteBos ? " (gerçekte boş)" : "") : "—"),
+      olcu("Işık", gecerli(z?.isik) ? `%${Math.round(z.isik)}` : "—"),
+      ...(kod === "AMFI" || kod === "LAB" ? [olcu("Fan", gecerli(z?.fan) ? `%${Math.round(z.fan)}` : "—")] : []),
+      olcu("Gün ışığı", gecerli(z?.gun) ? `%${Math.round(z.gun)}` : "—"),
+      olcu("Sıcaklık", gecerli(z?.sic) ? `${sayi(z.sic, 1)} °C` : "—"),
+      olcu("Doluluk p", sayi(z?.p, 2))));
+  const ayarlar = [];
+  for (const r of D.kurallar) {
+    const degerler = cozulmus(r, kod);
+    for (const m of r.menu) {
+      const [ad, birim] = PARAMETRE[m.param] ?? [m.param, ""];
+      const ozel = r.params.by_room?.[kod]?.[m.param] != null;
+      ayarlar.push(el("button", {
+        type: "button", className: "param tikla", style: "all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 2px 12px; padding: 10px 14px; border-radius: 14px; background: #F7F7F9",
+        title: "Bu oda için değiştir", onclick: () => kuralaGit(r.code, m.param, kod),
+      },
+      el("span", { style: "font-size: 14.5px; font-weight: 650" }, `${r.code} · ${ad}`),
+      el("span", { className: "sayi", style: "font-size: 16px; font-weight: 650; text-align: right" }, birimli(degerler[m.param], birim)),
+      el("span", { style: "grid-column: 1 / -1; font-size: 12.5px; color: var(--ucuncul)" }, ozel ? "bu odaya özel" : "varsayılan")));
+    }
+  }
+  const gunluk = [1, 2, 3, 4, 5].map((g) => [g, dersler.filter((x) => x.day_of_week === g)]);
+  const program = bolum("Dersler (maket haftası)",
+    ...(kod === "KORIDOR" ? [el("div", { className: "bos-satir" }, "Koridorda ders yok; teneffüslerde dolar.")]
+      : gunluk.map(([g, liste]) => el("div", { style: "display: flex; justify-content: space-between; gap: 12px; font-size: 15px" },
+        el("span", { style: "color: var(--ikincil)" }, GUNLER[g - 1]),
+        el("span", { className: "sayi", style: "font-weight: 600" }, liste.length ? liste.map((x) => `${x.start}–${x.end}`).join(", ") : "ders yok")))));
+  const son = bolum("Son kararlar",
+    ...(kararlar.length ? kararlar.map((k) => el("div", { style: "display: flex; justify-content: space-between; gap: 12px; font-size: 15px" },
+      el("span", { className: "sayi", style: "color: var(--ikincil)" }, anYaz(k.evaluated_at)),
+      el("span", { style: "font-weight: 600" }, `${cihazTuru(k) === "fan" ? "fan" : "ışık"} ${eylemYazi(k)}`),
+      el("span", { className: "kural", style: "font-size: 13px" }, k.rule_code)))
+      : [el("div", { className: "bos-satir" }, "Bu odada henüz karar yok.")]),
+    el("button", { type: "button", className: "dugme dugme-ikincil", style: "align-self: flex-start", onclick: () => { D.filtreOda = kod; git("kararlar"); kararlarCiz(); } }, "Bu odanın bütün kararları"));
+  $("#cekmece-icerik").replaceChildren(durum, program, son, bolum("Bu odada geçerli kural değerleri", ...ayarlar));
+}
+
+// ---------- döngü ----------
+
 function ciz() {
   ustCiz();
   maketCiz();
   gucCiz();
+  ozetCiz();
   deneyCiz();
   sayacCiz();
   isiCiz();
+  maketKontrolCiz();
+  kurallarCiz();
+  gecmisCiz();
+  programCiz();
   danismanCiz();
   karsilastirmaCiz();
   kararlarCiz();
+  cekmeceCiz();
+}
+
+async function tazele() {
+  const [o, r] = await Promise.allSettled([api.oneriler(), api.kurallar()]);
+  if (o.status === "fulfilled") D.oneriler = o.value;
+  if (r.status === "fulfilled") D.kurallar = r.value;
+  D.oneriDamga++;
+  ciz();
 }
 
 let yoklaniyor = false;
@@ -1380,7 +2182,7 @@ async function yokla() {
   try {
     // A poll that started before a local change would bring back the old list.
     const damga = D.oneriDamga;
-    const [m, k, o, c] = await Promise.allSettled([api.maket(), api.kararlar(), api.oneriler(), api.karsilastirma()]);
+    const [m, k, o, c, r] = await Promise.allSettled([api.maket(), api.kararlar(), api.oneriler(), api.karsilastirma(), api.kurallar()]);
     if (m.status === "fulfilled") {
       D.maket = m.value;
       if (m.value.connected) {
@@ -1391,6 +2193,8 @@ async function yokla() {
     if (k.status === "fulfilled") D.kararlar = k.value;
     if (o.status === "fulfilled" && !D.cikan && damga === D.oneriDamga) D.oneriler = o.value;
     if (c.status === "fulfilled") D.karsilastirma = c.value;
+    if (r.status === "fulfilled" && damga === D.oneriDamga) D.kurallar = r.value;
+    if (!D.program.length) D.program = await api.program().catch(() => []);
     D.bagli = telemetriTaze();
     if (!D.bagli) D.odalar = await api.odalar().catch(() => null);
     ciz();
@@ -1410,7 +2214,26 @@ function sayacBaslat() {
   setTimeout(() => { D.ilerleme = 1; sayacCiz(); }, 1900);
 }
 
+for (const b of $$("[data-komut]")) {
+  b.dataset.ad = b.textContent.trim();
+  b.addEventListener("click", () => komutGonder(b.dataset.komut));
+}
+for (const b of $$("[data-git]")) b.addEventListener("click", () => git(b.dataset.git));
+for (const oda of $$(".oda[data-oda]")) {
+  oda.addEventListener("click", () => odaAc(oda.dataset.oda));
+  oda.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      odaAc(oda.dataset.oda);
+    }
+  });
+}
+$("#perde").addEventListener("click", cekmeceKapat);
+$("#cekmece-kapat").addEventListener("click", cekmeceKapat);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") cekmeceKapat(); });
+window.addEventListener("hashchange", sayfaAc);
 $("#oneri-iste").addEventListener("click", oneriIste);
+sayfaAc();
 ciz();
 sayacBaslat();
 yokla();
