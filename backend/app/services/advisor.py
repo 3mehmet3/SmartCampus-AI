@@ -16,7 +16,7 @@ from app.core.config import get_settings
 from app.models import AutomationDecision, AutomationRule, Classroom, Device, LLMInteraction
 from app.models import RuleChange as RuleChangeRow
 from app.services.automation import load_rules, rule_config
-from app.services.metrics import maket_smart_report
+from app.services.metrics import maket_week
 from simulator import maket
 from simulator.context import suggestion_context
 from simulator.effect import Effect
@@ -99,8 +99,9 @@ async def explain_decision(
 async def suggest_changes(session: AsyncSession, client: LLMClient) -> dict[str, Any]:
     rules = await load_rules(session)
     configs = {r.code: rule_config(r) for r in rules}
-    ctx = suggestion_context(await maket_smart_report(session), configs)
-    result = await suggest(ctx, configs, client)
+    week = await maket_week(session)
+    ctx = suggestion_context(week.report, configs)
+    result = await suggest(ctx, configs, client, maket.diagnosis(week))
     response_json = {"suggestions": result["accepted"]} if result["status"] == "ok" else None
     interaction = await _log(session, result["call"], response_json)
 

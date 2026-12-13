@@ -81,7 +81,7 @@ async def test_suggestions_create_pending_rule_changes_and_log_interaction(clien
         "success",
         "llm",
     )
-    assert set(interaction.context) == {"metrics", "params", "menu"}
+    assert set(interaction.context) == {"metrics", "params", "menu", "diagnosis"}
     assert interaction.context["metrics"]["scenario"] == "maket"
     rows = list(await session.scalars(select(RuleChangeRow).order_by(RuleChangeRow.id)))
     assert [r.llm_interaction_id for r in rows] == [interaction.id] * 2

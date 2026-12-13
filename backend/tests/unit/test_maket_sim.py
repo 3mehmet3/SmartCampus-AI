@@ -96,3 +96,13 @@ def test_measured_change_on_the_maket_week():
         CAMPUS.rules, "R01", r01, apply_value(r01, None, "lecture_vacancy_timeout_min", 10)
     )
     assert worse["verdict"] == "worse"
+
+
+def test_diagnosis_names_the_rule_behind_each_false_off():
+    week = maket.run_week(load_campus().rules)
+    d = maket.diagnosis(week)
+    causes = {(c["room_code"], c["rule_code"]): c["count"] for c in d["false_off_causes"]}
+    assert causes == {("AMFI", "R05"): 1, ("LAB", "R05"): 1}
+    assert sum(causes.values()) == week.report["total"]["false_off_count"]
+    closed = {(c["room_code"], c["rule_code"]) for c in d["empty_room_closed_by"]}
+    assert ("KORIDOR", "R01") in closed and ("AMFI", "R07") in closed

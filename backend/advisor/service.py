@@ -18,7 +18,7 @@ from smartcore.types import (
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "v4"
+PROMPT_VERSION = "v5"
 UNAVAILABLE = "Öneri üretilemedi"
 ASSISTANT = "IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi"
 
@@ -41,6 +41,9 @@ SUGGEST_SYSTEM = (
     "Metrikler: false_off_count, odada kişi varken bir cihazın kapanma sayısıdır (konfor hatası, "
     "en önemli sorun). vacant_on_minutes, oda boşken açık kalan cihaz-dakikadır (israf). "
     "energy_wh_estimated tahmini enerjidir (Wh). toggle_count açma-kapama sayısıdır.\n"
+    "diagnosis varsa: false_off_causes her hatalı kapatmayı yapan kuralı (rule_code) ve odayı "
+    "verir; empty_room_closed_by boş kalan odayı hangi kuralın kaç kez kapattığını verir. "
+    "diagnosis sayılarını metinde kullanma.\n"
     "Kurallar: R01 hareket kesilince ışığı kapatır; vacancy_timeout_min ders dışında, "
     "lecture_vacancy_timeout_min ders sırasında odanın boş sayılması için beklenen hareketsiz "
     "dakikadır. Süreyi kısaltmak boşken açık kalmayı azaltır ama hareketsiz oturan kişilerin "
@@ -68,9 +71,13 @@ SUGGEST_SYSTEM = (
 )
 SUGGEST_TASK = (
     "GÖREV: Önce false_off_count değeri sıfırdan büyük olan odalardaki konfor hatasını gider, "
-    "sonra vacant_on_minutes değeri yüksek odalardaki israfı azalt. Her öneri, kanıt gösterdiği "
-    "odanın sorununu doğrudan hedeflesin; etkisi belirsiz değişiklik önerme. En fazla 3 öneri "
-    "ver. rationale ve expected_effect Türkçe olsun."
+    "sonra vacant_on_minutes değeri yüksek odalardaki israfı azalt. Hatalı kapatma için "
+    "false_off_causes'ta adı geçen kuralın parametresini değiştir; israf için o odayı "
+    "empty_room_closed_by'a göre en çok kapatan kuralın süresini kısalt. Parametre zaten "
+    "menünün sınırındaysa o oda için öneri verme. Her öneri, kanıt gösterdiği odanın sorununu "
+    "doğrudan hedeflesin; etkisi belirsiz değişiklik önerme. En fazla 3 öneri ver; hiçbir "
+    "değişiklik gerekmiyorsa boş liste ver. rationale ve expected_effect Türkçe olsun. "
+    "JSON'dan sonra hiçbir şey yazma."
 )
 
 
@@ -93,9 +100,15 @@ async def explain(record: DecisionRecord, client: LLMClient) -> ExplanationResul
 
 
 async def suggest(
-    ctx: SuggestionContext, rules: Mapping[str, RuleConfig], client: LLMClient
+    ctx: SuggestionContext,
+    rules: Mapping[str, RuleConfig],
+    client: LLMClient,
+    diagnosis: Mapping[str, Any] | None = None,
 ) -> SuggestionResult:
-    context = dict(ctx)
+    """diagnosis (which rule caused what) goes to the model; it is not a source of numbers."""
+    context: dict[str, Any] = dict(ctx)
+    if diagnosis:
+        context["diagnosis"] = dict(diagnosis)
     result = await client.complete(SUGGEST_SYSTEM, _user(context, SUGGEST_TASK), _hash(context))
 
     def call(source: Literal["llm", "none"], status: Any, error: str | None) -> LLMCallRecord:

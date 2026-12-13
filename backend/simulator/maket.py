@@ -2,9 +2,11 @@
 
 import math
 import struct
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, date, datetime, time, timedelta
+from typing import Any
 from zoneinfo import ZoneInfo
 
 from simulator.effect import Effect, effect_of
@@ -158,6 +160,29 @@ class WeekResult:
     report: MetricsReport
     steps: tuple[StepRecord, ...]
     decisions: tuple[TimedDecision, ...]
+
+
+def diagnosis(week: WeekResult) -> dict[str, list[dict[str, Any]]]:
+    """Which rule switched devices off with people inside, and which closed empty rooms."""
+    people = {(s.at, s.room_code): s.people for s in week.steps}
+    false_offs: Counter[tuple[str, str]] = Counter()
+    closed: Counter[tuple[str, str]] = Counter()
+    for td in week.decisions:
+        d = td.decision
+        if not d.executed or d.action != "turn_off":
+            continue
+        target = false_offs if people.get((td.at, d.room_code)) else closed
+        target[(d.room_code, d.rule_code)] += 1
+    return {
+        "false_off_causes": [
+            {"room_code": room, "rule_code": rule, "count": n}
+            for (room, rule), n in sorted(false_offs.items())
+        ],
+        "empty_room_closed_by": [
+            {"room_code": room, "rule_code": rule, "count": n}
+            for (room, rule), n in sorted(closed.items())
+        ],
+    }
 
 
 def maket_campus(campus: Campus | None = None) -> Campus:

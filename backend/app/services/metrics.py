@@ -16,7 +16,7 @@ from smartcore.types import ComparisonReport, DeviceSpec, MetricsReport, StepRec
 
 STEP_S = 10
 _comparison_cache: dict[tuple, ComparisonReport] = {}
-_smart_cache: dict[tuple, MetricsReport] = {}
+_week_cache: dict[tuple, maket.WeekResult] = {}
 
 
 async def latest_time(session: AsyncSession) -> datetime | None:
@@ -94,10 +94,10 @@ async def comparison(session: AsyncSession) -> ComparisonReport:
     return _comparison_cache[key]
 
 
-async def maket_smart_report(session: AsyncSession) -> MetricsReport:
+async def maket_week(session: AsyncSession) -> maket.WeekResult:
     """Maket week with the current database rules (suggestion context)."""
     current = [rule_config(r) for r in await load_rules(session)]
     key = tuple((r.code, r.version) for r in current)
-    if key not in _smart_cache:
-        _smart_cache[key] = (await asyncio.to_thread(maket.run_week, current)).report
-    return _smart_cache[key]
+    if key not in _week_cache:
+        _week_cache[key] = await asyncio.to_thread(maket.run_week, current)
+    return _week_cache[key]

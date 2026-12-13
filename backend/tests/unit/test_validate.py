@@ -45,6 +45,12 @@ def test_accepts_turkish_decimal_comma():
     assert (s["room_code"], s["current_value"], s["proposed_value"]) == ("AMFI", 15.0, 25.0)
 
 
+def test_parse_ignores_a_note_after_the_json():
+    text = '```json\n{"suggestions": []}\n```\n\n*Not: KORIDOR için öneri yok.*'
+    assert parse_json(text) == {"suggestions": []}
+    assert parse_json('Cevap: {"a": 1} bitti') == {"a": 1}
+
+
 def test_rejects_out_of_range():
     assert "not in [10, 40]" in rejected_reason(suggestion(proposed_value=45))
 

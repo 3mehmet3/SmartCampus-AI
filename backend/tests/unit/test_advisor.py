@@ -97,6 +97,18 @@ async def test_suggestions_split_accepted_and_rejected():
     assert "menu" in user and "proposed_value" in system
 
 
+async def test_diagnosis_goes_to_the_model_and_changes_the_hash():
+    answer = json.dumps({"suggestions": []})
+    llm = ScriptedLLM(answer, answer)
+    causes = {"false_off_causes": [{"room_code": "AMFI", "rule_code": "R05", "count": 2}]}
+    await suggest(sample_context(), RULES, llm)
+    result = await suggest(sample_context(), RULES, llm, causes)
+    [(_, plain, plain_hash), (_, user, user_hash)] = llm.calls
+    assert '"diagnosis"' not in plain and '"rule_code": "R05"' in user
+    assert plain_hash != user_hash
+    assert result["call"]["context"]["diagnosis"] == causes
+
+
 def test_suggest_prompt_names_every_metric_and_menu_param():
     for metric in RoomMetrics.__annotations__:
         assert metric in SUGGEST_SYSTEM

@@ -23,7 +23,10 @@ METRICS = frozenset(RoomMetrics.__annotations__)
 
 
 def parse_json(text: str) -> Any:
-    return json.loads(FENCE.sub("", text.strip()))
+    """The first JSON value in the text; a note the model writes after it is ignored."""
+    body = FENCE.sub("", text.strip())
+    start = min((i for i in (body.find("{"), body.find("[")) if i >= 0), default=0)
+    return json.JSONDecoder().raw_decode(body, start)[0]
 
 
 def ungrounded_numbers(
