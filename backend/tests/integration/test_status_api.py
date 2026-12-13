@@ -3,7 +3,7 @@
 from datetime import timedelta
 
 from app.main import TITLE
-from simulator.story import AFTER, BEFORE
+from simulator.maket import CLASSIC, CURRENT, INITIAL
 from tests.integration.test_ingest import T0, packet, post
 
 
@@ -62,12 +62,12 @@ async def test_metrics_live_has_null_false_off(client):
 async def test_comparison_has_three_columns(client):
     report = (await client.get("/api/v1/comparison")).json()
 
-    assert (report["source"], report["scenario"], report["seed"]) == ("simulation", "demo", 42)
+    assert (report["source"], report["scenario"], report["seed"]) == ("simulation", "maket", 0)
     labels = [c["label"] for c in report["columns"]]
-    assert labels == ["Manuel", BEFORE, AFTER]
-    manual, before, after = report["columns"]
-    assert manual["savings_pct"] is None
-    assert before == {**after, "label": BEFORE}
+    assert labels == [CLASSIC, INITIAL, CURRENT]
+    classic, before, after = report["columns"]
+    assert classic["savings_pct"] is None
+    assert before == {**after, "label": INITIAL}
 
 
 async def test_dashboard_served_at_root(client):

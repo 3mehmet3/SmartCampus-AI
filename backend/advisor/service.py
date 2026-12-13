@@ -18,7 +18,7 @@ from smartcore.types import (
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 UNAVAILABLE = "Öneri üretilemedi"
 ASSISTANT = "IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi"
 
@@ -33,7 +33,8 @@ EXPLAIN_SYSTEM = (
 EXPLAIN_TASK = "GÖREV: Bu otomasyon kararını bir öğretim üyesine 2-3 cümleyle Türkçe açıkla."
 
 SUGGEST_SYSTEM = (
-    f"Sen {ASSISTANT}'nin enerji tasarrufu danışmanısın. CONTEXT'te bir günlük simülasyonun "
+    f"Sen {ASSISTANT}'nin enerji tasarrufu danışmanısın. CONTEXT'te maketin simüle okul "
+    "haftasının (5 gün, 08:00-16:00, dakikada bir okuma, kararları bu kurallar verir) "
     "metrikleri (metrics: oda başına rooms, toplam total), kuralların şu anki parametreleri "
     "(params, by_room oda bazlı değerlerdir) ve değiştirilebilecek parametrelerin menüsü "
     "(menu: rule_code, param, min, max) var.\n"
@@ -47,10 +48,12 @@ SUGGEST_SYSTEM = (
     "odalarda kişiler ders sırasında bulunduğu için o odalardaki hatalı kapatma "
     "lecture_vacancy_timeout_min ile giderilir; vacancy_timeout_min ders sırasında kullanılmaz. "
     "R05 ışığı ölçülen lux'a "
-    "göre yakar (lux_on_below altında) ve söndürür (lux_off_above üstünde). R06 fanı sıcaklığa "
+    "göre yakar (lux_on_below altında) ve söndürür (lux_off_above üstünde); dolu odada gün "
+    "ışığı lux_off_above'u geçince ışığın sönmesi de false_off_count'a sayılır. R06 fanı sıcaklığa "
     "göre açar (fan_on_above_c üstünde) ve kapatır (fan_off_below_c altında); "
     "min_toggle_interval_s iki fan değişimi arasındaki en kısa süredir. R07 ders dışında son "
-    "hareketten after_hours_timeout_min dakika sonra odadaki her şeyi kapatır.\n"
+    "hareketten after_hours_timeout_min dakika sonra odadaki her şeyi kapatır; ders dışında "
+    "R01'den kısa olduğu sürece boş odayı kapatan R07'dir, o zaman R01'i değiştirmek etkisizdir.\n"
     "Yalnızca menüdeki parametreleri, menüdeki aralıkta değiştirmeyi öner. current_value "
     "parametrenin şu anki değeri olmalı; room_code null ise varsayılan değer, bir oda kodu ise "
     "o odanın değeri değişir. evidence içindeki her öğe metrics'teki bir değeri aynen aktarır: "

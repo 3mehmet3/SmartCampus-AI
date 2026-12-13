@@ -11,17 +11,13 @@ from app.main import app
 from app.models import AutomationDecision, AutomationRule, LLMInteraction
 from app.models import RuleChange as RuleChangeRow
 from app.services.advisor import get_llm_client
-from app.services.metrics import DEMO, DEMO_SEED
-from simulator.offline import run
-from simulator.scenario import load_scenario
+from simulator.maket import run_week
 from smartcore.campus import load_campus
 from tests.fakes import ScriptedLLM
 from tests.integration.test_ingest import T0, packet, post
 
 CAMPUS = load_campus()
-DEMO_TOTAL = run(load_scenario(DEMO, CAMPUS.timezone), "smart", DEMO_SEED, campus=CAMPUS).report[
-    "total"
-]
+WEEK_TOTAL = run_week(CAMPUS.rules).report["total"]
 
 
 def lux_suggestion(param: str, current: float, proposed: float) -> dict:
@@ -36,7 +32,7 @@ def lux_suggestion(param: str, current: float, proposed: float) -> dict:
             {
                 "metric": "energy_wh_estimated",
                 "room_code": "TOTAL",
-                "value": DEMO_TOTAL["energy_wh_estimated"],
+                "value": WEEK_TOTAL["energy_wh_estimated"],
             }
         ],
         "expected_effect": "Enerji tüketimi azalır.",
@@ -86,7 +82,7 @@ async def test_suggestions_create_pending_rule_changes_and_log_interaction(clien
         "llm",
     )
     assert set(interaction.context) == {"metrics", "params", "menu"}
-    assert interaction.context["metrics"]["scenario"] == "demo"
+    assert interaction.context["metrics"]["scenario"] == "maket"
     rows = list(await session.scalars(select(RuleChangeRow).order_by(RuleChangeRow.id)))
     assert [r.llm_interaction_id for r in rows] == [interaction.id] * 2
     assert rows[0].new_params["lux_on_below"] == 250
@@ -199,8 +195,8 @@ async def test_suggestions_and_listing_carry_measured_effect(client, llm):
 
     assert len(effects) == 2
     for effect in effects:
-        assert (effect["scenario"], effect["seed"]) == ("demo", DEMO_SEED)
-        assert effect["before"]["energy_wh_estimated"] == DEMO_TOTAL["energy_wh_estimated"]
+        assert (effect["scenario"], effect["seed"]) == ("maket", 0)
+        assert effect["before"]["energy_wh_estimated"] == WEEK_TOTAL["energy_wh_estimated"]
         assert effect["verdict"] in {"better", "neutral", "worse"}
 
     pending = (await client.get("/api/v1/rule-changes")).json()

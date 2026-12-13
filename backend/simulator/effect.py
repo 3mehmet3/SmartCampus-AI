@@ -48,11 +48,15 @@ def measure_change(
     if before is None:
         before = smart_report(scenario, seed, campus, with_params(rules, rule_code, old_params))
     after = smart_report(scenario, seed, campus, with_params(rules, rule_code, new_params))
+    return effect_of(before, after)
+
+
+def effect_of(before: MetricsReport, after: MetricsReport) -> Effect:
     b = {m: before["total"][m] for m in METRICS}
     a = {m: after["total"][m] for m in METRICS}
     return {
-        "scenario": scenario.name,
-        "seed": seed,
+        "scenario": after["scenario"] or "",
+        "seed": after["seed"] or 0,
         "before": b,
         "after": a,
         "verdict": verdict(b, a),

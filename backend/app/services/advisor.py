@@ -16,12 +16,11 @@ from app.core.config import get_settings
 from app.models import AutomationDecision, AutomationRule, Classroom, Device, LLMInteraction
 from app.models import RuleChange as RuleChangeRow
 from app.services.automation import load_rules, rule_config
-from app.services.metrics import DEMO, DEMO_SEED, demo_smart_report
+from app.services.metrics import maket_smart_report
+from simulator import maket
 from simulator.context import suggestion_context
-from simulator.effect import Effect, measure_change
-from simulator.scenario import load_scenario
+from simulator.effect import Effect
 from smartcore import rule_changes
-from smartcore.campus import load_campus
 from smartcore.types import DecisionRecord, LLMCallRecord, RuleChange, RuleConfig
 
 _effect_cache: dict[tuple[Any, ...], Effect] = {}
@@ -90,7 +89,7 @@ async def explain_decision(
 async def suggest_changes(session: AsyncSession, client: LLMClient) -> dict[str, Any]:
     rules = await load_rules(session)
     configs = {r.code: rule_config(r) for r in rules}
-    ctx = suggestion_context(await demo_smart_report(session), configs)
+    ctx = suggestion_context(await maket_smart_report(session), configs)
     result = await suggest(ctx, configs, client)
     response_json = {"suggestions": result["accepted"]} if result["status"] == "ok" else None
     interaction = await _log(session, result["call"], response_json)
@@ -163,7 +162,7 @@ async def measured_effect(
     old_params: Mapping[str, Any],
     new_params: Mapping[str, Any],
 ) -> Effect:
-    """Demo scenario and seed, the other rules as they are now; cached per rule versions."""
+    """Maket week, the other rules as they are now; cached per rule versions."""
     key = (
         tuple((r.code, r.version) for r in current),
         rule_code,
@@ -172,17 +171,9 @@ async def measured_effect(
     )
     if key not in _effect_cache:
         _effect_cache[key] = await asyncio.to_thread(
-            _measure, list(current), rule_code, dict(old_params), dict(new_params)
+            maket.measure_change, list(current), rule_code, dict(old_params), dict(new_params)
         )
     return _effect_cache[key]
-
-
-def _measure(
-    current: list[RuleConfig], rule_code: str, old: dict[str, Any], new: dict[str, Any]
-) -> Effect:
-    campus = load_campus()
-    scenario = load_scenario(DEMO, campus.timezone)
-    return measure_change(scenario, DEMO_SEED, campus, current, rule_code, old, new)
 
 
 async def decide(session: AsyncSession, change_id: int, verb: str) -> dict[str, Any]:

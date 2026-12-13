@@ -4,9 +4,10 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timedelta
 from pathlib import Path
+from typing import Protocol
 
 from simulator.manual import ButtonChart, states_at
-from simulator.scenario import RoomModel, Scenario
+from simulator.scenario import Reading, RoomModel, Scenario
 from smartcore.campus import in_lecture, load_campus
 from smartcore.engine import evaluate
 from smartcore.metrics import compute_metrics
@@ -24,6 +25,12 @@ from smartcore.types import (
     RuleConfig,
     StepRecord,
 )
+
+
+class World(Protocol):
+    def people(self, room: str, at: datetime) -> int: ...
+
+    def read(self, room: str, at: datetime, light_on: bool) -> Reading: ...
 
 
 @dataclass(frozen=True)
@@ -48,6 +55,7 @@ def run(
     campus: Campus | None = None,
     rules: Sequence[RuleConfig] | None = None,
     chart: ButtonChart | None = None,
+    world: World | None = None,
 ) -> RunResult:
     """Run the scenario step by step; write metrics, ground truth and decisions to out if given."""
     if mode == "manual" and chart is None:
@@ -56,7 +64,7 @@ def run(
     rules = tuple(campus.rules if rules is None else rules)
     tz = campus.timezone
     r01 = next(r for r in rules if r.code == "R01")
-    model = RoomModel(scenario, seed)
+    model = world or RoomModel(scenario, seed)
 
     occ_params = {
         room.code: occupancy_params(

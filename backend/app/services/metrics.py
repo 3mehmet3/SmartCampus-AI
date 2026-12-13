@@ -1,8 +1,7 @@
-"""Live metrics from device_state_history and the offline comparison (F3-05)."""
+"""Live metrics from device_state_history and the maket-week comparison (F3-05)."""
 
 import asyncio
 from datetime import UTC, datetime, timedelta
-from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import func, select
@@ -10,17 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Classroom, Device, DeviceStateHistory, SensorReading
 from app.services.automation import load_rules, rule_config
-from simulator.manual import load_chart
-from simulator.offline import run
-from simulator.scenario import load_scenario
-from simulator.story import before_after
+from simulator import maket
 from smartcore.campus import load_campus
 from smartcore.metrics import compute_metrics
-from smartcore.types import ComparisonReport, DeviceSpec, MetricsReport, RuleConfig, StepRecord
+from smartcore.types import ComparisonReport, DeviceSpec, MetricsReport, StepRecord
 
 STEP_S = 10
-DEMO = Path(__file__).resolve().parents[2] / "simulator" / "scenarios" / "demo.json"
-DEMO_SEED = 42
 _comparison_cache: dict[tuple, ComparisonReport] = {}
 _smart_cache: dict[tuple, MetricsReport] = {}
 
@@ -90,33 +84,20 @@ def _state_at(changes: list[DeviceStateHistory], at: datetime) -> str:
 
 
 async def comparison(session: AsyncSession) -> ComparisonReport:
-    """Demo scenario, seed 42: manual chart, campus.json rules, current database rules."""
+    """Maket week: firmware Klasik, campus.json rules, current database rules."""
     current = [rule_config(r) for r in await load_rules(session)]
     key = tuple((r.code, r.version) for r in current)
     if key not in _comparison_cache:
-        _comparison_cache[key] = await asyncio.to_thread(_compare, current)
+        _comparison_cache[key] = await asyncio.to_thread(
+            maket.comparison, load_campus().rules, current
+        )
     return _comparison_cache[key]
 
 
-async def demo_smart_report(session: AsyncSession) -> MetricsReport:
-    """Demo scenario, seed 42, smart mode with the current database rules (suggestion context)."""
+async def maket_smart_report(session: AsyncSession) -> MetricsReport:
+    """Maket week with the current database rules (suggestion context)."""
     current = [rule_config(r) for r in await load_rules(session)]
     key = tuple((r.code, r.version) for r in current)
     if key not in _smart_cache:
-        _smart_cache[key] = await asyncio.to_thread(_smart, current)
+        _smart_cache[key] = (await asyncio.to_thread(maket.run_week, current)).report
     return _smart_cache[key]
-
-
-def _smart(current: list[RuleConfig]) -> MetricsReport:
-    campus = load_campus()
-    scenario = load_scenario(DEMO, campus.timezone)
-    return run(scenario, "smart", DEMO_SEED, campus=campus, rules=current).report
-
-
-def _compare(current: list[RuleConfig]) -> ComparisonReport:
-    campus = load_campus()
-    scenario = load_scenario(DEMO, campus.timezone)
-    day = scenario.start.astimezone(ZoneInfo(campus.timezone)).date()
-    chart = load_chart(DEMO.with_name("demo.manual.json"), day, campus.timezone)
-    report, _ = before_after(scenario, DEMO_SEED, chart, campus, campus.rules, current)
-    return report
