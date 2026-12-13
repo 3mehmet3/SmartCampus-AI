@@ -21,6 +21,9 @@ from simulator import maket
 from simulator.context import suggestion_context
 from simulator.effect import Effect
 from smartcore import rule_changes
+from smartcore.campus import load_campus
+from smartcore.menu import MENU, check_params
+from smartcore.params import resolve_params
 from smartcore.types import DecisionRecord, LLMCallRecord, RuleChange, RuleConfig
 
 _effect_cache: dict[tuple[Any, ...], Effect] = {}
@@ -43,6 +46,13 @@ def get_llm_client() -> LLMClient:
 
 class NotFound(Exception):
     pass
+
+
+class Invalid(Exception):
+    pass
+
+
+MANUAL_RATIONALE = "Dashboard'dan elle ayarlandı."
 
 
 async def explain_decision(
@@ -118,6 +128,52 @@ async def suggest_changes(session: AsyncSession, client: LLMClient) -> dict[str,
         "rejected": result["rejected"],
         "interaction_id": interaction.id,
     }
+
+
+async def manual_change(
+    session: AsyncSession, rule_code: str, room_code: str | None, param: str, value: float
+) -> dict[str, Any]:
+    """A pending change from the dashboard; approve, reject and revert work as for suggestions."""
+    rules = await load_rules(session)
+    rule = next((r for r in rules if r.code == rule_code), None)
+    if rule is None:
+        raise NotFound(f"rule {rule_code} not found")
+    if param not in MENU.get(rule_code, {}):
+        raise Invalid(f"{rule_code} {param} is not adjustable")
+    if room_code is not None and room_code not in {r.code for r in load_campus().rooms}:
+        raise Invalid(f"unknown room {room_code}")
+    config = rule_config(rule)
+    current = resolve_params(config.params, room_code or "").get(param)
+    proposed = int(value) if float(value).is_integer() else value
+    if current == proposed:
+        raise Invalid(f"{param} is already {proposed}")
+    suggestion = {
+        "rule_code": rule_code,
+        "room_code": room_code,
+        "param": param,
+        "current_value": current,
+        "proposed_value": proposed,
+        "rationale": MANUAL_RATIONALE,
+        "evidence": [],
+        "expected_effect": "",
+        "source": "manual",
+    }
+    change = rule_changes.propose(config, suggestion, 0)
+    errors = check_params(rule_code, change.new_params)
+    if errors:
+        raise Invalid("; ".join(errors))
+    row = RuleChangeRow(
+        rule_id=rule.id,
+        old_params=dict(change.old_params),
+        new_params=dict(change.new_params),
+        suggestion=suggestion,
+    )
+    session.add(row)
+    await session.flush()
+    effect = await measured_effect(
+        [rule_config(r) for r in rules], rule_code, change.old_params, change.new_params
+    )
+    return {"id": row.id, "suggestion": suggestion, "measured_effect": effect}
 
 
 def change_status(row: RuleChangeRow) -> str:

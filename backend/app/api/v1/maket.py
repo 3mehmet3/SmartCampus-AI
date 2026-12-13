@@ -1,17 +1,25 @@
-"""GET /maket: live state of the physical maket, read from its ESP32; power from maket_samples."""
+"""The physical maket: live state from its ESP32, power from maket_samples, commands (V23)."""
 
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
 from sqlalchemy import func, select
 
 from app.api.deps import SessionDep
 from app.core.config import get_settings
 from app.models import SensorReading
 from app.services.automation import TIMEZONE
-from app.services.maket import MAX_GAP_S, MaketBridge, energy_wh, power_history
+from app.services.maket import (
+    MAX_GAP_S,
+    Command,
+    MaketBridge,
+    MaketOffline,
+    energy_wh,
+    power_history,
+)
 from app.services.maket_week import week_start
 
 router = APIRouter()
@@ -39,6 +47,21 @@ async def maket(bridge: BridgeDep, session: SessionDep) -> dict[str, Any]:
         "power_history": [[at.isoformat(), w] for at, w in points],
         "energy_wh": round(energy_wh(points, max_gap_s), 4),
     }
+
+
+class CommandBody(BaseModel):
+    command: Command
+
+
+@router.post("/maket/command")
+async def maket_command(body: CommandBody, bridge: BridgeDep) -> dict[str, Any]:
+    try:
+        await bridge.command(body.command)
+    except MaketOffline as exc:
+        raise HTTPException(
+            status.HTTP_502_BAD_GATEWAY, f"Maket komutu iletilemedi: {exc}"
+        ) from exc
+    return {"ok": True, "command": body.command}
 
 
 @router.get("/maket/week-start")

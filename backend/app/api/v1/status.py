@@ -1,4 +1,4 @@
-"""Read APIs for the dashboard: rooms, decisions, metrics, comparison (F3-05, plan §2.5)."""
+"""Read APIs for the dashboard: rooms, decisions, rules, schedule, metrics, comparison (F3-05)."""
 
 from datetime import UTC, datetime
 from typing import Annotated, Any
@@ -14,12 +14,21 @@ from app.models import (
     Classroom,
     Device,
     OccupancyPeriod,
+    Schedule,
     Sensor,
     SensorReading,
 )
-from app.services.automation import TIMEZONE, fresh_value, lectures_on, room_mode
+from app.services.automation import (
+    TIMEZONE,
+    fresh_value,
+    lectures_on,
+    load_rules,
+    room_mode,
+    rule_config,
+)
 from app.services.metrics import comparison, live_metrics
 from smartcore.campus import in_lecture
+from smartcore.menu import menu_json
 from smartcore.types import ComparisonReport, MetricsReport
 
 router = APIRouter()
@@ -98,6 +107,52 @@ async def decisions(
             "suppressed_by": d.suppressed_by,
         }
         for d, room, device, rule in rows
+    ]
+
+
+@router.get("/rules")
+async def rules(session: SessionDep) -> list[dict[str, Any]]:
+    rows = await load_rules(session)
+    menu = menu_json({r.code: rule_config(r) for r in rows})
+    return [
+        {
+            "code": r.code,
+            "name": r.name,
+            "description": r.description,
+            "priority": r.priority,
+            "enabled": r.enabled,
+            "version": r.version,
+            "updated_at": r.updated_at.isoformat(),
+            "params": r.params,
+            "menu": [
+                {"param": m["param"], "min": m["min"], "max": m["max"]}
+                for m in menu
+                if m["rule_code"] == r.code
+            ],
+        }
+        for r in rows
+    ]
+
+
+@router.get("/schedule")
+async def schedule(session: SessionDep) -> list[dict[str, Any]]:
+    rows = await session.execute(
+        select(Schedule, Classroom.code)
+        .join(Classroom, Schedule.classroom_id == Classroom.id)
+        .order_by(Schedule.valid_from, Classroom.code, Schedule.day_of_week, Schedule.start_time)
+    )
+    return [
+        {
+            "room_code": room,
+            "course_code": s.course_code,
+            "title": s.title,
+            "day_of_week": s.day_of_week,
+            "start": s.start_time.strftime("%H:%M"),
+            "end": s.end_time.strftime("%H:%M"),
+            "valid_from": s.valid_from.isoformat(),
+            "valid_to": s.valid_to.isoformat(),
+        }
+        for s, room in rows
     ]
 
 

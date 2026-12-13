@@ -8,6 +8,7 @@ import pytest
 
 from app.services.maket import (
     MaketBridge,
+    MaketOffline,
     energy_wh,
     normalize,
     poll,
@@ -257,3 +258,32 @@ async def test_maket_endpoint_reports_not_connected_without_url():
     get_bridge.cache_clear()
     assert response.status_code == 200
     assert response.json() == {"connected": False, "error": "ESP32_URL tanımlı değil"}
+
+
+async def test_command_goes_to_komut_and_refreshes_the_next_snapshot():
+    calls = []
+
+    def handler(request):
+        calls.append((request.url.path, request.url.params.get("c")))
+        return (
+            httpx.Response(200, json=SAMPLE) if request.url.path == "/veri" else httpx.Response(200)
+        )
+
+    b = bridge(handler)
+    await b.snapshot()
+    await b.command("baslat")
+    await b.snapshot()
+
+    assert calls == [("/veri", None), ("/komut", "baslat"), ("/veri", None)]
+
+
+async def test_command_rejects_unknown_names_and_reports_an_unreachable_maket():
+    def down(request):
+        raise httpx.ConnectError("no route", request=request)
+
+    with pytest.raises(ValueError):
+        await bridge(down).command("reboot")
+    with pytest.raises(MaketOffline):
+        await bridge(down).command("yz")
+    with pytest.raises(MaketOffline):
+        await MaketBridge("").command("yz")

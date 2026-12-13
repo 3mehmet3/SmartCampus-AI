@@ -1,4 +1,4 @@
-"""Read-only bridge to the maket's ESP32: GET /veri, normalized for the dashboard and stored."""
+"""Bridge to the maket's ESP32: GET /veri normalized and stored; dashboard commands (V23)."""
 
 import asyncio
 import logging
@@ -6,7 +6,7 @@ import math
 from collections.abc import Awaitable, Callable, Sequence
 from contextlib import suppress
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Literal, get_args
 
 import httpx
 from sqlalchemy import select
@@ -31,6 +31,24 @@ MODEL_HOURS = tuple(range(8, 16))
 TIMEOUT_S = 2.0
 CACHE_S = 1.0
 MAX_GAP_S = 10.0
+Command = Literal[
+    "klasik",
+    "kural",
+    "yz",
+    "backend",
+    "sim",
+    "gercek",
+    "baslat",
+    "durdur",
+    "egit",
+    "modelsifirla",
+    "sayacsifirla",
+]
+COMMANDS = get_args(Command)
+
+
+class MaketOffline(Exception):
+    pass
 
 
 def normalize(raw: dict[str, Any]) -> dict[str, Any]:
@@ -132,6 +150,20 @@ class MaketBridge:
             result = {"connected": True, "fetched_at": now.isoformat(), **data}
         self._last, self._last_at = result, now
         return result
+
+    async def command(self, name: str) -> None:
+        """GET /komut?c=name, as the ESP32's own panel does; the next snapshot is fetched fresh."""
+        if name not in COMMANDS:
+            raise ValueError(f"unknown command {name}")
+        if not self.url:
+            raise MaketOffline("ESP32_URL tanımlı değil")
+        try:
+            async with httpx.AsyncClient(timeout=TIMEOUT_S, transport=self._transport) as http:
+                response = await http.get(f"{self.url}/komut", params={"c": name})
+                response.raise_for_status()
+        except httpx.HTTPError as exc:
+            raise MaketOffline(type(exc).__name__) from exc
+        self._last = None
 
 
 def _int(value: Any) -> int | None:
