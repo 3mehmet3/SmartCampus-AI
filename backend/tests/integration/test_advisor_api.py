@@ -103,6 +103,24 @@ async def test_suggestions_create_pending_rule_changes_and_log_interaction(clien
     assert "readings" not in user
 
 
+async def test_suggestions_measured_worse_are_rejected_not_pending(client, session):
+    corridor = {
+        **lux_suggestion("vacancy_timeout_min", 3, 5),
+        "rule_code": "R01",
+        "room_code": "KORIDOR",
+    }
+    scripted = ScriptedLLM(json.dumps({"suggestions": [corridor]}, ensure_ascii=False))
+    app.dependency_overrides[get_llm_client] = lambda: scripted
+
+    body = (await client.post("/api/v1/llm/suggestions")).json()
+
+    assert (body["status"], body["rule_changes"]) == ("ok", [])
+    [rejected] = body["rejected"]
+    assert rejected["reason"] == "maket haftasında kötüleştirdi"
+    assert rejected["suggestion"]["room_code"] == "KORIDOR"
+    assert list(await session.scalars(select(RuleChangeRow))) == []
+
+
 async def test_approve_updates_params_and_next_decision_uses_them(client, session, llm):
     first, _ = await suggest(client)
     body = (await client.post(f"/api/v1/rule-changes/{first}/approve")).json()

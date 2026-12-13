@@ -53,6 +53,7 @@ class Invalid(Exception):
 
 
 MANUAL_RATIONALE = "Dashboard'dan elle ayarlandı."
+MEASURED_WORSE = "maket haftasında kötüleştirdi"
 
 
 async def explain_decision(
@@ -107,8 +108,15 @@ async def suggest_changes(session: AsyncSession, client: LLMClient) -> dict[str,
 
     ids = {r.code: r.id for r in rules}
     created = []
+    rejected = list(result["rejected"])
     for s in result["accepted"]:
         change = rule_changes.propose(configs[s["rule_code"]], s, 0)
+        effect = await measured_effect(
+            list(configs.values()), change.rule_code, change.old_params, change.new_params
+        )
+        if effect["verdict"] == "worse":
+            rejected.append({"suggestion": dict(s), "reason": MEASURED_WORSE})
+            continue
         row = RuleChangeRow(
             rule_id=ids[change.rule_code],
             old_params=dict(change.old_params),
@@ -118,15 +126,12 @@ async def suggest_changes(session: AsyncSession, client: LLMClient) -> dict[str,
         )
         session.add(row)
         await session.flush()
-        effect = await measured_effect(
-            list(configs.values()), change.rule_code, change.old_params, change.new_params
-        )
         created.append({"id": row.id, "suggestion": s, "measured_effect": effect})
     return {
         "status": result["status"],
         "message": result["message"],
         "rule_changes": created,
-        "rejected": result["rejected"],
+        "rejected": rejected,
         "interaction_id": interaction.id,
     }
 
