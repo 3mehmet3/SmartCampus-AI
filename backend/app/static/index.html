@@ -1,481 +1,1422 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="tr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi</title>
+<link rel="icon" href="data:,">
+<title>Akıllı Bina Enerji Yönetimi — İzleme Paneli</title>
 <style>
-  :root { --bg: #f5f6f8; --card: #fff; --line: #d9dde3; --text: #1d232b; --muted: #66707c;
-          --on: #f2b705; --fan: #2f80ed; --occ: #27ae60; --vac: #95a0ab; --unk: #c0392b; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: var(--bg); color: var(--text); }
-  header { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 20px;
-           background: var(--card); border-bottom: 1px solid var(--line); }
-  header h1 { font-size: 18px; margin: 0; }
-  #status { color: var(--muted); font-size: 12px; }
-  main { display: grid; grid-template-columns: minmax(380px, 1fr) minmax(380px, 1fr); gap: 16px; padding: 16px 20px; }
-  section { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
-  h2 { font-size: 15px; margin: 0 0 10px; }
-  #plan { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 140px auto 140px;
-          grid-template-areas: "AMFI LAB" "KORIDOR KORIDOR" "SINIF SINIF"; gap: 6px; }
-  .room { border: 2px solid var(--line); border-radius: 6px; padding: 8px; display: flex;
-          flex-direction: column; gap: 4px; }
-  .room.occupied { border-color: var(--occ); }
-  .room.unknown { border-style: dashed; border-color: var(--unk); }
-  .room .name { font-weight: 600; }
-  .room .meta { color: var(--muted); font-size: 12px; }
-  .devices { display: flex; flex-wrap: wrap; gap: 4px; margin-top: auto; }
-  .dev { font-size: 12px; padding: 2px 6px; border-radius: 10px; background: #eceff3; }
-  .dev.light.on { background: var(--on); }
-  .dev.fan.on { background: var(--fan); color: #fff; }
-  .pill { font-size: 11px; padding: 1px 6px; border-radius: 8px; color: #fff; background: var(--vac); }
-  .pill.occupied { background: var(--occ); }
-  .pill.unknown { background: var(--unk); }
-  table { width: 100%; border-collapse: collapse; }
-  th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  td.num, th.num { text-align: right; }
-  button { font: inherit; padding: 2px 10px; border: 1px solid var(--line); border-radius: 4px;
-           background: #fff; cursor: pointer; }
-  button.primary { background: var(--occ); color: #fff; border-color: var(--occ); }
-  button:disabled { opacity: .5; cursor: default; }
-  .why { background: #f3f6fa; font-size: 13px; }
-  .why ul { margin: 4px 0 0 18px; padding: 0; }
-  .card { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; }
-  .card .head { font-weight: 600; }
-  .card .actions { margin-top: 6px; display: flex; gap: 6px; }
-  .muted { color: var(--muted); }
-  .error { color: var(--unk); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-  .chip { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: #eceff3; }
-  .chip.ok { background: var(--occ); color: #fff; }
-  .chip.off { background: var(--unk); color: #fff; }
-  .wide { grid-column: 1 / -1; }
-  .bar { height: 8px; border-radius: 4px; background: #eceff3; overflow: hidden; }
-  .bar > span { display: block; height: 100%; }
-  .bar.light > span { background: var(--on); }
-  .bar.fan > span { background: var(--fan); }
-  .barrow { display: grid; grid-template-columns: 38px 1fr 38px; gap: 6px; align-items: center;
-            font-size: 12px; }
-  .sensors { font-size: 12px; background: #f3f6fa; border-radius: 4px; padding: 4px 6px; }
-  .big { font-size: 32px; font-weight: 600; }
-  .kpis { display: flex; gap: 18px; align-items: baseline; flex-wrap: wrap; }
-  svg.spark { width: 100%; height: 90px; display: block; margin-top: 8px; }
-  svg.spark polyline { fill: none; stroke: var(--fan); stroke-width: 2; }
-  table.heat td { text-align: center; font-size: 11px; padding: 3px 2px; }
-  .notice { background: #fff6e0; border: 1px solid #f2d27a; border-radius: 6px; padding: 6px 8px;
-            font-size: 13px; margin-bottom: 8px; }
-  .effect { margin-top: 6px; font-size: 13px; background: #f3f6fa; border-radius: 4px; padding: 4px 8px; }
-  .verdict { font-size: 12px; padding: 1px 8px; border-radius: 10px; color: #fff; margin-left: 4px; }
-  .verdict.better { background: var(--occ); }
-  .verdict.neutral { background: var(--vac); }
-  .verdict.worse { background: var(--unk); }
-  @media (max-width: 820px) { main { grid-template-columns: 1fr; } }
+:root{--zemin:#F5F5F7;--kart:#FFFFFF;--yazi:#1D1D1F;--ikincil:#515154;--ucuncul:#6E6E73;--cizgi:rgba(0,0,0,.08);--cizgi-ince:rgba(0,0,0,.05);--duvar:#D2D2D7;--isik:#FFC400;--isik-2:#FFB000;--isik-koyu:#8A5300;--isik-acik:#FFF5D1;--fan:#0A72EF;--fan-2:#4DA3FF;--fan-koyu:#0058C4;--fan-acik:#E8F1FE;--dolu:#1A7F37;--dolu-koyu:#146C2C;--dolu-acik:#E5F5E9;--uyari:#E0251B;--uyari-koyu:#B0120A;--uyari-acik:#FFEDEC;--yz:#5847E0;--yz-koyu:#4031B5;--yz-acik:#F0EEFD;--yz-2:#8B7CF6;--golge:0 1px 1px rgba(0,0,0,.03),0 2px 6px rgba(0,0,0,.04),0 12px 32px rgba(0,0,0,.05);--egri:cubic-bezier(.22,1,.36,1)}
+body{margin:0;background:var(--zemin)}
+.dz{min-height:100vh;box-sizing:border-box;background:var(--zemin);color:var(--yazi);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;padding:20px 24px 28px;display:flex;flex-direction:column;gap:20px}
+.dz h1,.dz h2,.dz h3,.dz h4{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,Roboto,"Helvetica Neue",Arial,sans-serif;text-wrap:balance}
+.dz p{text-wrap:pretty}
+.sayi{font-variant-numeric:tabular-nums}
+.sira{display:flex;flex-wrap:wrap;gap:20px;align-items:stretch}
+.kart{background:var(--kart);border-radius:24px;box-shadow:var(--golge);padding:22px 24px;box-sizing:border-box;display:flex;flex-direction:column;gap:16px;min-width:0;position:relative}
+.kart-bas{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+.kart h2{margin:0;font-size:21px;line-height:1.2;font-weight:650;letter-spacing:-.022em}
+.etiket{font-size:14px;font-weight:500;color:var(--ucuncul)}
+.giris{animation:yukari .8s var(--egri) both}
+@keyframes yukari{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes belir{from{opacity:0}}
+@keyframes don{to{transform:rotate(360deg)}}
+@keyframes nabiz{0%{transform:scale(1);opacity:.55}100%{transform:scale(3);opacity:0}}
+@keyframes parla{from{background-position:180% 0}to{background-position:-80% 0}}
+@keyframes ciz{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes dolgu{from{transform:scaleX(0)}}
+@keyframes hucre{from{opacity:0;transform:scale(.86)}}
+@keyframes inis{from{opacity:0;transform:translateY(-10px)}}
+@keyframes cikOnay{to{opacity:0;transform:translateY(28px) scale(.96)}}
+@keyframes cikRet{to{opacity:0;transform:translateX(48px)}}
+@keyframes nefes{0%,100%{opacity:.35}50%{opacity:1}}
+
+.ust{position:sticky;top:12px;z-index:20;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:12px 14px 12px 14px;border-radius:24px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 0 0 1px rgba(0,0,0,.04),0 10px 30px rgba(0,0,0,.06)}
+.ust h1{margin:0;font-size:22px;line-height:1.2;font-weight:650;letter-spacing:-.024em}
+.logo{width:48px;height:48px;border-radius:14px;background:linear-gradient(180deg,#2C2C2E,#000);display:flex;align-items:center;justify-content:center;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 12px rgba(0,0,0,.18)}
+.cipler{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.cip{display:inline-flex;align-items:center;gap:8px;height:38px;box-sizing:border-box;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.045);font-size:15px;font-weight:600;color:var(--yazi);white-space:nowrap;transition:opacity .5s var(--egri),background .3s}
+.cip-iyi{background:var(--dolu-acik);color:var(--dolu-koyu)}
+.cip-kotu{background:var(--uyari-acik);color:var(--uyari-koyu)}
+.cip-koyu{background:var(--yazi);color:#fff}
+.nokta{position:relative;width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.nokta::after{content:"";position:absolute;inset:0;border-radius:50%;background:currentColor;animation:nabiz 2s ease-out infinite}
+.seg{display:inline-flex;align-items:center;gap:2px;height:38px;box-sizing:border-box;padding:3px;border-radius:999px;background:rgba(0,0,0,.05);transition:opacity .5s var(--egri),filter .5s}
+.seg-ad{font-size:14px;font-weight:600;color:var(--ucuncul);padding:0 8px 0 11px}
+.seg-oge{display:flex;align-items:center;height:32px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:600;color:var(--ikincil)}
+.seg-aktif{background:#fff;color:var(--yz-koyu);box-shadow:0 1px 3px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.05)}
+.seg-pasif{opacity:.4;filter:grayscale(1)}
+.saat{display:inline-flex;align-items:center;gap:8px;padding:0 6px;font-size:14px;color:var(--ucuncul)}
+.saat strong{font-size:16px;font-weight:650;color:var(--yazi);font-variant-numeric:tabular-nums}
+
+.serit{display:flex;align-items:center;gap:14px;background:var(--uyari);color:#fff;border-radius:18px;padding:14px 20px;font-size:17px;box-shadow:0 10px 30px rgba(224,37,27,.25);animation:inis .6s var(--egri) both}
+
+.plan{flex:1 1 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto auto;gap:2px;background:var(--duvar);border:2px solid var(--duvar);border-radius:20px;overflow:hidden}
+.oda{position:relative;isolation:isolate;background:#fff;padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.oda-yatay{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:12px 26px;padding:16px 20px}
+.oda-isik{position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(120% 110% at 50% -15%,rgba(255,200,0,.62) 0%,rgba(255,205,40,.24) 42%,rgba(255,210,60,0) 74%);transition:opacity 1.4s var(--egri);animation:belir 1.6s var(--egri) both}
+.oda-yatay .oda-isik{background:radial-gradient(70% 160% at 30% -40%,rgba(255,200,0,.62) 0%,rgba(255,205,40,.24) 45%,rgba(255,210,60,0) 78%)}
+.oda-bas{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.oda h3{margin:0;font-size:22px;font-weight:650;letter-spacing:-.022em}
+.rozet{display:inline-flex;align-items:center;gap:7px;height:30px;box-sizing:border-box;padding:0 12px;border-radius:999px;font-size:14px;font-weight:650;white-space:nowrap}
+.rozet-dolu{background:var(--dolu);color:#fff;box-shadow:0 4px 12px rgba(26,127,55,.25)}
+.rozet-bos{background:rgba(0,0,0,.055);color:var(--ikincil)}
+.rozet-not{background:var(--uyari-acik);color:var(--uyari-koyu);height:26px;font-size:13px;padding:0 10px}
+.rozet-manuel{background:var(--yazi);color:#fff;height:24px;font-size:12px;padding:0 9px}
+.olcer{display:flex;flex-direction:column;gap:7px;min-width:0}
+.olcer-ust{display:flex;justify-content:space-between;align-items:baseline}
+.olcer-ad{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:600}
+.olcer-deger{font-size:22px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.ray{height:10px;border-radius:99px;background:rgba(0,0,0,.065);overflow:hidden}
+.dolgu{height:100%;border-radius:99px;transform-origin:left center;transition:width 1s var(--egri);animation:dolgu 1.2s var(--egri) both}
+.dolgu-isik{background:linear-gradient(90deg,#FFD84A,var(--isik-2));box-shadow:0 0 12px rgba(255,190,0,.55)}
+.dolgu-fan{background:linear-gradient(90deg,var(--fan-2),var(--fan))}
+.pervane{animation:don linear infinite;transform-origin:50% 50%}
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mini>div{background:rgba(255,255,255,.72);border-radius:14px;padding:8px 12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.mini-ad{font-size:13px;font-weight:500;color:var(--ikincil)}
+.mini-deger{font-size:20px;font-weight:650;letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.sensor{background:rgba(255,255,255,.88);border-radius:16px;padding:12px 14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);display:flex;flex-direction:column;gap:10px}
+.sensor-yok{border-radius:16px;padding:12px 14px;font-size:14px;font-weight:600;color:var(--uyari-koyu);background:rgba(255,237,236,.9)}
+
+.dev{font-size:96px;font-weight:600;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.grafik{position:relative;animation:ciz 1.6s var(--egri) .45s both}
+.canli{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--yazi);box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.25);transition:top .9s var(--egri)}
+.canli::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--yazi);animation:nabiz 1.8s ease-out infinite}
+.ozet{display:flex;align-items:center;gap:18px;border-radius:18px;padding:14px 18px;background:linear-gradient(180deg,#EAF7EE,#E1F3E6)}
+.ozet-sayi{font-size:56px;font-weight:650;line-height:.95;letter-spacing:-.045em;color:var(--dolu-koyu);font-variant-numeric:tabular-nums}
+.ortu{position:absolute;inset:-6px;z-index:5;border-radius:16px;background:rgba(245,245,247,.8);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:16px;animation:belir .6s var(--egri) both}
+
+.tablo{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:15px}
+.tablo thead th{padding:8px 10px;font-size:13px;font-weight:600;color:var(--ucuncul);border-bottom:1px solid var(--cizgi);vertical-align:bottom}
+.tablo tbody th,.tablo tbody td{padding:10px 10px;border-bottom:1px solid var(--cizgi-ince)}
+.tablo tbody tr:last-child th,.tablo tbody tr:last-child td{border-bottom:0}
+.tablo .vurgu{background:var(--yz-acik);color:var(--yz-koyu);font-weight:700}
+.tablo tbody th.vurgu{border-radius:12px 0 0 12px}
+.tablo tbody td.vurgu-son{border-radius:0 12px 12px 0}
+.tablo thead th.vurgu{border-radius:12px 12px 0 0}
+
+.dugme{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border:0;border-radius:14px;font:inherit;font-size:16px;font-weight:650;cursor:pointer;transition:transform .2s var(--egri),filter .2s,box-shadow .3s,background .2s}
+.dugme:hover{filter:brightness(1.06)}
+.dugme:active{transform:scale(.97)}
+.dugme:focus-visible{outline:3px solid rgba(88,71,224,.45);outline-offset:2px}
+.dugme-yz{background:linear-gradient(180deg,#6A5AF0,var(--yz));color:#fff;box-shadow:0 6px 18px rgba(88,71,224,.35),inset 0 1px 0 rgba(255,255,255,.2)}
+.dugme-yz[disabled]{cursor:progress;filter:none}
+.dugme-onay{flex:1 1 0;background:var(--dolu);color:#fff;box-shadow:0 6px 16px rgba(26,127,55,.25)}
+.dugme-ret{flex:1 1 0;background:var(--uyari-acik);color:var(--uyari-koyu)}
+.dugme-ikincil{height:44px;padding:0 14px;border-radius:12px;font-size:15px;background:rgba(0,0,0,.05);color:var(--yazi)}
+.dugme-neden{justify-self:end;height:44px;padding:0 14px;border-radius:12px;font-size:15px;background:var(--yz-acik);color:var(--yz-koyu)}
+.dugme-neden.acik{background:var(--yz);color:#fff}
+.ok{transition:transform .35s var(--egri)}
+.acik .ok{transform:rotate(180deg)}
+
+.yz-ikon{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#7B6CF6,#4A38D6);display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:0 6px 16px rgba(88,71,224,.3),inset 0 1px 0 rgba(255,255,255,.25)}
+.model{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:13.5px;font-weight:600;color:var(--yz-koyu);background:var(--yz-acik);border-radius:8px;padding:3px 9px}
+.oneri{border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--cizgi),0 2px 8px rgba(0,0,0,.04);animation:yukari .6s var(--egri) both}
+.oneri h4{margin:0;font-size:19px;line-height:1.3;font-weight:650;letter-spacing:-.018em}
+.etki{background:#F7F7F9;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.etki-satir{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:15px}
+.etki-rozet{font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px}
+.cikis-onay{animation:cikOnay .42s cubic-bezier(.4,0,.2,1) forwards}
+.cikis-ret{animation:cikRet .42s cubic-bezier(.4,0,.2,1) forwards}
+.cikis-geri{animation:cikRet .42s cubic-bezier(.4,0,.2,1) forwards}
+.dusunuyor{position:relative;border-radius:20px;padding:2px;overflow:hidden;isolation:isolate;box-shadow:0 10px 30px rgba(88,71,224,.18);animation:yukari .5s var(--egri) both}
+.dusunuyor::before{content:"";position:absolute;inset:-80%;z-index:-1;background:conic-gradient(from 0deg,rgba(88,71,224,.15),#5847E0,#8B7CF6,#C9C1FF,rgba(88,71,224,.15) 70%);animation:don 2.4s linear infinite}
+.dusunuyor-ic{background:#fff;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.iskelet{border-radius:7px;background:linear-gradient(90deg,#EEEDF6 30%,#F8F7FD 50%,#EEEDF6 70%);background-size:220% 100%;animation:parla 1.5s ease-in-out infinite}
+.uc-nokta span{display:inline-block;width:6px;height:6px;margin-left:3px;border-radius:50%;background:currentColor;animation:nefes 1.2s ease-in-out infinite}
+.uc-nokta span:nth-child(2){animation-delay:.2s}
+.uc-nokta span:nth-child(3){animation-delay:.4s}
+.uygulanan{display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px 10px 10px 12px;background:#F7F7F9;animation:yukari .6s var(--egri) both}
+
+.isi-sira{display:grid;grid-template-columns:116px repeat(8,minmax(0,1fr));gap:6px;align-items:center}
+.hucre{height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:650;font-variant-numeric:tabular-nums;animation:hucre .6s var(--egri) both;transition:transform .25s var(--egri)}
+.hucre:hover{transform:scale(1.07)}
+
+.karar-bas{display:grid;grid-template-columns:96px minmax(0,1fr) 128px 72px 120px;gap:12px;padding:0 10px 8px;font-size:13px;font-weight:600;color:var(--ucuncul);border-bottom:1px solid var(--cizgi)}
+.karar{border-bottom:1px solid var(--cizgi-ince);animation:yukari .6s var(--egri) both}
+.karar:last-child{border-bottom:0}
+.karar-sira{display:grid;grid-template-columns:96px minmax(0,1fr) 128px 72px 120px;gap:12px;align-items:center;padding:6px 10px;min-height:54px;border-radius:14px;transition:background .2s}
+.karar-sira:hover{background:#F7F7F9}
+.kural{justify-self:start;font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:14.5px;font-weight:700;background:rgba(0,0,0,.05);border-radius:8px;padding:3px 8px}
+.aciklama{margin:2px 10px 14px;padding:16px 18px;border-radius:16px;display:flex;flex-direction:column;gap:8px;animation:inis .45s var(--egri) both}
+.aciklama-llm{background:linear-gradient(180deg,#F3F1FE,#EEEBFD)}
+.aciklama-sablon{background:#F2F2F5}
+
+@media (prefers-reduced-motion:reduce){.dz *,.dz *::before,.dz *::after{animation-duration:.01ms!important;animation-delay:0ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+.dz [hidden]{display:none!important}
+@media (max-width:1499px){.sira>*{flex:1 1 100%!important}}
+.liste-kaydir{display:flex;flex-direction:column;gap:16px}
+.mini-deger,.dugme{white-space:nowrap}
+@media (min-width:1500px){#ilk-sira{flex-wrap:nowrap;height:calc(100vh - 121px);min-height:760px}.serit:not([hidden])+#ilk-sira{height:calc(100vh - 195px)}#ilk-sira>div,#ilk-sira .kart{min-height:0}#ilk-sira .kart{overflow:hidden}.liste-kaydir{flex:1 1 0;min-height:0;overflow-x:hidden;overflow-y:auto;margin:-4px;padding:4px}}
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi</h1>
-    <div class="chips" id="chips"></div>
-  </div>
-  <span id="status">yükleniyor…</span>
+<div class="dz">
+
+<header class="ust giris">
+<div style="display: flex; align-items: center; gap: 14px; flex: 1 1 600px; min-width: 0">
+<div class="logo" aria-hidden="true">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V6l8-3 8 3v15"></path><path d="M10 21v-4h4v4"></path><path d="M8 9h2M14 9h2M8 13h2M14 13h2"></path></svg>
+</div>
+<div style="min-width: 0">
+<h1>IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi</h1>
+<p class="etiket" style="margin: 3px 0 0">Uçta öğrenen kontrol · merkezde yapay zekâ danışmanı · arada insan onayı · ölçümle doğrulama</p>
+</div>
+</div>
+<div class="cipler">
+<span class="cip cip-iyi" data-if="bagli" hidden><span class="nokta"></span>Maket bağlı</span>
+<span class="cip cip-kotu" data-if="sim" hidden><span class="nokta"></span>Maket bağlı değil</span>
+<span class="cip" data-if="otomatik"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"></path><path d="M20 4v4h-4"></path></svg>Otomatik mod</span>
+<span class="cip cip-koyu" data-if="manuel" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V5a1.5 1.5 0 0 1 3 0v6"></path><path d="M11 11V4a1.5 1.5 0 0 1 3 0v7"></path><path d="M14 11V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3 14a1.5 1.5 0 0 1 2.5-1.6L8 15"></path></svg>Manuel mod</span>
+<div role="group" aria-label="Kontrol tipi" class="seg" id="kontrol">
+<span class="seg-ad">Kontrol</span>
+<span class="seg-oge" data-kontrol="KLASIK">Klasik</span>
+<span class="seg-oge" data-kontrol="KURAL">Kural tabanlı</span>
+<span class="seg-oge" data-kontrol="YZ">Yapay zekâ</span>
+</div>
+<span class="cip" data-if="bagli" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h3l3-7 4 14 3-7h5"></path></svg>Gerçek sensörler</span>
+<span class="cip" data-if="sim" hidden><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4"></path></svg>Simüle okul haftası</span>
+<span class="saat">Son güncelleme <strong data-b="sonGuncelleme">—</strong></span>
+</div>
 </header>
-<main>
-  <section>
-    <h2>Canlı maket</h2>
-    <div id="maket-msg"></div>
-    <div id="plan"></div>
-  </section>
-  <section>
-    <h2>Ölçülen güç (INA219)</h2>
-    <div id="power"></div>
-  </section>
-  <section class="wide">
-    <h2>Yapay zekâ danışmanı</h2>
-    <p><button id="ask" class="primary">Öneri iste</button> <span id="ask-msg" class="muted"></span></p>
-    <div id="pending"></div>
-    <div id="approved"></div>
-  </section>
-  <section>
-    <h2>Maket deney sonuçları</h2>
-    <div id="experiments"></div>
-  </section>
-  <section>
-    <h2>Öğrenilen doluluk olasılığı</h2>
-    <div id="heat"></div>
-  </section>
-  <section>
-    <h2>Simülasyon karşılaştırması</h2>
-    <div id="comparison"></div>
-  </section>
-  <section>
-    <h2>Kural motoru kararları (simülasyon)</h2>
-    <table>
-      <thead><tr><th>Saat</th><th>Cihaz</th><th>Karar</th><th>Kural</th><th></th></tr></thead>
-      <tbody id="decisions"></tbody>
-    </table>
-  </section>
-</main>
+
+<div role="alert" class="serit" data-if="sim" hidden>
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
+<span><strong style="font-weight: 750">Maket bağlı değil.</strong> <span data-b="seritSure"></span> Canlı panel simülasyon verisine geçti; güç ölçümü, deney sonuçları ve öğrenilen doluluk tablosu güncellenmiyor.</span>
+</div>
+
+<div class="sira" id="ilk-sira">
+
+<section aria-labelledby="baslik-maket" class="kart giris" style="flex: 1.5 1 700px; animation-delay: 80ms">
+<div class="kart-bas">
+<div style="display: flex; align-items: center; gap: 10px">
+<h2 id="baslik-maket">Canlı maket</h2>
+<span class="cip cip-iyi" data-if="bagli" hidden style="height: 28px; font-size: 13px; padding: 0 10px"><span class="nokta"></span>ESP32 · canlı</span>
+<span class="cip cip-kotu" data-if="sim" hidden style="height: 28px; font-size: 13px; padding: 0 10px">Simülasyon verisi</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 14px; color: var(--ikincil)">
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #FFD84A, #FFB000)"></span>Işık (PWM)</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #4DA3FF, #0A72EF)"></span>Fan</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 10px; height: 10px; border-radius: 50%; background: var(--dolu)"></span>Dolu (algılanan)</span>
+<span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 16px; height: 12px; border-radius: 4px; background: radial-gradient(circle at 50% 0%, #FFD24D, #FFF6D6 80%); box-shadow: inset 0 0 0 1px rgba(0,0,0,.06)"></span>Oda parlaklığı = ışık düzeyi</span>
+</div>
+</div>
+
+<div class="plan">
+
+<div class="oda" data-oda="AMFI">
+<div class="oda-isik" data-r="zemin" style="opacity: 0; animation-delay: 500ms"></div>
+<div class="oda-bas">
+<div style="display: flex; align-items: center; gap: 8px">
+<h3>Amfi</h3>
+<span class="rozet rozet-manuel" data-if="manuel" hidden>manuel</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<span class="rozet rozet-dolu" data-r="dolu" hidden><span class="nokta" style="width: 7px; height: 7px"></span>Dolu</span>
+<span class="rozet rozet-bos" data-r="bos" hidden>Boş</span>
+<span class="rozet rozet-not" data-r="gercekteBos" hidden>gerçekte boş</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="olcer">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--isik-koyu)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg>Işık</span><span class="olcer-deger" data-r="isikYazi">—</span></div>
+<div class="ray"><div class="dolgu dolgu-isik" data-r="isikGen" style="width: 0%; animation-delay: 450ms"></div></div>
+</div>
+<div class="olcer">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--fan-koyu)"><svg class="pervane" data-r="pervane" style="animation-duration: 1s; animation-play-state: paused" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"></circle><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"></path></svg>Fan</span><span class="olcer-deger" data-r="fanYazi">—</span></div>
+<div class="ray"><div class="dolgu dolgu-fan" data-r="fanGen" style="width: 0%; animation-delay: 550ms"></div></div>
+</div>
+</div>
+<div class="mini">
+<div><div class="mini-ad">Gün ışığı</div><div class="mini-deger" data-r="gun">—</div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger" data-r="sic">—</div></div>
+<div><div class="mini-ad">Doluluk p</div><div class="mini-deger" data-r="p">—</div></div>
+</div>
+<div class="sensor" data-r="sensorVar" hidden>
+<div style="display: flex; align-items: center; justify-content: space-between"><span style="font-size: 13px; font-weight: 650; color: var(--ikincil)">Gerçek sensörler</span><span class="cip cip-iyi" style="height: 24px; font-size: 12px; padding: 0 9px; gap: 6px"><span class="nokta" style="width: 6px; height: 6px"></span>canlı</span></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px">
+<div><div class="mini-ad">Hareket</div><div class="mini-deger" style="font-size: 18px" data-r="hareket">—</div></div>
+<div><div class="mini-ad">Işık (ham ADC)</div><div class="mini-deger" style="font-size: 18px"><span data-r="adc">—</span> <span style="font-size: 13px; font-weight: 500; color: var(--ucuncul)">/ 4095</span></div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger" style="font-size: 18px" data-r="sensorSic">—</div></div>
+<div><div class="mini-ad">Nem</div><div class="mini-deger" style="font-size: 18px" data-r="nem">—</div></div>
+</div>
+</div>
+<div class="sensor-yok" data-r="sensorYok" hidden>Gerçek sensör verisi yok — maket bağlı değil</div>
+</div>
+
+<div class="oda" data-oda="LAB">
+<div class="oda-isik" data-r="zemin" style="opacity: 0; animation-delay: 650ms"></div>
+<div class="oda-bas">
+<div style="display: flex; align-items: center; gap: 8px">
+<h3>Laboratuvar</h3>
+<span class="rozet rozet-manuel" data-if="manuel" hidden>manuel</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<span class="rozet rozet-dolu" data-r="dolu" hidden><span class="nokta" style="width: 7px; height: 7px"></span>Dolu</span>
+<span class="rozet rozet-bos" data-r="bos" hidden>Boş</span>
+<span class="rozet rozet-not" data-r="gercekteBos" hidden>gerçekte boş</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<div class="olcer">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--isik-koyu)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg>Işık</span><span class="olcer-deger" data-r="isikYazi">—</span></div>
+<div class="ray"><div class="dolgu dolgu-isik" data-r="isikGen" style="width: 0%; animation-delay: 600ms"></div></div>
+</div>
+<div class="olcer">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--fan-koyu)"><svg class="pervane" data-r="pervane" style="animation-duration: 1s; animation-play-state: paused" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"></circle><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"></path></svg>Fan</span><span class="olcer-deger" data-r="fanYazi">—</span></div>
+<div class="ray"><div class="dolgu dolgu-fan" data-r="fanGen" style="width: 0%; animation-delay: 700ms"></div></div>
+</div>
+</div>
+<div class="mini">
+<div><div class="mini-ad">Gün ışığı</div><div class="mini-deger" data-r="gun">—</div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger" data-r="sic">—</div></div>
+<div><div class="mini-ad">Doluluk p</div><div class="mini-deger" data-r="p">—</div></div>
+</div>
+<p class="etiket" style="margin: auto 0 0; font-size: 13px; color: var(--ikincil)">Doluluk ve ortam değerleri simüle okul haftasından</p>
+</div>
+
+<div class="oda oda-yatay" data-oda="KORIDOR">
+<div class="oda-isik" data-r="zemin" style="opacity: 0; animation-delay: 800ms"></div>
+<div style="flex: 0 0 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px">
+<h3>Koridor</h3>
+<span class="rozet rozet-manuel" data-if="manuel" hidden>manuel</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<span class="rozet rozet-dolu" data-r="dolu" hidden><span class="nokta" style="width: 7px; height: 7px"></span>Dolu</span>
+<span class="rozet rozet-bos" data-r="bos" hidden>Boş</span>
+<span class="rozet rozet-not" data-r="gercekteBos" hidden>gerçekte boş</span>
+</div>
+</div>
+<div class="olcer" style="flex: 1 1 180px">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--isik-koyu)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg>Işık</span><span class="olcer-deger" data-r="isikYazi">—</span></div>
+<div class="ray"><div class="dolgu dolgu-isik" data-r="isikGen" style="width: 0%; animation-delay: 750ms"></div></div>
+</div>
+<div class="mini" style="flex: 1.4 1 280px; min-width: 0">
+<div><div class="mini-ad">Gün ışığı</div><div class="mini-deger" data-r="gun">—</div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger" data-r="sic">—</div></div>
+<div><div class="mini-ad">Doluluk p</div><div class="mini-deger" data-r="p">—</div></div>
+</div>
+</div>
+
+<div class="oda oda-yatay" data-oda="SINIF">
+<div class="oda-isik" data-r="zemin" style="opacity: 0; animation-delay: 950ms"></div>
+<div style="flex: 0 0 150px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px">
+<div style="display: flex; align-items: center; gap: 8px">
+<h3>Sınıf</h3>
+<span class="rozet rozet-manuel" data-if="manuel" hidden>manuel</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+<span class="rozet rozet-dolu" data-r="dolu" hidden><span class="nokta" style="width: 7px; height: 7px"></span>Dolu</span>
+<span class="rozet rozet-bos" data-r="bos" hidden>Boş</span>
+<span class="rozet rozet-not" data-r="gercekteBos" hidden>gerçekte boş</span>
+</div>
+</div>
+<div class="olcer" style="flex: 1 1 180px">
+<div class="olcer-ust"><span class="olcer-ad" style="color: var(--isik-koyu)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg>Işık</span><span class="olcer-deger" data-r="isikYazi">—</span></div>
+<div class="ray"><div class="dolgu dolgu-isik" data-r="isikGen" style="width: 0%; animation-delay: 850ms"></div></div>
+</div>
+<div class="mini" style="flex: 1.4 1 280px; min-width: 0">
+<div><div class="mini-ad">Gün ışığı</div><div class="mini-deger" data-r="gun">—</div></div>
+<div><div class="mini-ad">Sıcaklık</div><div class="mini-deger" data-r="sic">—</div></div>
+<div><div class="mini-ad">Doluluk p</div><div class="mini-deger" data-r="p">—</div></div>
+</div>
+</div>
+
+</div>
+<p class="etiket" style="margin: 0; color: var(--ikincil)">Rozet, ESP32'nin <strong style="color: var(--yazi); font-weight: 650">algıladığı</strong> doluluktur. Hareket, ışık, sıcaklık ve nem sensörleri yalnızca Amfi'de gerçek; ışık yüzdesi bulanık mantığın PWM çıkışıdır (%0–100).</p>
+</section>
+
+<div style="flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
+
+<section aria-labelledby="baslik-guc" class="kart giris" style="animation-delay: 160ms">
+<div class="kart-bas">
+<h2 id="baslik-guc">Ölçülen güç</h2>
+<span class="etiket">INA219 · tüm yüklerin toplamı</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 20px">
+<div style="display: flex; align-items: baseline; gap: 8px"><span class="dev" data-b="gucW">—</span><span style="font-size: 34px; font-weight: 600; letter-spacing: -0.02em; color: var(--ucuncul)">W</span></div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-bottom: 6px">
+<div class="sayi"><span style="font-size: 28px; font-weight: 650; letter-spacing: -0.02em" data-b="gucV">—</span> <span style="font-size: 17px; font-weight: 600; color: var(--ucuncul)">V</span></div>
+<div class="sayi"><span style="font-size: 28px; font-weight: 650; letter-spacing: -0.02em" data-b="gucMa">—</span> <span style="font-size: 17px; font-weight: 600; color: var(--ucuncul)">mA</span></div>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--ucuncul)"><span style="font-weight: 650; color: var(--ikincil)">Son 30 dakika</span><span>0–6 W</span></div>
+<div style="display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 8px; row-gap: 6px">
+<div aria-hidden="true" class="sayi" style="height: 156px; margin: -8px 0; display: flex; flex-direction: column; justify-content: space-between; text-align: right; font-size: 13px; line-height: 16px; color: var(--ucuncul)"><span>6 W</span><span>4</span><span>2</span><span>0</span></div>
+<div class="grafik">
+<svg id="guc-grafik" viewBox="0 0 612 140" preserveAspectRatio="none" role="img" aria-label="Son 30 dakikanın güç grafiği" style="width: 100%; height: 140px; display: block; overflow: visible">
+<defs><linearGradient id="alanDolgu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1D1D1F" stop-opacity="0.16"></stop><stop offset="1" stop-color="#1D1D1F" stop-opacity="0"></stop></linearGradient></defs>
+<path d="M0 0.5H612M0 46.7H612M0 93.3H612" stroke="#E8E8ED" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"></path>
+<path d="M0 139.5H612" stroke="#C7C7CC" stroke-width="1" fill="none" vector-effect="non-scaling-stroke"></path>
+<path id="guc-alan" d="" fill="url(#alanDolgu)"></path>
+<path id="guc-cizgi" d="" fill="none" stroke="#1D1D1F" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"></path>
+</svg>
+<span class="canli" id="guc-nokta" style="left: 98.04%; top: 100%"></span>
+</div>
+<div></div>
+<div aria-hidden="true" style="display: flex; justify-content: space-between; font-size: 13px; color: var(--ucuncul)"><span>−30 dk</span><span>−20</span><span>−10</span><span style="font-weight: 650; color: var(--yazi)">şimdi</span></div>
+</div>
+</div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px; border-top: 1px solid var(--cizgi-ince); padding-top: 14px"><span style="font-size: 15px; color: var(--ikincil)">Son 30 dakikada</span><span class="sayi" style="font-size: 28px; font-weight: 650; letter-spacing: -0.02em"><span data-b="gucWh">—</span> <span style="font-size: 17px; font-weight: 600; color: var(--ucuncul)">Wh</span></span></div>
+<div class="ortu" data-if="sim" hidden>
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari)"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"></path><path d="M3 3l18 18"></path></svg>
+<div style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uyari-koyu)">Maket bağlı değil</div>
+<div style="font-size: 15px; color: var(--ikincil)" data-b="sonOlcum"></div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="baslik-deney" class="kart giris" style="flex: 1 1 auto; animation-delay: 240ms">
+<div class="kart-bas">
+<h2 id="baslik-deney">Maket deney sonuçları</h2>
+<span class="etiket">aynı okul günü · 5 yöntem</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 12px">
+<div class="ozet">
+<div class="ozet-sayi" data-b="tasarruf">—</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<div style="font-size: 17px; font-weight: 650; letter-spacing: -0.01em">Klasik binaya göre daha az enerji</div>
+<div style="font-size: 15px; color: var(--ikincil)">Öğrenmeyle karanlıkta kalma <strong style="color: var(--yazi)" data-b="karanlik">—</strong> oda·dk</div>
+</div>
+</div>
+<table class="tablo">
+<thead>
+<tr>
+<th scope="col" style="width: 31%; text-align: left">Yöntem</th>
+<th scope="col" style="width: 17%; text-align: right">Enerji (Wh)</th>
+<th scope="col" style="width: 19%; text-align: right">Boşa yanma (oda·dk)</th>
+<th scope="col" style="width: 19%; text-align: right">Karanlıkta (oda·dk)</th>
+<th scope="col" style="width: 14%; text-align: right">Durum</th>
+</tr>
+</thead>
+<tbody>
+<tr data-deney><th scope="row" style="text-align: left; font-weight: 600">Manuel</th><td class="sayi" style="text-align: right" data-c="wh">—</td><td class="sayi" style="text-align: right" data-c="bosa">—</td><td class="sayi" style="text-align: right" data-c="karanlik">—</td><td class="sayi" style="text-align: right" data-c="durum">—</td></tr>
+<tr data-deney><th scope="row" style="text-align: left; font-weight: 600">Klasik</th><td class="sayi" style="text-align: right" data-c="wh">—</td><td class="sayi" style="text-align: right" data-c="bosa">—</td><td class="sayi" style="text-align: right" data-c="karanlik">—</td><td class="sayi" style="text-align: right" data-c="durum">—</td></tr>
+<tr data-deney><th scope="row" style="text-align: left; font-weight: 600">Kural tabanlı</th><td class="sayi" style="text-align: right" data-c="wh">—</td><td class="sayi" style="text-align: right" data-c="bosa">—</td><td class="sayi" style="text-align: right" data-c="karanlik">—</td><td class="sayi" style="text-align: right" data-c="durum">—</td></tr>
+<tr data-deney><th scope="row" style="text-align: left; font-weight: 600">YZ öğrenmeden</th><td class="sayi" style="text-align: right" data-c="wh">—</td><td class="sayi" style="text-align: right" data-c="bosa">—</td><td class="sayi" style="text-align: right" data-c="karanlik">—</td><td class="sayi" style="text-align: right" data-c="durum">—</td></tr>
+<tr data-deney><th scope="row" class="vurgu" style="text-align: left">YZ öğrendikten sonra</th><td class="sayi vurgu" style="text-align: right" data-c="wh">—</td><td class="sayi vurgu" style="text-align: right" data-c="bosa">—</td><td class="sayi vurgu" style="text-align: right" data-c="karanlik">—</td><td class="vurgu vurgu-son" style="text-align: right" data-c="durum">—</td></tr>
+</tbody>
+</table>
+<div class="ortu" data-if="sim" hidden>
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari)"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"></path><path d="M3 3l18 18"></path></svg>
+<div style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uyari-koyu)">Maket bağlı değil</div>
+<div style="font-size: 15px; color: var(--ikincil)" data-b="deneyDurdu"></div>
+</div>
+</div>
+</section>
+
+</div>
+
+<section aria-labelledby="baslik-danisman" class="kart giris" style="flex: 1.15 1 500px; animation-delay: 320ms">
+<div class="kart-bas">
+<div style="display: flex; align-items: center; gap: 12px">
+<div class="yz-ikon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg></div>
+<h2 id="baslik-danisman">Yapay zekâ danışmanı</h2>
+</div>
+<button type="button" class="dugme dugme-yz" id="oneri-iste" data-if="hazir"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path></svg>Öneri iste</button>
+<button type="button" class="dugme dugme-yz" data-if="yukleniyor" hidden disabled aria-busy="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"></animateTransform></path></svg>Soruluyor…</button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<p style="margin: 0; font-size: 15px; color: var(--ikincil)">Kural ayarı önerir ve kararları Türkçe açıklar. <strong style="color: var(--yazi); font-weight: 650">Cihazlara dokunmaz</strong> — her öneri insan onayından geçer, onaylanan geri alınabilir.</p>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ucuncul)">LLM kaynağı <span class="model" data-b="model">—</span></div>
+</div>
+
+<div role="alert" data-if="hata" hidden style="display: flex; gap: 12px; background: var(--uyari-acik); border-radius: 18px; padding: 16px 18px; animation: yukari .5s var(--egri) both">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari); flex: none"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<div style="font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--uyari-koyu)">Öneri üretilemedi</div>
+<div style="font-size: 15px"><span data-b="hataNedeni"></span> Kurallar değişmedi; karar açıklamaları şablonla üretiliyor. Tekrar denemek için “Öneri iste”ye bas.</div>
+</div>
+</div>
+
+<div class="dusunuyor" aria-live="polite" data-if="yukleniyor" hidden>
+<div class="dusunuyor-ic">
+<div style="display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 650; color: var(--yz-koyu)">Danışman düşünüyor<span class="uc-nokta" aria-hidden="true"><span></span><span></span><span></span></span></div>
+<div style="font-size: 14px; color: var(--ikincil)">Son 24 saatin kararları ve kural parametreleri gönderildi; gelen öneriler önce simülasyonda doğrulanacak. Genellikle 3–5 sn.</div>
+<div aria-hidden="true" style="display: flex; flex-direction: column; gap: 9px">
+<div class="iskelet" style="height: 16px; width: 70%"></div>
+<div class="iskelet" style="height: 12px; width: 96%"></div>
+<div class="iskelet" style="height: 12px; width: 84%"></div>
+</div>
+</div>
+</div>
+
+<div class="liste-kaydir">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-size: 16px; font-weight: 650">Onay bekleyen</h3><span class="sayi" style="font-size: 13px; font-weight: 700; color: var(--ikincil); background: rgba(0,0,0,.06); border-radius: 999px; padding: 1px 9px" data-b="bekleyenSayi">0</span></div>
+<div id="bekleyen" style="display: contents"></div>
+<div data-if="bekleyenBos" hidden style="border-radius: 16px; padding: 14px 16px; font-size: 15px; color: var(--ikincil); background: #F7F7F9">Onay bekleyen öneri yok. Yeni öneri için “Öneri iste”ye bas.</div>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 8px"><h3 style="margin: 0; font-size: 16px; font-weight: 650">Uygulanan</h3><span class="sayi" style="font-size: 13px; font-weight: 700; color: var(--dolu-koyu); background: var(--dolu-acik); border-radius: 999px; padding: 1px 9px" data-b="uygulananSayi">0</span></div>
+<div id="uygulanan" style="display: contents"></div>
+<div data-if="uygulananBos" hidden style="font-size: 15px; color: var(--ucuncul)">Henüz uygulanan öneri yok.</div>
+</div>
+</div>
+
+<div style="margin-top: auto; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 12px; border-top: 1px solid var(--cizgi-ince); padding-top: 12px; font-size: 14px; color: var(--ucuncul)">
+<span style="display: inline-flex; align-items: center; gap: 6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--isik-koyu)"><path d="M12 3 2 20h20L12 3z"></path><path d="M12 10v4M12 17.5v.01"></path></svg>Doğrulamadan geçemeyen <strong style="color: var(--yazi); font-weight: 650"><span data-b="gecemeyen">0</span> öneri</strong> gösterilmedi</span>
+<span data-b="sonIslem"></span>
+</div>
+</section>
+
+</div>
+
+<div class="sira">
+
+<section aria-labelledby="baslik-isi" class="kart giris" style="flex: 1 1 560px; animation-delay: 420ms">
+<div class="kart-bas">
+<h2 id="baslik-isi">Öğrenilen doluluk olasılığı</h2>
+<span class="etiket">ESP32 · bölge × saat · p (0–1)</span>
+</div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 6px">
+<div id="isi" style="display: contents"></div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin-top: 10px; font-size: 14px; color: var(--ucuncul)">
+<div style="display: flex; align-items: center; gap: 8px"><span>0 boş</span><span aria-hidden="true" style="width: 160px; height: 10px; border-radius: 5px; background: linear-gradient(90deg, #F0F9F2, #0F4A24)"></span><span>1 dolu</span></div>
+<span style="display: inline-flex; align-items: center; gap: 8px"><span aria-hidden="true" style="width: 14px; height: 14px; border-radius: 4px; box-shadow: 0 0 0 2.5px #1D1D1F"></span>koyu etiketli, çerçeveli sütun: şu anki saat</span>
+</div>
+<div class="ortu" data-if="sim" hidden>
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari)"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"></path><path d="M3 3l18 18"></path></svg>
+<div style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uyari-koyu)">Maket bağlı değil</div>
+<div style="font-size: 15px; color: var(--ikincil)">Öğrenilen tablo ESP32'den okunamıyor</div>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="baslik-sim" class="kart giris" style="flex: 1 1 460px; animation-delay: 480ms">
+<div class="kart-bas">
+<h2 id="baslik-sim">Simülasyon karşılaştırması</h2>
+<span class="etiket">1 okul günü · tahmini</span>
+</div>
+<table class="tablo" style="font-size: 16px">
+<thead>
+<tr>
+<th scope="col" style="width: 34%; text-align: left">Ölçüt</th>
+<th scope="col" style="width: 22%; text-align: right">Manuel</th>
+<th scope="col" style="width: 22%; text-align: right">Akıllı (önce)</th>
+<th scope="col" class="vurgu" style="width: 22%; text-align: right">Akıllı (sonra)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Enerji <span style="font-size: 13px; font-weight: 500; color: var(--ucuncul)">(Wh, tahmini)</span></th>
+<td class="sayi" style="text-align: right" data-b="k0-enerji">—</td>
+<td class="sayi" style="text-align: right" data-b="k1-enerji">—</td>
+<td class="sayi vurgu" style="text-align: right" data-b="k2-enerji">—</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Tasarruf <span style="font-size: 13px; font-weight: 500; color: var(--ucuncul)">(%)</span></th>
+<td class="sayi" style="text-align: right; color: var(--ucuncul)" data-b="k0-tasarruf">—</td>
+<td class="sayi" style="text-align: right" data-b="k1-tasarruf">—</td>
+<td class="sayi vurgu" style="text-align: right" data-b="k2-tasarruf">—</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Hatalı kapatma</th>
+<td class="sayi" style="text-align: right" data-b="k0-hatali">—</td>
+<td class="sayi" style="text-align: right" data-b="k1-hatali">—</td>
+<td class="sayi vurgu" style="text-align: right" data-b="k2-hatali">—</td>
+</tr>
+<tr>
+<th scope="row" style="text-align: left; font-weight: 600">Boşken açık <span style="font-size: 13px; font-weight: 500; color: var(--ucuncul)">(dk)</span></th>
+<td class="sayi" style="text-align: right" data-b="k0-bosken">—</td>
+<td class="sayi" style="text-align: right" data-b="k1-bosken">—</td>
+<td class="sayi vurgu" style="text-align: right; border-radius: 0 0 12px 12px" data-b="k2-bosken">—</td>
+</tr>
+</tbody>
+</table>
+<p class="etiket" style="margin: 0"><strong style="color: var(--yz-koyu); font-weight: 650">Akıllı (sonra)</strong>: <span data-b="karsilastirmaNotu"></span></p>
+</section>
+
+<section aria-labelledby="baslik-karar" class="kart giris" style="flex: 1.4 1 640px; gap: 12px; animation-delay: 540ms">
+<div class="kart-bas">
+<h2 id="baslik-karar">Kural motoru kararları</h2>
+<span class="etiket">son 30 dk · uçta ESP32</span>
+</div>
+<div data-if="manuel" hidden style="display: flex; align-items: center; gap: 10px; background: #F2F2F5; border-radius: 14px; padding: 12px 14px; font-size: 15px; animation: inis .5s var(--egri) both"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg><span><strong style="font-weight: 650">Manuel mod:</strong> kural motoru beklemede. Aşağıdaki kararlar mod değişmeden önce alındı.</span></div>
+<div>
+<div class="karar-bas"><span>Saat</span><span>Cihaz</span><span>Karar</span><span>Kural</span><span style="text-align: right">Açıklama</span></div>
+<div id="kararlar"></div>
+</div>
+</section>
+
+</div>
+</div>
+
+<template id="t-oneri">
+<article class="oneri">
+<h4 data-t="baslik"></h4>
+<p style="margin: 0; font-size: 16px; line-height: 1.45" data-t="gerekce"></p>
+<div style="display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+<div><span style="color: var(--ucuncul)">Kanıt</span>  <span class="model" style="color: var(--yazi); background: rgba(0,0,0,.05)" data-t="kanit"></span></div>
+<div><span style="color: var(--ucuncul)">Beklenen etki</span>  <span data-t="beklenen"></span></div>
+</div>
+<div class="etki" data-a="etki">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 700">Simülasyonda ölçülen etki</span>
+<span class="etki-rozet" data-hukum="better" hidden style="color: #FFFFFF; background: var(--dolu)">iyileştirir</span>
+<span class="etki-rozet" data-hukum="neutral" hidden style="color: #3A3A3C; background: #E5E5EA">etkisiz</span>
+<span class="etki-rozet" data-hukum="worse" hidden style="color: #FFFFFF; background: var(--uyari)">kötüleştirir</span>
+</div>
+</div>
+<div style="display: flex; gap: 10px">
+<button type="button" class="dugme dugme-onay" data-a="onayla"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Onayla</button>
+<button type="button" class="dugme dugme-ret" data-a="reddet"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>Reddet</button>
+</div>
+</article>
+</template>
+
+<template id="t-olcum">
+<div class="etki-satir"><span style="color: var(--ikincil)" data-t="ad"></span><span class="sayi"><span style="color: var(--ucuncul)" data-t="once"></span> <span style="color: var(--ucuncul)">→</span> <strong style="font-size: 16px; font-weight: 700" data-t="sonra"></strong> <span style="color: var(--ucuncul)" data-t="birim"></span></span></div>
+</template>
+
+<template id="t-uygulanan">
+<div class="uygulanan">
+<div aria-hidden="true" style="width: 32px; height: 32px; flex: none; border-radius: 50%; background: var(--dolu); color: #FFFFFF; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(26,127,55,.25)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></div>
+<div style="flex: 1 1 auto; min-width: 0"><div style="font-size: 16px; font-weight: 650; letter-spacing: -0.01em" data-t="baslik"></div><div style="font-size: 13px; color: var(--ucuncul)" data-t="zaman"></div></div>
+<button type="button" class="dugme dugme-ikincil" data-a="geriAl"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 0 1 0 12h-3"></path></svg>Geri al</button>
+</div>
+</template>
+
+<template id="t-karar">
+<div class="karar">
+<div class="karar-sira">
+<span class="sayi" style="font-size: 16px; font-weight: 600" data-t="saat"></span>
+<span style="display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 16px; font-weight: 600">
+<span aria-hidden="true" data-a="isik" style="width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--isik-acik); color: var(--isik-koyu); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"></path></svg></span>
+<span aria-hidden="true" data-a="fan" style="width: 30px; height: 30px; flex: none; border-radius: 9px; background: var(--fan-acik); color: var(--fan-koyu); display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"></circle><path d="M12 10c0-4 1-7 4-7s3 4-2 7M14 12c4 0 7 1 7 4s-4 3-7-2M12 14c0 4-1 7-4 7s-3-4 2-7M10 12c-4 0-7-1-7-4s4-3 7 2"></path></svg></span>
+<span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap" data-t="cihaz"></span>
+</span>
+<span>
+<span class="rozet" data-a="acildi" style="height: 28px; font-size: 14px; background: var(--yazi); color: #FFFFFF">açıldı</span>
+<span class="rozet rozet-bos" data-a="kapandi" style="height: 28px; font-size: 14px">kapatıldı</span>
+</span>
+<span class="kural" data-t="kural"></span>
+<button type="button" class="dugme dugme-neden" data-a="neden" aria-expanded="false"><span data-t="dugmeYazi">Neden?</span><svg class="ok" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button>
+</div>
+</div>
+</template>
+
+<template id="t-aciklama">
+<div class="aciklama">
+<div data-a="kaynakSatiri" style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"></path></svg><span data-t="kaynak"></span></div>
+<p style="margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em" data-t="ozet"></p>
+<ul style="margin: 0; padding-left: 20px; font-size: 15px; line-height: 1.55; color: var(--ikincil)" data-a="nedenler"></ul>
+</div>
+</template>
+
 <script>
 "use strict";
+
 const API = "/api/v1";
-const REFRESH_MS = 3000;
-const ACTIONS = { turn_on: "açıldı", turn_off: "kapatıldı" };
-const OCCUPANCY = { occupied: "dolu", vacant: "boş", unknown: "bilinmiyor" };
-const ROOM_NAMES = { AMFI: "Amfi", SINIF: "Sınıf", LAB: "Laboratuvar", KORIDOR: "Koridor" };
-const CONTROL = { KLASIK: "Klasik", KURAL: "Kural tabanlı", YZ: "Yapay zekâ" };
-const SVG = "http://www.w3.org/2000/svg";
-const VERDICTS = { better: "iyileştirir", neutral: "etkisiz", worse: "kötüleştirir" };
-const ROWS = [
-  ["Enerji (Wh, tahmini)", "energy_wh_estimated"],
-  ["Tasarruf (%)", "savings_pct"],
-  ["Hatalı kapatma", "false_off_count"],
-  ["Boşken açık (dk)", "vacant_on_minutes"],
-];
-const opened = new Map();
-let lastDecisions = [];
+const YOKLAMA_MS = 2000;
+const TELEMETRI_ESIK_S = 10;
+const LLM_ZAMAN_ASIMI_MS = 8000;
+const DENEY_TOPLAM_DK = 2400;
+const SAAT_DILIMI = "Europe/Istanbul";
+const DURUMLAR = ["normal", "baglanti-yok", "llm-hata", "manuel", "yukleniyor"];
+const DURUM = new URLSearchParams(location.search).get("durum");
+const MOCK = DURUMLAR.includes(DURUM);
 
-function el(tag, props = {}, ...children) {
-  const node = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === "class") node.className = v;
-    else if (k.startsWith("on")) node.addEventListener(k.slice(2), v);
-    else node[k] = v;
+class ZamanAsimi extends Error {}
+
+async function istek(yol, method = "GET") {
+  const res = await fetch(API + yol, { method, headers: { Accept: "application/json" } });
+  if (!res.ok) {
+    const govde = await res.json().catch(() => null);
+    const detay = typeof govde?.detail === "string" ? ` ${govde.detail}` : "";
+    throw new Error(`HTTP ${res.status}${detay}`);
   }
-  for (const c of children) node.append(c ?? "");
-  return node;
-}
-
-async function api(path, method = "GET") {
-  const res = await fetch(API + path, { method, headers: { Accept: "application/json" } });
-  if (!res.ok) throw new Error(`${method} ${path}: ${res.status}`);
   return res.json();
 }
 
-function num(v) {
-  return v === null || v === undefined ? "-" : String(v).replace(".", ",");
-}
+const gercekApi = {
+  maket: () => istek("/maket"),
+  odalar: () => istek("/rooms"),
+  kararlar: () => istek("/decisions?limit=30"),
+  oneriler: () => istek("/rule-changes?status=all"),
+  karsilastirma: () => istek("/comparison"),
+  oneriIste: () => istek("/llm/suggestions", "POST"),
+  karar: (id, fiil) => istek(`/rule-changes/${id}/${fiil}`, "POST"),
+  acikla: (id) => istek(`/llm/explain/${id}`, "POST"),
+};
 
-function clock(iso) {
-  return new Date(iso).toLocaleTimeString("tr-TR", { timeZone: "Europe/Istanbul" });
-}
-
-function renderRooms(rooms) {
-  const plan = document.getElementById("plan");
-  plan.replaceChildren(...rooms.map((r) => {
-    const state = r.occupancy.state;
-    const meta = [
-      r.mode === "manual" ? "manuel" : "akıllı",
-      r.in_lecture ? "ders var" : null,
-      r.lux === null ? null : `${num(r.lux)} lx`,
-      r.temperature_c === null ? null : `${num(r.temperature_c)} °C`,
-    ].filter(Boolean).join(" · ");
-    const box = el("div", { class: `room ${state}` },
-      el("div", {}, el("span", { class: "name" }, r.name || r.room_code), " ",
-        el("span", { class: `pill ${state}` }, OCCUPANCY[state] || state)),
-      el("div", { class: "meta" }, meta),
-      el("div", { class: "devices" }, ...r.devices.map((d) => el("span",
-        { class: `dev ${d.device_type} ${d.desired_state}`,
-          title: `istenen ${d.desired_state}, bildirilen ${d.reported_state ?? "-"}` },
-        `${d.device_type === "fan" ? "Fan" : "Işık"}: ${d.desired_state === "on" ? "açık" : "kapalı"}`))));
-    box.style.gridArea = r.room_code;
-    return box;
-  }));
-}
-
-function bar(kind, label, pct) {
-  const value = Math.max(0, Math.min(100, Number(pct) || 0));
-  const fill = el("span"); fill.style.width = value + "%";
-  return el("div", { class: "barrow" }, el("span", {}, label),
-    el("div", { class: `bar ${kind}` }, fill), el("span", { class: "num" }, `%${Math.round(value)}`));
-}
-
-function renderMaketRooms(m) {
-  const plan = document.getElementById("plan");
-  plan.replaceChildren(...m.rooms.map((r) => {
-    const state = r.seen_occupied ? "occupied" : "vacant";
-    const meta = [
-      r.daylight == null ? null : `gün ışığı %${Math.round(r.daylight * 100)}`,
-      r.temperature_c == null ? null : `${num(r.temperature_c)} °C`,
-      r.occupancy_p == null ? null : `p=${num(Number(r.occupancy_p).toFixed(2))}`,
-      m.environment === "SIM" && r.occupied !== r.seen_occupied
-        ? `gerçekte ${r.occupied ? "dolu" : "boş"}` : null,
-    ].filter(Boolean).join(" · ");
-    const parts = [
-      el("div", {}, el("span", { class: "name" }, ROOM_NAMES[r.room_code] || r.room_code), " ",
-        el("span", { class: `pill ${state}` }, r.seen_occupied ? "dolu" : "boş")),
-      el("div", { class: "meta" }, meta),
-      bar("light", "Işık", r.light_pct),
-    ];
-    if (r.fan_pct != null) parts.push(bar("fan", "Fan", r.fan_pct));
-    if (r.room_code === "AMFI") {
-      const s = m.sensors;
-      parts.push(el("div", { class: "sensors" }, "Sensörler: " + [
-        `hareket ${s.motion ? "var" : "yok"}`,
-        s.light_raw == null ? null : `ışık ${s.light_raw} (ham)`,
-        s.temperature_c == null ? null : `${num(s.temperature_c)} °C`,
-        s.humidity_pct == null ? null : `nem %${num(s.humidity_pct)}`,
-      ].filter(Boolean).join(" · ")));
-    }
-    const box = el("div", { class: `room ${state}` }, ...parts);
-    box.style.gridArea = r.room_code;
-    return box;
-  }));
-}
-
-function sparkline(points) {
-  const svg = document.createElementNS(SVG, "svg");
-  svg.setAttribute("class", "spark");
-  svg.setAttribute("viewBox", "0 0 300 90");
-  svg.setAttribute("preserveAspectRatio", "none");
-  if (points.length > 1) {
-    const ws = points.map((p) => p[1]);
-    const max = Math.max(...ws, 0.1);
-    const line = document.createElementNS(SVG, "polyline");
-    line.setAttribute("points", ws.map((w, i) =>
-      `${(i / (ws.length - 1)) * 300},${88 - (w / max) * 80}`).join(" "));
-    svg.append(line);
+function sahteApi(durum) {
+  const MODEL = "google/gemma-4-26b-a4b-it";
+  const bugun = (saat) =>
+    `${new Date().toLocaleDateString("sv-SE", { timeZone: SAAT_DILIMI })}T${saat}+03:00`;
+  const bekle = (ms, deger) => new Promise((ok) => setTimeout(() => ok(structuredClone(deger)), ms));
+  const OLCUMLER = [3.62, 3.58, 3.71, 3.66, 4.12, 4.35, 4.31, 4.28, 4.44, 4.40, 3.15, 3.08, 3.12, 3.86, 4.02, 4.10, 4.07, 4.55, 4.61, 4.58, 4.72, 4.69, 4.80, 4.76, 5.12, 5.08, 4.91, 4.88, 4.97, 4.93];
+  const oda = (kod, dolu, gun, isik, p, sic, fan, ogrenilen) => ({
+    room_code: kod, occupied: dolu, seen_occupied: dolu, daylight: gun, light_pct: isik,
+    occupancy_p: p, temperature_c: sic, fan_pct: fan, learned: ogrenilen,
+  });
+  const maket = (an) => ({
+    connected: true,
+    fetched_at: new Date(an).toISOString(),
+    mode: durum === "manuel" ? "manual" : "auto",
+    control: "YZ",
+    environment: "SIM",
+    running: true,
+    sim_clock: { day: 3, minute: 392, progress_pct: 46, cloud: 0.4 },
+    training_weeks: 3,
+    power: { ma: 412.2, v: 12.01, w: 4.95 },
+    rooms: [
+      oda("AMFI", true, 0.42, 47, 0.93, 27.8, 59, [0.18, 0.86, 0.91, 0.74, 0.22, 0.81, 0.93, 0.64]),
+      oda("KORIDOR", false, 0.14, 0, 0.31, 22.4, null, [0.44, 0.58, 0.37, 0.52, 0.81, 0.40, 0.31, 0.55]),
+      oda("SINIF", false, 0.55, 0, 0.12, 23.0, null, [0.62, 0.90, 0.88, 0.35, 0.10, 0.27, 0.12, 0.08]),
+      oda("LAB", true, 0.38, 52, 0.88, 25.1, 100, [0.05, 0.32, 0.78, 0.84, 0.15, 0.62, 0.88, 0.71]),
+    ],
+    sensors: { motion: true, light_raw: 612, temperature_c: 24.5, humidity_pct: 41.2 },
+    experiments: [
+      { label: "Manuel", wh: 182.4, wasted_room_min: 2410, dark_room_min: 0, minutes: 1104, done: false },
+      { label: "Klasik", wh: 396.3, wasted_room_min: 5353, dark_room_min: 0, minutes: 2400, done: true },
+      { label: "Kural tabanlı", wh: 120.5, wasted_room_min: 284, dark_room_min: 183, minutes: 2400, done: true },
+      { label: "YZ (öğrenmeden)", wh: 109.7, wasted_room_min: 291, dark_room_min: 183, minutes: 2400, done: true },
+      { label: "YZ (öğrendikten sonra)", wh: 111.6, wasted_room_min: 144, dark_room_min: 2, minutes: 2400, done: true },
+    ],
+    model_hours: [8, 9, 10, 11, 12, 13, 14, 15],
+    power_history: OLCUMLER.map((w, i) => [new Date(an - (OLCUMLER.length - i) * 60000).toISOString(), w])
+      .concat([[new Date(an).toISOString(), 4.95]]),
+    energy_wh: OLCUMLER.reduce((t, w) => t + w / 60, 0),
+  });
+  const simOda = (kod, ad, durumu, sic, isik, fan) => ({
+    room_code: kod, name: ad, mode: "smart", in_lecture: false, lux: null, temperature_c: sic,
+    occupancy: { state: durumu, since: null },
+    devices: [
+      { code: `${kod}-LED-1`, device_type: "light", desired_state: isik ? "on" : "off", reported_state: null },
+      ...(fan === null ? [] : [{ code: `${kod}-FAN-1`, device_type: "fan", desired_state: fan ? "on" : "off", reported_state: null }]),
+    ],
+  });
+  const odalar = [
+    simOda("AMFI", "Amfi", "occupied", 26.1, true, true),
+    simOda("SINIF", "Sınıf", "occupied", 23.0, true, null),
+    simOda("LAB", "Laboratuvar", "occupied", 25.4, true, true),
+    simOda("KORIDOR", "Koridor", "vacant", 22.0, false, null),
+  ];
+  const etki = (once, sonra, hukum) => ({
+    scenario: "demo", seed: 42, verdict: hukum,
+    before: { energy_wh_estimated: once[0], false_off_count: once[1], vacant_on_minutes: once[2] },
+    after: { energy_wh_estimated: sonra[0], false_off_count: sonra[1], vacant_on_minutes: sonra[2] },
+  });
+  const degisiklik = (id, durumu, onay, oneri, olcum) => ({
+    id, rule_code: oneri.rule_code, status: durumu, suggestion: oneri,
+    approved_at: onay, reverted_at: null, measured_effect: olcum,
+  });
+  const ONERI_4 = degisiklik(4, "pending", null, {
+    rule_code: "R05", room_code: "LAB", param: "lux_off_above", current_value: 500, proposed_value: 450,
+    rationale: "Laboratuvar pencere tarafında ve öğleden sonra gün ışığı yükseliyor. Eşiği düşürmek ışığın daha erken kısılmasını sağlayabilir.",
+    evidence: [{ metric: "energy_wh_estimated", room_code: "LAB", value: 3.12 }],
+    expected_effect: "Enerjide küçük bir düşüş.",
+  }, etki([15.69, 1, 40.7], [15.69, 1, 40.7], "neutral"));
+  const degisiklikler = [
+    degisiklik(2, "approved", bugun("14:05:00"), {
+      rule_code: "R01", room_code: "KORIDOR", param: "vacancy_timeout_min", current_value: 10, proposed_value: 6,
+      rationale: "Koridordaki geçişler kısa sürüyor; son geçişten sonra ışık ortalama 10 dakika boşuna açık kalıyor. Süreyi 6 dakikaya indirmek gereksiz yanmayı azaltır.",
+      evidence: [{ metric: "vacant_on_minutes", room_code: "KORIDOR", value: 18.2 }],
+      expected_effect: "Boşken açık süre ve enerji düşer.",
+    }, etki([16.40, 1, 58.9], [15.69, 1, 40.7], "better")),
+  ];
+  if (durum !== "llm-hata") {
+    degisiklikler.unshift(degisiklik(3, "pending", null, {
+      rule_code: "R01", room_code: "AMFI", param: "lecture_vacancy_timeout_min", current_value: 15, proposed_value: 25,
+      rationale: "Amfi’de dersin sessiz bölümlerinde hareket sensörü 15 dakikadan uzun süre tetiklenmeyebiliyor; ışık bir kez ders sürerken kapandı. Süreyi 25 dakikaya çıkarmak bu hatalı kapatmayı önler.",
+      evidence: [{ metric: "false_off_count", room_code: "AMFI", value: 1 }],
+      expected_effect: "Hatalı kapatma 0’a iner, enerji çok az artar.",
+    }, etki([15.69, 1, 40.7], [15.99, 0, 40.7], "better")));
   }
-  return svg;
-}
-
-function renderPower(m) {
-  const box = document.getElementById("power");
-  if (!m.connected) {
-    box.replaceChildren(el("p", { class: "muted" }, "Maket bağlı değil; ölçüm yok."));
-    return;
-  }
-  const p = m.power;
-  box.replaceChildren(
-    el("div", { class: "kpis" },
-      el("span", { class: "big" }, `${num(p.w)} W`),
-      el("span", {}, `${num(p.v)} V`),
-      el("span", {}, `${num(p.ma)} mA`),
-      el("span", { class: "muted" }, `panel açıldığından beri ${num(m.energy_wh.toFixed(3))} Wh`)),
-    sparkline(m.power_history),
-    el("div", { class: "muted" }, "Işıklar ve fanların toplam tüketimi, saniyede bir ölçülür (ESP32 hariç)."));
-}
-
-function renderExperiments(m) {
-  const box = document.getElementById("experiments");
-  if (!m.connected || !m.experiments.length) {
-    box.replaceChildren(el("p", { class: "muted" }, "Maket bağlı değil."));
-    return;
-  }
-  box.replaceChildren(
-    el("p", { class: "muted" },
-      `Simüle okul haftası (5 gün). Enerji INA219 ile ölçülür. Model ${m.training_weeks ?? 0} hafta gözlemledi.`),
-    el("table", {},
-      el("thead", {}, el("tr", {}, el("th", {}, "Kontrol"), el("th", { class: "num" }, "Enerji (Wh)"),
-        el("th", { class: "num" }, "Boşa yanma (oda·dk)"), el("th", { class: "num" }, "Karanlıkta kalma (oda·dk)"),
-        el("th", { class: "num" }, "Durum"))),
-      el("tbody", {}, ...m.experiments.map((e) => el("tr", {},
-        el("td", {}, e.label),
-        el("td", { class: "num" }, num(e.wh)),
-        el("td", { class: "num" }, num(e.wasted_room_min)),
-        el("td", { class: "num" }, num(e.dark_room_min)),
-        el("td", { class: "num" }, e.done ? "tamam" : e.minutes ? `%${Math.round(e.minutes / 24)}` : "-"))))));
-}
-
-function renderHeat(m) {
-  const box = document.getElementById("heat");
-  if (!m.connected) {
-    box.replaceChildren(el("p", { class: "muted" }, "Maket bağlı değil."));
-    return;
-  }
-  const head = el("tr", {}, el("th"), ...m.model_hours.map((h) => el("th", { class: "num" }, `${h}`)));
-  const rows = m.rooms.map((r) => el("tr", {}, el("td", {}, ROOM_NAMES[r.room_code]),
-    ...m.model_hours.map((_, i) => {
-      const p = r.learned[i];
-      const cell = el("td", {}, p == null ? "" : Number(p).toFixed(1).replace(".", ","));
-      if (p != null) cell.style.background = `rgba(39, 174, 96, ${p})`;
-      return cell;
-    })));
-  box.replaceChildren(
-    el("p", { class: "muted" }, "Yapay zekânın bugünün her saati için öğrendiği doluluk olasılığı (08–15)."),
-    el("table", { class: "heat" }, el("thead", {}, head), el("tbody", {}, ...rows)));
-}
-
-function renderChips(m) {
-  const chips = m.connected
-    ? [el("span", { class: "chip ok" }, "Maket bağlı"),
-       el("span", { class: "chip" }, m.mode === "manual" ? "Manuel mod" : "Otomatik mod"),
-       el("span", { class: "chip" }, "Kontrol: " + (CONTROL[m.control] || m.control || "-")),
-       el("span", { class: "chip" }, m.environment === "GERCEK" ? "Gerçek sensörler" : "Simüle okul haftası")]
-    : [el("span", { class: "chip off" }, "Maket bağlı değil")];
-  document.getElementById("chips").replaceChildren(...chips);
-}
-
-function renderMaket(m, simRooms) {
-  renderChips(m);
-  const msg = document.getElementById("maket-msg");
-  if (m.connected) {
-    msg.replaceChildren();
-    renderMaketRooms(m);
-  } else {
-    msg.replaceChildren(el("div", { class: "notice" },
-      `Maket bağlı değil (${m.error}). Aşağıda backend simülasyonunun oda durumu var.`));
-    renderRooms(simRooms);
-  }
-  renderPower(m);
-  renderExperiments(m);
-  renderHeat(m);
-}
-
-function renderDecisions(decisions) {
-  lastDecisions = decisions;
-  const body = document.getElementById("decisions");
-  const rows = [];
-  for (const d of decisions) {
-    const action = ACTIONS[d.action] || d.action;
-    const result = d.executed ? action : `${action} (bastırıldı: ${d.suppressed_by})`;
-    rows.push(el("tr", {},
-      el("td", {}, clock(d.evaluated_at)),
-      el("td", {}, d.device_code),
-      el("td", {}, result),
-      el("td", {}, d.rule_code),
-      el("td", {}, el("button", { onclick: () => explain(d.id) }, "Neden?"))));
-    if (opened.has(d.id)) rows.push(el("tr", {}, el("td", { class: "why", colSpan: 5 }, opened.get(d.id))));
-  }
-  body.replaceChildren(...rows);
-}
-
-async function explain(id) {
-  if (opened.has(id)) { opened.delete(id); return renderDecisions(lastDecisions); }
-  opened.set(id, el("span", { class: "muted" }, "açıklama isteniyor…"));
-  renderDecisions(lastDecisions);
-  try {
-    const r = await api(`/llm/explain/${id}`, "POST");
-    const e = r.explanation;
-    const source = r.output_source === "llm" ? `LLM (${r.model})` : "şablon";
-    opened.set(id, el("div", {},
-      el("div", {}, e.summary),
-      e.reasons.length ? el("ul", {}, ...e.reasons.map((x) => el("li", {}, x))) : "",
-      e.data_gaps.length ? el("div", { class: "muted" }, "Eksik veri: " + e.data_gaps.join("; ")) : "",
-      el("div", { class: "muted" }, `Kaynak: ${source}`)));
-  } catch (err) {
-    opened.set(id, el("span", { class: "error" }, err.message));
-  }
-  renderDecisions(lastDecisions);
-}
-
-function suggestionCard(change, buttons) {
-  const s = change.suggestion;
-  const where = s.room_code || "tüm odalar";
-  return el("div", { class: "card" },
-    el("div", { class: "head" },
-      `#${change.id} ${s.rule_code} ${s.param} (${where}): ${num(s.current_value)} → ${num(s.proposed_value)}`),
-    el("div", {}, s.rationale),
-    el("div", { class: "muted" }, "Kanıt: " + s.evidence.map((e) => `${e.room_code} ${e.metric} = ${num(e.value)}`).join(", ")),
-    el("div", { class: "muted" }, "Beklenen etki: " + s.expected_effect),
-    effectLine(change.measured_effect),
-    el("div", { class: "actions" }, ...buttons));
-}
-
-function effectLine(e) {
-  if (!e) return "";
-  const pair = (key, unit) => `${num(e.before[key])} → ${num(e.after[key])}${unit}`;
-  return el("div", { class: "effect" },
-    `Simülasyonda ölçülen etki (${e.scenario}, seed ${e.seed}): `,
-    `enerji ${pair("energy_wh_estimated", " Wh")} · `,
-    `hatalı kapatma ${pair("false_off_count", "")} · `,
-    `boşken açık ${pair("vacant_on_minutes", " dk")}`,
-    el("span", { class: `verdict ${e.verdict}` }, VERDICTS[e.verdict] || e.verdict));
-}
-
-function act(id, verb) {
-  return async (event) => {
-    event.target.disabled = true;
-    try {
-      await api(`/rule-changes/${id}/${verb}`, "POST");
-    } catch (err) {
-      setStatus(err.message, true);
-    }
-    refresh();
-    refreshComparison();
+  const karar = (id, saat, oda_, cihaz, eylem, kural, llm, sablon) => ({
+    karar: { id, evaluated_at: bugun(saat), room_code: oda_, device_code: cihaz, action: eylem, rule_code: kural, executed: true, suppressed_by: null },
+    llm, sablon,
+  });
+  const kararlar = [
+    karar(105, "14:31:40", "SINIF", "SINIF-LED-1", "turn_off", "R01",
+      ["Sınıfın ışığı kapatıldı, çünkü oda 15 dakikadır boş ve bu saatte dolma olasılığı düşük.", ["Son hareket 14:16’da algılandı; R01’in 15 dakikalık boşalma süresi doldu.", "Bu saat için öğrenilen doluluk olasılığı p = 0,12; kapatma eşiği 0,40.", "Gün ışığı %55 — oda boşken yapay ışığa gerek yok."]],
+      ["R01 tetiklendi: Sınıf ışık → kapatıldı.", ["boş süre ≥ 15 dk (R01)", "p = 0,12 < 0,40", "gün ışığı = %55"]]),
+    karar(104, "14:29:12", "LAB", "LAB-FAN-1", "turn_on", "R06",
+      ["Laboratuvar fanı tam güce alındı, çünkü oda dolu ve sıcaklık konfor sınırını aştı.", ["Sıcaklık 26,9 °C; R06 eşiği 26 °C.", "Oda dolu (p = 0,88), havalandırma ihtiyacı yüksek.", "Bulanık mantık çıkışı fan %100."]],
+      ["R06 tetiklendi: Laboratuvar fan → açıldı.", ["sıcaklık = 26,9 °C > 26 °C", "doluluk = dolu", "fan çıkışı = %100"]]),
+    karar(103, "14:24:05", "KORIDOR", "KORIDOR-LED-1", "turn_off", "R01",
+      ["Koridor ışığı kapatıldı, çünkü 6 dakikadır geçiş algılanmadı.", ["Onaylanan #2 önerisiyle koridor boşalma süresi 6 dakika.", "Öğrenilen doluluk olasılığı p = 0,31.", "Gün ışığı %14; ilk geçişte ışık yeniden açılır."]],
+      ["R01 tetiklendi: Koridor ışık → kapatıldı.", ["boş süre ≥ 6 dk (R01)", "p = 0,31", "gün ışığı = %14"]]),
+    karar(102, "14:18:47", "AMFI", "AMFI-LED-1", "turn_on", "R05",
+      ["Amfi ışığı %47 düzeyinde açıldı, çünkü ders başladı ve gün ışığı yetersiz.", ["Hareket algılandı; öğrenilen olasılık p = 0,93.", "Gün ışığı %42; R05 açma eşiğinin altında.", "Bulanık mantık eksik ışığı tamamlamak için PWM %47 seçti."]],
+      ["R05 tetiklendi: Amfi ışık → açıldı (%47).", ["hareket = var", "gün ışığı = %42", "PWM = %47"]]),
+    karar(101, "14:10:02", "AMFI", "AMFI-FAN-1", "turn_on", "R06",
+      ["Amfi fanı açıldı, çünkü dolu amfide sıcaklık 27 °C’yi geçti.", ["Sıcaklık 27,2 °C; R06 eşiği 26 °C.", "Oda dolu, öğrenilen olasılık p = 0,93.", "Fan, sıcaklık farkına göre %59’a ayarlandı."]],
+      ["R06 tetiklendi: Amfi fan → açıldı.", ["sıcaklık = 27,2 °C > 26 °C", "doluluk = dolu", "fan çıkışı = %59"]]),
+  ];
+  const kolon = (label, e, t, h, b) => ({ label, energy_wh_estimated: e, savings_pct: t, false_off_count: h, vacant_on_minutes: b });
+  const karsilastirma = {
+    source: "simulation", scenario: "demo", seed: 42,
+    columns: [kolon("Manuel", 57.63, null, 0, 757.0), kolon("Akıllı (önce)", 15.69, 72.8, 1, 40.7), kolon("Akıllı (sonra)", 15.99, 72.3, 0, 40.7)],
+  };
+  const baslangic = Date.now();
+  return {
+    ilkDurum: {
+      model: MODEL,
+      gecemeyen: 2,
+      yukleniyor: durum === "yukleniyor",
+      hata: durum === "llm-hata" ? "LLM 8 saniye içinde yanıt vermedi." : null,
+      ...(durum === "baglanti-yok" ? { sonBagli: maket(baslangic - 134000), sonBagliAn: baslangic - 134000 } : {}),
+    },
+    maket: () => bekle(80, durum === "baglanti-yok" ? { connected: false, error: "ConnectError" } : maket(Date.now())),
+    odalar: () => bekle(80, odalar),
+    kararlar: () => bekle(80, kararlar.map((k) => k.karar)),
+    oneriler: () => bekle(80, degisiklikler),
+    karsilastirma: () => bekle(80, karsilastirma),
+    oneriIste() {
+      if (durum === "llm-hata") return new Promise(() => {});
+      if (!degisiklikler.some((c) => c.id === 4)) degisiklikler.unshift(structuredClone(ONERI_4));
+      const yeni = degisiklikler.find((c) => c.id === 4);
+      return bekle(4000, { status: "ok", message: null, rule_changes: [{ id: 4, suggestion: yeni.suggestion, measured_effect: yeni.measured_effect }], rejected: [{}, {}] });
+    },
+    karar(id, fiil) {
+      const c = degisiklikler.find((x) => x.id === id);
+      const an = new Date().toISOString();
+      if (fiil === "approve") Object.assign(c, { status: "approved", approved_at: an });
+      if (fiil === "reject") c.status = "rejected";
+      if (fiil === "revert") c.reverted_at = an;
+      return bekle(150, { id, status: c.status });
+    },
+    acikla(id) {
+      const k = kararlar.find((x) => x.karar.id === id);
+      const llm = durum !== "llm-hata";
+      const [summary, reasons] = llm ? k.llm : k.sablon;
+      return bekle(llm ? 900 : 300, {
+        decision_id: id, output_source: llm ? "llm" : "template", model: llm ? MODEL : null,
+        explanation: { summary, reasons, data_gaps: [] }, cached: false,
+      });
+    },
   };
 }
 
-function renderChanges(changes) {
-  const pending = changes.filter((c) => c.status === "pending");
-  const applied = changes.filter((c) => c.status === "approved" && !c.reverted_at);
-  document.getElementById("pending").replaceChildren(...(pending.length
-    ? pending.map((c) => suggestionCard(c, [
-        el("button", { class: "primary", onclick: act(c.id, "approve") }, "Onayla"),
-        el("button", { onclick: act(c.id, "reject") }, "Reddet")]))
-    : [el("p", { class: "muted" }, "Bekleyen öneri yok.")]));
-  document.getElementById("approved").replaceChildren(...(applied.length
-    ? [el("h2", {}, "Uygulanan"), ...applied.map((c) => suggestionCard(c, [
-        el("button", { onclick: act(c.id, "revert") }, "Geri al")]))]
-    : []));
-}
+const api = MOCK ? sahteApi(DURUM) : gercekApi;
 
-async function askSuggestions(event) {
-  const msg = document.getElementById("ask-msg");
-  event.target.disabled = true;
-  msg.textContent = "LLM'e soruluyor…";
-  try {
-    const r = await api("/llm/suggestions", "POST");
-    msg.textContent = r.status === "ok"
-      ? `${r.rule_changes.length} öneri geldi (${r.rule_changes.filter((c) => c.measured_effect?.verdict === "worse").length} tanesi simülasyonda kötüleştiriyor), ${r.rejected.length} öneri doğrulamadan geçemedi.`
-      : r.message;
-  } catch (err) {
-    msg.textContent = err.message;
+const ODA_ADI = { AMFI: "Amfi", LAB: "Laboratuvar", KORIDOR: "Koridor", SINIF: "Sınıf", TOTAL: "Toplam" };
+const ISI_SIRASI = ["AMFI", "LAB", "KORIDOR", "SINIF"];
+const DENEY_ADI = ["Manuel", "Klasik", "Kural tabanlı", "YZ öğrenmeden", "YZ öğrendikten sonra"];
+const HUKUM = { better: "iyileştirir", neutral: "etkisiz", worse: "kötüleştirir" };
+const PARAMETRE = {
+  vacancy_timeout_min: ["boşalma süresi", "dk"],
+  lecture_vacancy_timeout_min: ["ders içi boşalma süresi", "dk"],
+  after_hours_timeout_min: ["ders dışı kapanma süresi", "dk"],
+  lux_on_below: ["ışık açma eşiği", "lx"],
+  lux_off_above: ["ışık kapatma eşiği", "lx"],
+  fan_on_above_c: ["fan açma sıcaklığı", "°C"],
+  fan_off_below_c: ["fan kapatma sıcaklığı", "°C"],
+  min_toggle_interval_s: ["fan aç-kapa aralığı", "sn"],
+};
+const METRIK = {
+  energy_wh_estimated: ["enerji", " Wh"],
+  vacant_on_minutes: ["boşken açık", " dk"],
+  false_off_count: ["hatalı kapatma", ""],
+  toggle_count: ["aç-kapa sayısı", ""],
+};
+const FIIL = {
+  approve: { olumlu: "onaylandı", olumsuz: "onaylanamadı", cikis: "cikis-onay" },
+  reject: { olumlu: "reddedildi", olumsuz: "reddedilemedi", cikis: "cikis-ret" },
+  revert: { olumlu: "geri alındı, kural eski değerine döndü", olumsuz: "geri alınamadı", cikis: "cikis-geri" },
+};
+
+const D = {
+  bagli: null,
+  maket: null,
+  sonBagli: null,
+  sonBagliAn: null,
+  odalar: null,
+  kararlar: [],
+  oneriler: [],
+  karsilastirma: null,
+  model: null,
+  yukleniyor: false,
+  hata: null,
+  gecemeyen: 0,
+  sonIslem: null,
+  islemde: false,
+  oneriDamga: 0,
+  cikan: null,
+  acik: null,
+  aciklamalar: new Map(),
+  ilerleme: 0,
+  ...api.ilkDurum,
+};
+
+const $ = (secici, kok = document) => kok.querySelector(secici);
+const $$ = (secici, kok = document) => [...kok.querySelectorAll(secici)];
+const sinirla = (x, a, b) => Math.min(b, Math.max(a, x));
+const bekle = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+function el(etiket, ozellik = {}, ...cocuklar) {
+  const n = document.createElement(etiket);
+  for (const [k, v] of Object.entries(ozellik)) {
+    if (k === "style") n.style.cssText = v;
+    else n[k] = v;
   }
-  event.target.disabled = false;
-  refresh();
+  n.append(...cocuklar);
+  return n;
 }
 
-function renderComparison(report) {
-  const cols = report.columns;
-  document.getElementById("comparison").replaceChildren(
-    el("p", { class: "muted" }, `Senaryo ${report.scenario}, seed ${report.seed}`),
-    el("table", {},
-      el("thead", {}, el("tr", {}, el("th"), ...cols.map((c) => el("th", { class: "num" }, c.label)))),
-      el("tbody", {}, ...ROWS.map(([name, key]) => el("tr", {},
-        el("td", {}, name), ...cols.map((c) => el("td", { class: "num" }, num(c[key]))))))));
+function kopya(id) {
+  return document.getElementById(id).content.firstElementChild.cloneNode(true);
 }
 
-function setStatus(text, error = false) {
-  const s = document.getElementById("status");
-  s.textContent = text;
-  s.className = error ? "error" : "";
+function doldur(kok, alanlar) {
+  for (const [k, v] of Object.entries(alanlar)) $(`[data-t="${k}"]`, kok).textContent = v;
 }
 
-let comparisonLoaded = false;
-let busy = false;
-async function refresh() {
-  if (busy) return;
-  busy = true;
+function yaz(anahtar, metin) {
+  for (const n of $$(`[data-b="${anahtar}"]`)) n.textContent = metin;
+}
+
+function goster(anahtar, acik) {
+  for (const n of $$(`[data-if="${anahtar}"]`)) n.hidden = !acik;
+}
+
+const imzalar = {};
+function degisti(ad, deger) {
+  const s = JSON.stringify(deger);
+  if (imzalar[ad] === s) return false;
+  imzalar[ad] = s;
+  return true;
+}
+
+function zamanla(soz, ms) {
+  let t;
+  return Promise.race([soz, new Promise((_, ret) => { t = setTimeout(() => ret(new ZamanAsimi()), ms); })])
+    .finally(() => clearTimeout(t));
+}
+
+const gecerli = (n) => n != null && Number.isFinite(Number(n));
+const sayi = (n, basamak) => (gecerli(n) ? Number(n).toFixed(basamak).replace(".", ",") : "—");
+const deger = (n) => (gecerli(n) ? String(Number(n)).replace(".", ",") : "—");
+
+function saatYaz(iso, saniyeli = true) {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleTimeString("tr-TR", {
+    timeZone: SAAT_DILIMI, hour: "2-digit", minute: "2-digit", ...(saniyeli ? { second: "2-digit" } : {}),
+  });
+}
+
+const simdi = () => saatYaz(new Date().toISOString(), false);
+
+const EK_BIRLER = ["", "de", "de", "te", "te", "te", "da", "de", "de", "da"];
+const EK_ONLAR = ["", "da", "de", "da", "ta", "de", "ta", "te", "de", "da"];
+function bulunmaEki(n) {
+  n = Math.abs(Math.round(n));
+  if (n % 10) return EK_BIRLER[n % 10];
+  if (n % 100) return EK_ONLAR[(n % 100) / 10];
+  return n === 0 ? "da" : "de";
+}
+
+function saatEki(hhmm) {
+  const [s, d] = hhmm.split(":").map(Number);
+  return `${hhmm}’${bulunmaEki(d || s)}`;
+}
+
+function telemetriTaze() {
+  return !!D.maket?.connected && D.sonBagliAn != null && (Date.now() - D.sonBagliAn) / 1000 <= TELEMETRI_ESIK_S;
+}
+
+const canliKaynak = () => (D.bagli ? D.maket : D.sonBagli);
+
+function ustCiz() {
+  const k = canliKaynak();
+  const manuel = k?.mode === "manual";
+  goster("bagli", D.bagli === true);
+  goster("sim", D.bagli === false);
+  goster("manuel", manuel);
+  goster("otomatik", !manuel);
+  $("#kontrol").classList.toggle("seg-pasif", manuel);
+  for (const n of $$("[data-kontrol]")) n.classList.toggle("seg-aktif", n.dataset.kontrol === k?.control);
+  yaz("sonGuncelleme", saatYaz(k?.fetched_at));
+  let sure = "ESP32'den veri gelmiyor.";
+  if (D.sonBagliAn != null) {
+    const s = Math.max(0, Math.round((Date.now() - D.sonBagliAn) / 1000));
+    sure = `ESP32'den ${s >= 60 ? `${Math.floor(s / 60)} dk ` : ""}${s % 60} sn'dir veri gelmiyor.`;
+  }
+  yaz("seritSure", sure);
+}
+
+function maketOdasi(r, m) {
+  return {
+    dolu: !!r.seen_occupied,
+    gercekteBos: m.environment === "SIM" && r.seen_occupied && r.occupied === false,
+    isik: r.light_pct,
+    fan: r.fan_pct,
+    gun: gecerli(r.daylight) ? r.daylight * 100 : null,
+    sic: r.temperature_c,
+    p: r.occupancy_p,
+  };
+}
+
+function simOdasi(r) {
+  const cihaz = (tur) => r.devices.find((d) => d.device_type === tur);
+  const yuzde = (d) => (d ? (d.desired_state === "on" ? 100 : 0) : null);
+  return {
+    dolu: r.occupancy?.state === "occupied",
+    gercekteBos: false,
+    isik: yuzde(cihaz("light")),
+    fan: yuzde(cihaz("fan")),
+    gun: null,
+    sic: r.temperature_c,
+    p: null,
+  };
+}
+
+function odaCiz(kod, z, sensor) {
+  const kok = $(`[data-oda="${kod}"]`);
+  const r = (ad) => $(`[data-r="${ad}"]`, kok);
+  const isik = gecerli(z?.isik) ? sinirla(Number(z.isik), 0, 100) : null;
+  r("zemin").style.opacity = String(Math.min(1, ((isik ?? 0) / 100) * 1.4));
+  r("dolu").hidden = !z?.dolu;
+  r("bos").hidden = !z || z.dolu;
+  r("gercekteBos").hidden = !z?.gercekteBos;
+  r("isikYazi").textContent = isik == null ? "—" : `%${Math.round(isik)}`;
+  r("isikGen").style.width = `${isik ?? 0}%`;
+  if (r("fanYazi")) {
+    const fan = gecerli(z?.fan) ? sinirla(Number(z.fan), 0, 100) : null;
+    r("fanYazi").textContent = fan == null ? "—" : `%${Math.round(fan)}`;
+    r("fanGen").style.width = `${fan ?? 0}%`;
+    r("pervane").style.animationDuration = fan > 0 ? `${(2.2 - (1.6 * fan) / 100).toFixed(2)}s` : "1s";
+    r("pervane").style.animationPlayState = fan > 0 ? "running" : "paused";
+  }
+  r("gun").textContent = gecerli(z?.gun) ? `%${Math.round(z.gun)}` : "—";
+  r("sic").textContent = gecerli(z?.sic) ? `${sayi(z.sic, 1)} °C` : "—";
+  r("p").textContent = sayi(z?.p, 2);
+  if (r("sensorVar")) {
+    r("sensorVar").hidden = !sensor;
+    r("sensorYok").hidden = D.bagli !== false;
+    if (sensor) {
+      r("hareket").textContent = sensor.motion == null ? "—" : sensor.motion ? "Var" : "Yok";
+      r("adc").textContent = gecerli(sensor.light_raw) ? String(sensor.light_raw) : "—";
+      r("sensorSic").textContent = gecerli(sensor.temperature_c) ? `${sayi(sensor.temperature_c, 1)} °C` : "—";
+      r("nem").textContent = gecerli(sensor.humidity_pct) ? `%${sayi(sensor.humidity_pct, 1)}` : "—";
+    }
+  }
+}
+
+function maketCiz() {
+  const zler = {};
+  if (D.bagli) for (const r of D.maket.rooms ?? []) zler[r.room_code] = maketOdasi(r, D.maket);
+  else if (D.bagli === false) for (const r of D.odalar ?? []) zler[r.room_code] = simOdasi(r);
+  for (const kod of ISI_SIRASI) odaCiz(kod, zler[kod], kod === "AMFI" && D.bagli ? D.maket.sensors : null);
+}
+
+function gucCiz() {
+  const m = canliKaynak();
+  yaz("gucV", sayi(m?.power?.v, 2));
+  yaz("gucMa", sayi(m?.power?.ma, 1));
+  const son = m ? Date.parse(m.fetched_at) : Date.now();
+  const noktalar = (m?.power_history ?? [])
+    .map(([t, w]) => [600 - ((son - Date.parse(t)) / 1800000) * 600, 140 - (sinirla(Number(w) || 0, 0, 6) / 6) * 140])
+    .filter(([x]) => x >= 0 && x <= 600);
+  const cizgi = noktalar.length ? "M" + noktalar.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(" L") : "";
+  $("#guc-cizgi").setAttribute("d", cizgi);
+  $("#guc-alan").setAttribute("d", noktalar.length > 1
+    ? `${cizgi} L${noktalar.at(-1)[0].toFixed(1)} 140 L${noktalar[0][0].toFixed(1)} 140 Z` : "");
+  const w = m?.power?.w;
+  $("#guc-nokta").style.top = `${(100 - (sinirla(Number(w) || 0, 0, 6) / 6) * 100).toFixed(2)}%`;
+  const ws = (m?.power_history ?? []).map(([, x]) => Number(x)).filter(Number.isFinite);
+  $("#guc-grafik").setAttribute("aria-label", ws.length
+    ? `Son 30 dakikanın güç grafiği, yaklaşık ${sayi(Math.min(...ws), 1)} ile ${sayi(Math.max(...ws), 1)} W arasında`
+    : "Son 30 dakikanın güç grafiği, veri yok");
+  yaz("sonOlcum", D.sonBagli ? `Son ölçüm ${saatYaz(D.sonBagli.fetched_at)} · değerler güncellenmiyor` : "Henüz ölçüm alınmadı");
+}
+
+function deneyOzeti(liste) {
+  const [, klasik, , once, sonra] = liste;
+  const tasarruf = klasik?.done && sonra?.done && klasik.wh > 0 ? (1 - sonra.wh / klasik.wh) * 100 : null;
+  const karanlik = once?.done && sonra?.done ? `${deger(once.dark_room_min)} → ${deger(sonra.dark_room_min)}` : "—";
+  return { tasarruf, karanlik };
+}
+
+function deneyCiz() {
+  const liste = canliKaynak()?.experiments ?? [];
+  $$("[data-deney]").forEach((satir, i) => {
+    const e = liste[i];
+    const bitti = !!e?.done;
+    const hucre = (ad, metin) => {
+      const n = $(`[data-c="${ad}"]`, satir);
+      n.textContent = bitti ? metin : "—";
+      n.style.color = bitti ? "" : "var(--ucuncul)";
+    };
+    hucre("wh", sayi(e?.wh, 1));
+    hucre("bosa", sayi(e?.wasted_room_min, 0));
+    hucre("karanlik", sayi(e?.dark_room_min, 0));
+    const durum = $('[data-c="durum"]', satir);
+    const yuzde = Math.round(((e?.minutes ?? 0) / DENEY_TOPLAM_DK) * 100);
+    if (bitti) Object.assign(durum.style, { color: "var(--dolu-koyu)", fontWeight: "600" });
+    else if (yuzde > 0) Object.assign(durum.style, { color: "var(--isik-koyu)", fontWeight: "700" });
+    else Object.assign(durum.style, { color: "var(--ucuncul)", fontWeight: "" });
+    durum.textContent = bitti ? "tamam" : yuzde > 0 ? `%${yuzde}` : "—";
+  });
+  yaz("karanlik", deneyOzeti(liste).karanlik);
+  const i = liste.findIndex((e) => !e.done && e.minutes > 0);
+  const yuzde = i < 0 ? 0 : Math.round((liste[i].minutes / DENEY_TOPLAM_DK) * 100);
+  yaz("deneyDurdu", i < 0 ? "Deney koşusu duraklatıldı" : `Deney koşusu duraklatıldı · ${DENEY_ADI[i]} %${yuzde}'${bulunmaEki(yuzde)} kaldı`);
+}
+
+function sayacCiz() {
+  const m = canliKaynak();
+  const e = 1 - Math.pow(1 - D.ilerleme, 3);
+  const w = m?.power?.w;
+  yaz("gucW", gecerli(w) ? sayi(w * e, 2) : "—");
+  yaz("gucWh", gecerli(m?.energy_wh) ? sayi(m.energy_wh * e, 3) : "—");
+  const { tasarruf } = deneyOzeti(m?.experiments ?? []);
+  yaz("tasarruf", tasarruf == null ? "—" : `%${Math.round(tasarruf * e)}`);
+}
+
+function renk(a, b, t) {
+  const pa = [1, 3, 5].map((i) => parseInt(a.slice(i, i + 2), 16));
+  const pb = [1, 3, 5].map((i) => parseInt(b.slice(i, i + 2), 16));
+  return "#" + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+
+function simdiSutunu(m, saatler) {
+  let saat;
+  if (m?.environment === "SIM" && gecerli(m.sim_clock?.minute)) saat = saatler[0] + Math.floor(m.sim_clock.minute / 60);
+  else saat = Number(new Date().toLocaleString("en-GB", { timeZone: SAAT_DILIMI, hour: "2-digit", hour12: false }));
+  return saatler.indexOf(saat);
+}
+
+function isiCiz() {
+  const m = canliKaynak();
+  const saatler = m?.model_hours ?? [8, 9, 10, 11, 12, 13, 14, 15];
+  const satirlar = ISI_SIRASI.map((kod) => [kod, m?.rooms?.find((r) => r.room_code === kod)?.learned ?? []]);
+  const sutun = simdiSutunu(m, saatler);
+  if (!degisti("isi", [saatler, satirlar, sutun])) return;
+  const etiket = (h) => String(h).padStart(2, "0");
+  const bas = el("div", { className: "isi-sira", style: "align-items: end" }, el("div"),
+    ...saatler.map((h, i) => el("div", {
+      style: "text-align: center; font-size: 14px; line-height: 26px; border-radius: 8px; font-variant-numeric: tabular-nums; " +
+        (i === sutun ? "font-weight: 700; color: #FFFFFF; background: #1D1D1F" : "font-weight: 600; color: #6E6E73"),
+    }, etiket(h))));
+  const govde = satirlar.map(([kod, ps], ri) => el("div", { className: "isi-sira" },
+    el("div", { style: "font-size: 16px; font-weight: 650; letter-spacing: -0.01em" }, ODA_ADI[kod]),
+    ...saatler.map((h, i) => {
+      const p = gecerli(ps[i]) ? sinirla(Number(ps[i]), 0, 1) : null;
+      const zemin = p == null ? "#F2F2F5" : renk("#F0F9F2", "#0F4A24", p);
+      return el("div", {
+        className: "hucre",
+        title: `${ODA_ADI[kod]} · ${etiket(h)}:00 · p ${sayi(p, 2)}`,
+        style: `background: ${zemin}; color: ${p != null && p >= 0.5 ? "#FFFFFF" : "#1D1D1F"}; animation-delay: ${700 + (ri * 8 + i) * 22}ms` +
+          (i === sutun ? "; box-shadow: 0 0 0 2.5px #1D1D1F" : ""),
+      }, sayi(p, 2));
+    })));
+  $("#isi").replaceChildren(bas, ...govde);
+}
+
+const uygulananlar = () => D.oneriler.filter((c) => c.status === "approved" && !c.reverted_at);
+
+function karsilastirmaCiz() {
+  const kolonlar = D.karsilastirma?.columns ?? [];
+  kolonlar.slice(0, 3).forEach((k, i) => {
+    yaz(`k${i}-enerji`, sayi(k.energy_wh_estimated, 2));
+    yaz(`k${i}-tasarruf`, gecerli(k.savings_pct) ? `%${sayi(k.savings_pct, 1)}` : "—");
+    yaz(`k${i}-hatali`, gecerli(k.false_off_count) ? String(k.false_off_count) : "—");
+    yaz(`k${i}-bosken`, sayi(k.vacant_on_minutes, 1));
+  });
+  const [, once, sonra] = kolonlar;
+  const ids = uygulananlar().map((c) => `#${c.id}`);
+  let not = "—";
+  if (once && sonra && !ids.length) not = "henüz onaylanan öneri yok; kurallar başlangıçtaki haliyle aynı okul günü.";
+  else if (once && sonra) {
+    const fark = sonra.energy_wh_estimated - once.energy_wh_estimated;
+    const enerji = Math.abs(fark) < 0.005 ? "Enerji değişmiyor"
+      : `Enerji ${sayi(Math.abs(fark), 2)} Wh ${fark > 0 ? "artıyor" : "azalıyor"}`;
+    const [a, b] = [once.false_off_count, sonra.false_off_count];
+    const hatali = a === b ? "hatalı kapatma değişmiyor" : b === 0 ? "hatalı kapatma sıfırlanıyor" : `hatalı kapatma ${a} → ${b}`;
+    not = `onaylanan ${ids.length > 1 ? "öneriler" : "öneri"} (${ids.join(", ")}) uygulanmış haliyle aynı okul günü. ${enerji}, ${hatali}.`;
+  }
+  yaz("karsilastirmaNotu", not);
+}
+
+function oneriBasligi(c) {
+  const s = c.suggestion;
+  const [ad, birim] = PARAMETRE[s.param] ?? [s.param, ""];
+  const oda = s.room_code ? ` (${ODA_ADI[s.room_code] ?? s.room_code})` : "";
+  return `#${c.id} ${s.rule_code} · ${ad}${oda}: ${deger(s.current_value)} → ${deger(s.proposed_value)}${birim ? ` ${birim}` : ""}`;
+}
+
+function kanitYazi(s) {
+  return (s.evidence ?? []).map((e) => {
+    const [ad, birim] = METRIK[e.metric] ?? [e.metric, ""];
+    return `${ODA_ADI[e.room_code] ?? e.room_code} ${ad} = ${deger(e.value)}${birim}`;
+  }).join(", ") || "—";
+}
+
+function oneriKarti(c) {
+  const n = kopya("t-oneri");
+  const s = c.suggestion;
+  doldur(n, { baslik: oneriBasligi(c), gerekce: s.rationale, kanit: kanitYazi(s), beklenen: s.expected_effect });
+  const e = c.measured_effect;
+  const kutu = $('[data-a="etki"]', n);
+  if (!e) kutu.hidden = true;
+  else {
+    for (const r of $$("[data-hukum]", kutu)) r.hidden = r.dataset.hukum !== e.verdict;
+    for (const [ad, anahtar, basamak, birim] of [
+      ["Enerji", "energy_wh_estimated", 2, "Wh"],
+      ["Hatalı kapatma", "false_off_count", 0, ""],
+      ["Boşken açık", "vacant_on_minutes", 1, "dk"],
+    ]) {
+      const satir = kopya("t-olcum");
+      doldur(satir, { ad, once: sayi(e.before[anahtar], basamak), sonra: sayi(e.after[anahtar], basamak), birim });
+      kutu.append(satir);
+    }
+  }
+  $('[data-a="onayla"]', n).addEventListener("click", () => islem(c, "approve", n));
+  $('[data-a="reddet"]', n).addEventListener("click", () => islem(c, "reject", n));
+  return n;
+}
+
+function uygulananSatiri(c) {
+  const n = kopya("t-uygulanan");
+  const zaman = c.approved_at ? `${saatEki(saatYaz(c.approved_at, false))} onaylandı` : "onaylandı";
+  const hukum = c.measured_effect ? ` · simülasyon: ${HUKUM[c.measured_effect.verdict] ?? c.measured_effect.verdict}` : "";
+  doldur(n, { baslik: oneriBasligi(c), zaman: zaman + hukum });
+  $('[data-a="geriAl"]', n).addEventListener("click", () => islem(c, "revert", n));
+  return n;
+}
+
+function ilkSonIslem() {
+  const olaylar = D.oneriler.flatMap((c) => [
+    c.approved_at && [c.approved_at, `#${c.id} ${FIIL.approve.olumlu}`],
+    c.reverted_at && [c.reverted_at, `#${c.id} ${FIIL.revert.olumlu}`],
+  ].filter(Boolean));
+  if (!olaylar.length) return "Son işlem: henüz yok";
+  const [an, metin] = olaylar.reduce((a, b) => (Date.parse(b[0]) > Date.parse(a[0]) ? b : a));
+  return `Son işlem: ${metin} · ${saatYaz(an, false)}`;
+}
+
+function danismanCiz() {
+  goster("hazir", !D.yukleniyor);
+  goster("yukleniyor", D.yukleniyor);
+  goster("hata", !!D.hata && !D.yukleniyor);
+  yaz("hataNedeni", D.hata ?? "");
+  yaz("model", D.model ?? "—");
+  const bekleyen = D.oneriler.filter((c) => c.status === "pending");
+  const uygulanan = uygulananlar();
+  yaz("bekleyenSayi", String(bekleyen.length));
+  yaz("uygulananSayi", String(uygulanan.length));
+  goster("bekleyenBos", !bekleyen.length && !D.yukleniyor && !D.hata);
+  goster("uygulananBos", !uygulanan.length);
+  yaz("gecemeyen", String(D.gecemeyen));
+  yaz("sonIslem", D.sonIslem ?? ilkSonIslem());
+  if (D.cikan) return;
+  if (degisti("bekleyen", bekleyen)) $("#bekleyen").replaceChildren(...bekleyen.map(oneriKarti));
+  if (degisti("uygulanan", uygulanan)) $("#uygulanan").replaceChildren(...uygulanan.map(uygulananSatiri));
+}
+
+async function islem(c, fiil, kart) {
+  if (D.islemde || D.cikan) return;
+  D.islemde = true;
+  const f = FIIL[fiil];
   try {
-    const [maket, rooms, decisions, changes] = await Promise.all([
-      api("/maket"), api("/rooms"), api("/decisions?limit=20"), api("/rule-changes?status=all")]);
-    renderMaket(maket, rooms);
-    renderDecisions(decisions);
-    renderChanges(changes);
-    setStatus("güncellendi " + new Date().toLocaleTimeString("tr-TR"));
-  } catch (err) {
-    setStatus(err.message, true);
+    await api.karar(c.id, fiil);
+  } catch (hata) {
+    D.sonIslem = `Son işlem: #${c.id} ${f.olumsuz} (${hata.message}) · ${simdi()}`;
+    D.islemde = false;
+    danismanCiz();
+    return;
+  }
+  D.oneriDamga++;
+  D.cikan = c.id;
+  kart.classList.add(f.cikis);
+  D.sonIslem = `Son işlem: #${c.id} ${f.olumlu} · ${simdi()}`;
+  yaz("sonIslem", D.sonIslem);
+  await bekle(400);
+  D.oneriler = await api.oneriler().catch(() => D.oneriler);
+  delete imzalar.bekleyen;
+  delete imzalar.uygulanan;
+  D.cikan = null;
+  D.islemde = false;
+  danismanCiz();
+  karsilastirmaCiz();
+}
+
+async function oneriIste() {
+  if (D.yukleniyor) return;
+  D.yukleniyor = true;
+  D.hata = null;
+  danismanCiz();
+  try {
+    const r = await zamanla(api.oneriIste(), LLM_ZAMAN_ASIMI_MS);
+    if (r.status !== "ok") throw new Error(r.message || "durum: " + r.status);
+    D.gecemeyen = r.rejected?.length ?? 0;
+    const yeni = (r.rule_changes ?? []).map((c) => `#${c.id}`);
+    D.sonIslem = yeni.length
+      ? `Son işlem: ${yeni.join(", ")} ${yeni.length > 1 ? "önerileri" : "önerisi"} geldi · ${simdi()}`
+      : `Son işlem: yeni öneri gelmedi · ${simdi()}`;
+    D.oneriDamga++;
+    D.oneriler = await api.oneriler().catch(() => D.oneriler);
+  } catch (hata) {
+    D.hata = hata instanceof ZamanAsimi ? "LLM 8 saniye içinde yanıt vermedi." : `LLM yanıt vermedi (${hata.message}).`;
+    D.sonIslem = `Son işlem: LLM yanıt vermedi · ${simdi()}`;
   } finally {
-    busy = false;
+    D.yukleniyor = false;
+    danismanCiz();
   }
 }
 
-async function refreshComparison() {
+const cihazTuru = (k) => (/FAN/i.test(k.device_code) ? "fan" : "isik");
+const eylemYazi = (k) => (k.action === "turn_on" ? "açıldı" : "kapatıldı");
+
+function sablonAciklama(k, hata) {
+  return {
+    output_source: "template",
+    explanation: {
+      summary: `${k.rule_code} tetiklendi: ${ODA_ADI[k.room_code] ?? k.room_code} ${cihazTuru(k) === "fan" ? "fan" : "ışık"} → ${eylemYazi(k)}.`,
+      reasons: [],
+      data_gaps: [hata instanceof ZamanAsimi ? "LLM 8 saniye içinde yanıt vermedi." : `Açıklama alınamadı (${hata.message}).`],
+    },
+  };
+}
+
+async function nedenAc(k) {
+  if (D.acik === k.id) {
+    D.acik = null;
+    kararlarCiz();
+    return;
+  }
+  D.acik = k.id;
+  const kayit = D.aciklamalar.get(k.id);
+  if (kayit && kayit.durum !== "hata") return kararlarCiz();
+  D.aciklamalar.set(k.id, { durum: "yukleniyor" });
+  kararlarCiz();
   try {
-    renderComparison(await api("/comparison"));
-    comparisonLoaded = true;
-  } catch (err) {
-    if (!comparisonLoaded) document.getElementById("comparison").replaceChildren(
-      el("p", { class: "error" }, err.message));
+    const r = await zamanla(api.acikla(k.id), LLM_ZAMAN_ASIMI_MS);
+    D.aciklamalar.set(k.id, { durum: "tamam", r });
+    if (r.output_source === "llm" && r.model) D.model = r.model;
+  } catch (hata) {
+    D.aciklamalar.set(k.id, { durum: "hata", r: sablonAciklama(k, hata) });
+  }
+  danismanCiz();
+  kararlarCiz();
+}
+
+function aciklamaKutusu(kayit) {
+  const n = kopya("t-aciklama");
+  const satir = $('[data-a="kaynakSatiri"]', n);
+  const liste = $('[data-a="nedenler"]', n);
+  if (kayit.durum === "yukleniyor") {
+    n.classList.add("aciklama-llm");
+    satir.style.color = "#4031B5";
+    doldur(n, { kaynak: "Açıklama isteniyor…", ozet: "" });
+    $('[data-t="ozet"]', n).replaceWith(el("div", { className: "iskelet", style: "height: 16px; width: 70%" }));
+    liste.replaceWith(el("div", { className: "iskelet", style: "height: 12px; width: 90%" }));
+    return n;
+  }
+  const llm = kayit.r.output_source === "llm";
+  n.classList.add(llm ? "aciklama-llm" : "aciklama-sablon");
+  satir.style.color = llm ? "#4031B5" : "#515154";
+  const x = kayit.r.explanation;
+  doldur(n, { kaynak: llm ? `Kaynak: LLM (${kayit.r.model})` : "Kaynak: şablon — LLM yanıt vermedi", ozet: x.summary });
+  liste.append(...(x.reasons ?? []).map((t) => el("li", {}, t)), ...(x.data_gaps ?? []).map((t) => el("li", {}, `Eksik veri: ${t}`)));
+  return n;
+}
+
+function kararSatiri(k, i) {
+  const n = kopya("t-karar");
+  n.style.animationDelay = `${640 + i * 70}ms`;
+  n.dataset.id = k.id;
+  const fan = cihazTuru(k) === "fan";
+  doldur(n, { saat: saatYaz(k.evaluated_at), cihaz: `${ODA_ADI[k.room_code] ?? k.room_code} · ${fan ? "fan" : "ışık"}`, kural: k.rule_code });
+  $('[data-a="isik"]', n).hidden = fan;
+  $('[data-a="fan"]', n).hidden = !fan;
+  $('[data-a="acildi"]', n).hidden = k.action !== "turn_on";
+  $('[data-a="kapandi"]', n).hidden = k.action === "turn_on";
+  $('[data-a="neden"]', n).addEventListener("click", () => nedenAc(k));
+  return n;
+}
+
+function kararlarCiz() {
+  const liste = D.kararlar.filter((k) => k.executed).slice(0, 5);
+  const kok = $("#kararlar");
+  if (degisti("kararlar", liste)) kok.replaceChildren(...liste.map(kararSatiri));
+  for (const satir of kok.children) {
+    const id = Number(satir.dataset.id);
+    const acik = D.acik === id;
+    const dugme = $('[data-a="neden"]', satir);
+    dugme.classList.toggle("acik", acik);
+    dugme.setAttribute("aria-expanded", String(acik));
+    $('[data-t="dugmeYazi"]', dugme).textContent = acik ? "Gizle" : "Neden?";
+    const kayit = acik ? D.aciklamalar.get(id) : null;
+    const mevcut = $(".aciklama", satir);
+    if (!kayit) mevcut?.remove();
+    else if (!mevcut || mevcut.dataset.durum !== kayit.durum) {
+      const kutu = aciklamaKutusu(kayit);
+      kutu.dataset.durum = kayit.durum;
+      if (mevcut) mevcut.replaceWith(kutu);
+      else satir.append(kutu);
+    }
   }
 }
 
-document.getElementById("ask").addEventListener("click", askSuggestions);
-refresh();
-refreshComparison();
-setInterval(refresh, REFRESH_MS);
-setInterval(refreshComparison, REFRESH_MS * 10);
+function ciz() {
+  ustCiz();
+  maketCiz();
+  gucCiz();
+  deneyCiz();
+  sayacCiz();
+  isiCiz();
+  danismanCiz();
+  karsilastirmaCiz();
+  kararlarCiz();
+}
+
+let yoklaniyor = false;
+async function yokla() {
+  if (yoklaniyor) return;
+  yoklaniyor = true;
+  try {
+    // A poll that started before a local change would bring back the old list.
+    const damga = D.oneriDamga;
+    const [m, k, o, c] = await Promise.allSettled([api.maket(), api.kararlar(), api.oneriler(), api.karsilastirma()]);
+    if (m.status === "fulfilled") {
+      D.maket = m.value;
+      if (m.value.connected) {
+        D.sonBagli = m.value;
+        D.sonBagliAn = Date.now();
+      }
+    } else D.maket = { connected: false, error: m.reason?.message };
+    if (k.status === "fulfilled") D.kararlar = k.value;
+    if (o.status === "fulfilled" && !D.cikan && damga === D.oneriDamga) D.oneriler = o.value;
+    if (c.status === "fulfilled") D.karsilastirma = c.value;
+    D.bagli = telemetriTaze();
+    if (!D.bagli) D.odalar = await api.odalar().catch(() => null);
+    ciz();
+  } finally {
+    yoklaniyor = false;
+  }
+}
+
+function sayacBaslat() {
+  const bas = performance.now() + 250;
+  const adim = (t) => {
+    D.ilerleme = sinirla((t - bas) / 1300, 0, 1);
+    sayacCiz();
+    if (D.ilerleme < 1) requestAnimationFrame(adim);
+  };
+  requestAnimationFrame(adim);
+  setTimeout(() => { D.ilerleme = 1; sayacCiz(); }, 1900);
+}
+
+$("#oneri-iste").addEventListener("click", oneriIste);
+ciz();
+sayacBaslat();
+yokla();
+setInterval(yokla, YOKLAMA_MS);
+setInterval(() => {
+  const taze = telemetriTaze();
+  if (taze !== D.bagli && D.bagli !== null) {
+    D.bagli = taze;
+    ciz();
+  } else if (D.bagli === false) ustCiz();
+}, 1000);
 </script>
 </body>
 </html>
