@@ -73,3 +73,26 @@ async def test_maket_power_history_comes_from_table(client, session):
     assert datetime.fromisoformat(body["power_history"][0][0]) == now - timedelta(seconds=9)
     assert body["energy_wh"] == pytest.approx(round((4.0 * 3 + 2.0 * 3) / 3600, 4))
     assert body["rooms"][0]["room_code"] == "AMFI"
+
+
+async def test_rows_the_maket_lost_come_from_stored_samples(client, session):
+    await session.execute(delete(MaketSample))
+    done = {"wh": 0.1556, "bosa": 1118, "karanlik": 0, "dk": 480, "tamam": True}
+    empty = {"wh": 0.0, "bosa": 0, "karanlik": 0, "dk": 0, "tamam": False}
+    manual = {**empty, "wh": 0.2207}
+    older, newer = T0, T0 + timedelta(minutes=5)
+    session.add(sample_from(older, {**SAMPLE, "kova": [manual, {**done, "wh": 0.2}] + [empty] * 4}))
+    session.add(sample_from(newer, {**SAMPLE, "kova": [empty, done] + [empty] * 4}))
+    await session.flush()
+
+    rebooted = {**SAMPLE, "kova": [empty] * 6}
+    bridge = MaketBridge(
+        "http://esp32.local", httpx.MockTransport(lambda r: httpx.Response(200, json=rebooted))
+    )
+    app.dependency_overrides[get_bridge] = lambda: bridge
+    rows = (await client.get("/api/v1/maket")).json()["experiments"]
+
+    assert (rows[0]["school_day_wh"], rows[0]["stored_at"]) == (39.7, older.isoformat())
+    assert (rows[1]["school_day_wh"], rows[1]["stored_at"]) == (28.0, newer.isoformat())
+    assert [r["done"] for r in rows[2:]] == [False] * 4
+    assert "stored_at" not in rows[2]

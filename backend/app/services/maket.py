@@ -65,6 +65,56 @@ def school_day_wh(wh: float | None, row: int) -> float | None:
     return round(wh * 3600 / SIM_HOUR_S[row], 1)
 
 
+def experiment(row: int, kova: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "label": EXPERIMENTS[row],
+        "wh": kova.get("wh"),
+        "school_day_wh": school_day_wh(kova.get("wh"), row),
+        "wasted_room_min": kova.get("bosa"),
+        "dark_room_min": kova.get("karanlik"),
+        "minutes": kova.get("dk"),
+        "done": kova.get("tamam"),
+    }
+
+
+def lost(row: dict[str, Any]) -> bool:
+    """An experiment row the maket no longer holds (rebooted or counters reset)."""
+    return not row.get("done") and not row.get("minutes") and not row.get("wh")
+
+
+def keep_finished(
+    experiments: list[dict[str, Any]], stored: dict[int, tuple[datetime, dict[str, Any]]]
+) -> list[dict[str, Any]]:
+    """Lost rows show their last stored result instead."""
+    kept = []
+    for i, row in enumerate(experiments):
+        if lost(row) and i in stored:
+            at, kova = stored[i]
+            row = {**experiment(i, kova), "stored_at": at.isoformat()}
+        kept.append(row)
+    return kept
+
+
+async def stored_experiments(session: AsyncSession) -> dict[int, tuple[datetime, dict[str, Any]]]:
+    """Per experiment row, the kova of the latest sample in which it was finished."""
+    found = {}
+    for i in range(len(EXPERIMENTS)):
+        kova = MaketSample.raw["kova"][i]
+        # The manual row never finishes; any measured energy counts.
+        finished = kova["wh"].as_float() > 0 if i == 0 else kova["tamam"].as_boolean()
+        row = (
+            await session.execute(
+                select(MaketSample.fetched_at, kova)
+                .where(finished)
+                .order_by(MaketSample.fetched_at.desc())
+                .limit(1)
+            )
+        ).first()
+        if row is not None:
+            found[i] = (row[0], row[1])
+    return found
+
+
 def normalize(raw: dict[str, Any]) -> dict[str, Any]:
     oda = raw.get("oda") or []
     model = raw.get("model") or []
@@ -115,16 +165,7 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
             "humidity_pct": s.get("nem"),
         },
         "experiments": [
-            {
-                "label": EXPERIMENTS[i],
-                "wh": k.get("wh"),
-                "school_day_wh": school_day_wh(k.get("wh"), i),
-                "wasted_room_min": k.get("bosa"),
-                "dark_room_min": k.get("karanlik"),
-                "minutes": k.get("dk"),
-                "done": k.get("tamam"),
-            }
-            for i, k in enumerate((raw.get("kova") or [])[: len(EXPERIMENTS)])
+            experiment(i, k) for i, k in enumerate((raw.get("kova") or [])[: len(EXPERIMENTS)])
         ],
         "model_hours": list(MODEL_HOURS),
     }

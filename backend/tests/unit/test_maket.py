@@ -12,6 +12,7 @@ from app.services.maket import (
     MaketBridge,
     MaketOffline,
     energy_wh,
+    keep_finished,
     normalize,
     poll,
     sample_from,
@@ -78,6 +79,21 @@ def test_school_day_energy_accounts_for_the_slower_backend_day():
     rows = normalize({"kova": kova})["experiments"]
     assert [r["school_day_wh"] for r in rows] == [28.0, 28.0, 28.0, 28.0, 28.0, 14.9]
     assert normalize({"kova": [{}]})["experiments"][0]["school_day_wh"] is None
+
+
+def test_lost_rows_show_their_stored_result():
+    done = {"wh": 0.1556, "bosa": 1118, "karanlik": 0, "dk": 480, "tamam": True}
+    empty = {"wh": 0.0, "bosa": 0, "karanlik": 0, "dk": 0, "tamam": False}
+    running = {"wh": 0.01, "bosa": 3, "karanlik": 0, "dk": 40, "tamam": False}
+    live = normalize({"kova": [empty, empty, running]})["experiments"]
+    stored = {1: (T0, done), 2: (T0, done)}
+
+    manual, klasik, kural = keep_finished(live, stored)
+
+    assert manual == live[0]
+    assert (klasik["school_day_wh"], klasik["done"]) == (28.0, True)
+    assert klasik["stored_at"] == T0.isoformat()
+    assert kural == live[2]
 
 
 def test_sim_hours_match_firmware():

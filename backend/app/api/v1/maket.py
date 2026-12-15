@@ -19,7 +19,10 @@ from app.services.maket import (
     MaketBridge,
     MaketOffline,
     energy_wh,
+    keep_finished,
+    lost,
     power_history,
+    stored_experiments,
 )
 from app.services.maket_week import DAY_NAMES, day_start, week_start
 from app.services.metrics import maket_day
@@ -44,8 +47,12 @@ async def maket(bridge: BridgeDep, session: SessionDep) -> dict[str, Any]:
         return result
     points = await power_history(session, datetime.now(UTC) - HISTORY_WINDOW)
     max_gap_s = max(MAX_GAP_S, 3 * get_settings().maket_poll_seconds)
+    experiments = result.get("experiments", [])
+    if any(lost(e) for e in experiments):
+        experiments = keep_finished(experiments, await stored_experiments(session))
     return {
         **result,
+        "experiments": experiments,
         "power_history": [[at.isoformat(), w] for at, w in points],
         "energy_wh": round(energy_wh(points, max_gap_s), 4),
     }
