@@ -81,7 +81,7 @@ def test_every_page_has_a_menu_entry_and_a_title():
 def test_maket_buttons_send_only_firmware_commands():
     from app.services.maket import COMMANDS
 
-    assert set(re.findall(r'data-komut="([a-z]+)"', HTML)) == set(COMMANDS)
+    assert set(re.findall(r'data-komut="([a-z0-9]+)"', HTML)) == set(COMMANDS)
 
 
 def test_rooms_open_their_details():

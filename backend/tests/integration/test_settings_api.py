@@ -1,5 +1,7 @@
 """Dashboard settings: rules, manual rule changes, schedule and maket commands (V23)."""
 
+from datetime import UTC, datetime
+
 import httpx
 from sqlalchemy import select
 
@@ -7,6 +9,7 @@ from app.api.v1.maket import get_bridge
 from app.main import app
 from app.models import AutomationRule
 from app.services.maket import MaketBridge
+from tests.integration.test_ingest import KEY, packet
 
 
 async def test_rules_list_params_and_menu(client):
@@ -30,6 +33,8 @@ async def test_schedule_has_campus_and_maket_lectures(client):
 
 
 async def test_manual_change_is_measured_then_approved_and_reverted(client, session):
+    wednesday = packet(datetime(2027, 1, 6, 9, tzinfo=UTC), room="KORIDOR")
+    await client.post("/api/v1/ingest/readings", json=wednesday, headers=KEY)
     body = {"rule_code": "R05", "room_code": None, "param": "lux_off_above", "value": 600}
     created = await client.post("/api/v1/rule-changes", json=body)
 

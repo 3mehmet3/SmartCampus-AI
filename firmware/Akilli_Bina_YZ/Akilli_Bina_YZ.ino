@@ -11,7 +11,7 @@
 //     BACKEND     : sensor okumalari backend'e gider (POST /api/v1/ingest/readings),
 //                   isik ve fanlari backend'in kural motoru acar/kapatir (V22).
 //                   Backend'e ulasilamazsa o adimda YAPAY ZEKA calisir.
-//  Ortam: SIMULASYON (haftalik ders programi + gunluk hava) ya da
+//  Ortam: SIMULASYON (secilen okul gunu: haftalik ders programi + gunluk hava) ya da
 //         GERCEK SENSOR (amfideki PIR, isik ve sicaklik sensoru)
 //  Panel: bilgisayardan http://192.168.4.1 (AkilliBina agi)
 // =====================================================================
@@ -42,11 +42,11 @@ String wifiAd, wifiSifre;
 String backendUrl, cihazAnahtari;   // panelden (Wi-Fi ayari) girilir, NVS'de saklanir
 
 // ================= AYARLAR =================
-const float SIM_SAAT_SN = 20.0;          // 1 simule saat = 20 gercek saniye (1 okul haftasi ~13 dk)
+const float SIM_SAAT_SN = 20.0;          // 1 simule saat = 20 gercek saniye (1 okul gunu ~2,7 dk)
 const int   KURAL_BEKLE_DK = 5;          // kural tabanli: 5 sim-dk hareket yoksa isik soner
 const float KURAL_ISIK_ESIK = 0.60;      // kural tabanli: gun isigi bunun ustundeyse isik kapali
 const float OGRENME_HIZI = 0.5;          // yapay zeka ogrenme orani (0-1)
-const float BACKEND_SIM_SAAT_SN = 40.0;  // backend kontrolunde her sim-dakika bir istek: daha yavas hafta
+const float BACKEND_SIM_SAAT_SN = 40.0;  // backend kontrolunde her sim-dakika bir istek: 1 gun ~5,3 dk
 const unsigned long GERCEK_GONDER_MS = 5000;   // gercek sensorde backend'e gonderme araligi
 // Gercek sensor modu
 const unsigned long BOS_SURE_GERCEK = 15000;  // kural tabanli: 15 sn hareket yoksa soner
@@ -72,7 +72,6 @@ const int ODA = 4;                       // 0 amfi, 1 koridor, 2 sinif, 3 lab (p
 const char* ODA_KOD[ODA] = {"AMFI", "KORIDOR", "SINIF", "LAB"};
 const int GUN_SAYISI = 5, SAAT_SAYISI = 8;
 const int GUN_DK = SAAT_SAYISI * 60;     // 480 dk (08:00-16:00)
-const int HAFTA_DK = GUN_SAYISI * GUN_DK;
 const char* GUN_AD[GUN_SAYISI] = {"Pazartesi", "Sali", "Carsamba", "Persembe", "Cuma"};
 
 // Ders programi: her karakter bir saat (08:00 ... 15:00), '1' = ders var
@@ -92,7 +91,8 @@ enum { KLASIK = 1, KURAL = 2, YZ = 3, BACKEND = 4 };
 int  kontrol = YZ;
 bool ortamSim = true;
 bool simCalisiyor = false;
-int  simDakika = 0;
+int  simGun = 0;                   // oynatilacak okul gunu (0 pazartesi ... 4 cuma)
+int  simDakika = 0;                // gunun dakikasi (0 = 08:00)
 unsigned long sonSimAdim = 0;
 
 float model[ODA][GUN_SAYISI][SAAT_SAYISI];   // ogrenilen doluluk olasiligi
@@ -439,15 +439,15 @@ void hizliEgit(int hafta) {
 }
 
 // ================= SIMULASYON ADIMI (1 simule dakika) =================
-int simGunNo()  { int d = simDakika / GUN_DK; return d >= GUN_SAYISI ? GUN_SAYISI - 1 : d; }
-int simDkGun()  { return simDakika >= HAFTA_DK ? GUN_DK - 1 : simDakika % GUN_DK; }
+int simGunNo()  { return simGun; }
+int simDkGun()  { return simDakika >= GUN_DK ? GUN_DK - 1 : simDakika; }
 int simSaatNo() { return simDkGun() / 60; }
 
 void sayaclariSifirla() {
   for (int k = 0; k < KOVA; k++) { kovaWh[k] = 0; kovaBosa[k] = 0; kovaKaranlik[k] = 0; kovaDk[k] = 0; kovaTamam[k] = false; }
 }
 
-void haftayiBaslat() {
+void gunuBaslat() {
   ortamSim = true;
   simDakika = 0;
   for (int r = 0; r < ODA; r++) { sonHareketDk[r] = -1000; hareketDk[r] = 0; }
@@ -458,26 +458,27 @@ void haftayiBaslat() {
     backendHafta = backendHaftaBaslangici();
     char zaman[24];
     zamanYaz(zaman, sizeof(zaman), backendHafta);
-    Serial.printf(">> Backend haftasi: %s\n", backendHafta ? zaman : "alinamadi, YAPAY ZEKA devrede");
+    Serial.printf(">> Backend haftasi: %s (gun %s)\n", backendHafta ? zaman : "alinamadi, YAPAY ZEKA devrede",
+                  GUN_AD[simGun]);
   }
   kovaWh[aktifKova] = 0; kovaBosa[aktifKova] = 0; kovaKaranlik[aktifKova] = 0;
   kovaDk[aktifKova] = 0; kovaTamam[aktifKova] = false;
   simCalisiyor = true;
   sonSimAdim = millis();
-  Serial.printf("\n>> Hafta basladi. Kontrol: %s\n\n", kontrolAd());
+  Serial.printf("\n>> %s basladi. Kontrol: %s\n\n", GUN_AD[simGun], kontrolAd());
 }
 
-void haftaBitti() {
+void gunBitti() {
   simCalisiyor = false;
   kovaTamam[aktifKova] = true;
-  egitimHafta++;                    // sistem bu haftayi da gozlemledi
+  egitimHafta++;                    // sistem bu gunu de gozlemledi
   hepsiKapat();
-  Serial.printf("\n>> HAFTA BITTI: %.3f Wh, bosa yanma %ld oda-dk, karanlikta kalma %ld oda-dk\n\n",
-                kovaWh[aktifKova], kovaBosa[aktifKova], kovaKaranlik[aktifKova]);
+  Serial.printf("\n>> %s BITTI: %.3f Wh, bosa yanma %ld oda-dk, karanlikta kalma %ld oda-dk\n\n",
+                GUN_AD[simGun], kovaWh[aktifKova], kovaBosa[aktifKova], kovaKaranlik[aktifKova]);
 }
 
 void simAdim() {
-  int d = simDakika / GUN_DK, m = simDakika % GUN_DK, h = m / 60, mm = m % 60;
+  int d = simGun, m = simDakika, h = m / 60, mm = m % 60;
   int k = aktifKova;
 
   if (m == 0) {                     // yeni gun
@@ -543,7 +544,7 @@ void simAdim() {
   }
 
   simDakika++;
-  if (simDakika >= HAFTA_DK) haftaBitti();
+  if (simDakika >= GUN_DK) gunBitti();
 }
 
 // ================= GERCEK SENSORLER =================
@@ -596,11 +597,16 @@ void gercekKontrol() {
 void komutUygula(const String& c) {
   if (c == "klasik" || c == "kural" || c == "yz" || c == "backend") {
     kontrol = (c == "klasik") ? KLASIK : (c == "kural") ? KURAL : (c == "yz") ? YZ : BACKEND;
-    if (simCalisiyor) { simCalisiyor = false; Serial.println(">> Kontrol degisti, hafta durduruldu."); }
+    if (simCalisiyor) { simCalisiyor = false; Serial.println(">> Kontrol degisti, gun durduruldu."); }
+  }
+  else if (c.length() == 4 && c.startsWith("gun") && c[3] >= '0' && c[3] < '0' + GUN_SAYISI) {
+    if (simCalisiyor) { simCalisiyor = false; Serial.println(">> Gun degisti, simulasyon durduruldu."); }
+    simGun = c[3] - '0';
+    simDakika = 0;
   }
   else if (c == "sim")          ortamSim = true;
   else if (c == "gercek")       { ortamSim = false; simCalisiyor = false; }
-  else if (c == "baslat")       haftayiBaslat();
+  else if (c == "baslat")       gunuBaslat();
   else if (c == "durdur")       simCalisiyor = false;
   else if (c == "egit")         hizliEgit(3);
   else if (c == "modelsifirla") { modelSifirla(); Serial.println(">> Model sifirlandi (hicbir sey bilmiyor)"); }
@@ -623,9 +629,15 @@ void seriKomut() {
     case 'm': komutUygula("modelsifirla"); break;
     case 's': komutUygula("sayacsifirla"); break;
     case 'g': komutUygula(ortamSim ? "gercek" : "sim"); break;
+    case 'p': komutUygula("gun0"); break;
+    case 't': komutUygula("gun1"); break;
+    case 'c': komutUygula("gun2"); break;
+    case 'r': komutUygula("gun3"); break;
+    case 'u': komutUygula("gun4"); break;
     case 'h':
-      Serial.println("Komutlar: 1 klasik, 2 kural, 3 yapay zeka, 4 backend, b haftayi baslat, d durdur,");
-      Serial.println("          e hizli egit, m modeli sifirla, s sonuclari sifirla, g sim/gercek");
+      Serial.println("Komutlar: 1 klasik, 2 kural, 3 yapay zeka, 4 backend, b gunu baslat, d durdur,");
+      Serial.println("          e hizli egit, m modeli sifirla, s sonuclari sifirla, g sim/gercek,");
+      Serial.println("          p/t/c/r/u gun sec (pazartesi, sali, carsamba, persembe, cuma)");
       break;
   }
 }
@@ -668,7 +680,13 @@ canvas{width:100%;height:150px;background:#1e293b;border-radius:10px}
  <button class="btn" data-c="sim">Simülasyon</button>
  <button class="btn" data-c="gercek">Gerçek sensör</button>
  <br>
- <button class="btn" data-c="baslat">▶ Haftayı başlat</button>
+ <button class="btn" data-c="gun0">Pazartesi</button>
+ <button class="btn" data-c="gun1">Salı</button>
+ <button class="btn" data-c="gun2">Çarşamba</button>
+ <button class="btn" data-c="gun3">Perşembe</button>
+ <button class="btn" data-c="gun4">Cuma</button>
+ <br>
+ <button class="btn" data-c="baslat">▶ Günü başlat</button>
  <button class="btn" data-c="durdur">■ Durdur</button>
  <button class="btn" data-c="egit">Hızlı eğit (3 hafta)</button>
  <button class="btn" data-c="modelsifirla">Modeli sıfırla</button>
@@ -678,8 +696,8 @@ canvas{width:100%;height:150px;background:#1e293b;border-radius:10px}
 <h2>Odalar</h2>
 <table><thead><tr><th>Oda</th><th>Gerçekte</th><th>Sistem görüyor</th><th>Gün ışığı</th><th>Işık</th><th>YZ tahmini</th><th>Sıcaklık</th></tr></thead><tbody id="odalar"></tbody></table>
 <div class="e" id="fanlar" style="margin-top:6px"></div>
-<h2>Deney sonuçları (aynı simüle hafta)</h2>
-<table><thead><tr><th>Kontrol</th><th>Enerji (maket)</th><th>Okul haftasına karşılık</th><th>Boşa yanma</th><th>Karanlıkta kalma</th><th>Durum</th></tr></thead><tbody id="sonuc"></tbody></table>
+<h2>Deney sonuçları (aynı simüle gün)</h2>
+<table><thead><tr><th>Kontrol</th><th>Enerji (maket)</th><th>Okul gününe karşılık</th><th>Boşa yanma</th><th>Karanlıkta kalma</th><th>Durum</th></tr></thead><tbody id="sonuc"></tbody></table>
 <h2>Yapay zekânın öğrendiği doluluk (<span id="mgun"></span>)</h2>
 <table class="hm"><thead id="mbas"></thead><tbody id="model"></tbody></table>
 <h2>Güç (son 2 dk)</h2>
@@ -709,7 +727,7 @@ async function guncelle(){try{
  $('kontrol').textContent={KLASIK:'Klasik',KURAL:'Kural tabanlı',YZ:'Yapay zekâ',BACKEND:'Backend'}[d.kontrol]+(d.kontrol==='BACKEND'?(d.backend.ok?' ✓':' ✗ (YZ devrede)'):'');
  $('ortam').textContent=d.ortam==='SIM'?'Simülasyon':'Gerçek sensör';
  document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('on',
-   b.dataset.c===d.kontrol.toLowerCase()||(b.dataset.c==='sim'&&d.ortam==='SIM')||(b.dataset.c==='gercek'&&d.ortam!=='SIM')));
+   b.dataset.c===d.kontrol.toLowerCase()||(b.dataset.c==='sim'&&d.ortam==='SIM')||(b.dataset.c==='gercek'&&d.ortam!=='SIM')||b.dataset.c==='gun'+d.gun));
  const hh=8+Math.floor(d.dk/60),mm=d.dk%60;
  $('zaman').textContent=GUN[d.gun]+' '+String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0')+(d.calisiyor?'':' ⏸');
  $('ilerleme').style.width=d.ilerleme+'%';
@@ -740,7 +758,7 @@ void veriGonder() {
   j += "\"calisiyor\":";  j += simCalisiyor ? "true" : "false"; j += ",";
   j += "\"gun\":";        j += String(d); j += ",";
   j += "\"dk\":";         j += String(simDkGun()); j += ",";
-  j += "\"ilerleme\":";   j += String(simDakika * 100.0f / HAFTA_DK, 1); j += ",";
+  j += "\"ilerleme\":";   j += String(simDakika * 100.0f / GUN_DK, 1); j += ",";
   j += "\"bulut\":";      j += String(BULUT[d], 2); j += ",";
   j += "\"simSaatSn\":";  j += String(simSaatSn(), 1); j += ",";
   j += "\"backend\":{\"ok\":"; j += backendSonOk ? "true" : "false";

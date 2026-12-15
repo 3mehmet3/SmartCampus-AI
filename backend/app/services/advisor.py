@@ -16,7 +16,7 @@ from app.core.config import get_settings
 from app.models import AutomationDecision, AutomationRule, Classroom, Device, LLMInteraction
 from app.models import RuleChange as RuleChangeRow
 from app.services.automation import load_rules, rule_config
-from app.services.metrics import maket_week
+from app.services.metrics import maket_day, maket_week
 from simulator import maket
 from simulator.context import suggestion_context
 from simulator.effect import Effect
@@ -53,7 +53,7 @@ class Invalid(Exception):
 
 
 MANUAL_RATIONALE = "Dashboard'dan elle ayarlandı."
-MEASURED_WORSE = "maket haftasında kötüleştirdi"
+MEASURED_WORSE = "maket gününde kötüleştirdi"
 
 
 async def explain_decision(
@@ -100,7 +100,8 @@ async def explain_decision(
 async def suggest_changes(session: AsyncSession, client: LLMClient) -> dict[str, Any]:
     rules = await load_rules(session)
     configs = {r.code: rule_config(r) for r in rules}
-    week = await maket_week(session)
+    day = await maket_day(session)
+    week = await maket_week(session, day)
     ctx = suggestion_context(week.report, configs)
     result = await suggest(ctx, configs, client, maket.diagnosis(week))
     response_json = {"suggestions": result["accepted"]} if result["status"] == "ok" else None
@@ -112,7 +113,7 @@ async def suggest_changes(session: AsyncSession, client: LLMClient) -> dict[str,
     for s in result["accepted"]:
         change = rule_changes.propose(configs[s["rule_code"]], s, 0)
         effect = await measured_effect(
-            list(configs.values()), change.rule_code, change.old_params, change.new_params
+            list(configs.values()), change.rule_code, change.old_params, change.new_params, day
         )
         if effect["verdict"] == "worse":
             rejected.append({"suggestion": dict(s), "reason": MEASURED_WORSE})
@@ -130,6 +131,7 @@ async def suggest_changes(session: AsyncSession, client: LLMClient) -> dict[str,
     return {
         "status": result["status"],
         "message": result["message"],
+        "maket_day": day,
         "rule_changes": created,
         "rejected": rejected,
         "interaction_id": interaction.id,
@@ -177,7 +179,11 @@ async def manual_change(
     session.add(row)
     await session.flush()
     effect = await measured_effect(
-        [rule_config(r) for r in rules], rule_code, change.old_params, change.new_params
+        [rule_config(r) for r in rules],
+        rule_code,
+        change.old_params,
+        change.new_params,
+        await maket_day(session),
     )
     return {"id": row.id, "suggestion": suggestion, "measured_effect": effect}
 
@@ -195,6 +201,7 @@ async def list_changes(session: AsyncSession, status: str) -> list[dict[str, Any
         .order_by(RuleChangeRow.id.desc())
     )
     current = [rule_config(r) for r in await load_rules(session)]
+    day = await maket_day(session)
     result = []
     for row, code in rows:
         state = change_status(row)
@@ -202,7 +209,9 @@ async def list_changes(session: AsyncSession, status: str) -> list[dict[str, Any
             continue
         shown = state == "pending" or (state == "approved" and row.reverted_at is None)
         effect = (
-            await measured_effect(current, code, row.old_params, row.new_params) if shown else None
+            await measured_effect(current, code, row.old_params, row.new_params, day)
+            if shown
+            else None
         )
         result.append(
             {
@@ -223,17 +232,25 @@ async def measured_effect(
     rule_code: str,
     old_params: Mapping[str, Any],
     new_params: Mapping[str, Any],
+    day: int,
 ) -> Effect:
-    """Maket week, the other rules as they are now; cached per rule versions."""
+    """One maket day, the other rules as they are now; cached per rule versions."""
     key = (
         tuple((r.code, r.version) for r in current),
         rule_code,
         json.dumps(old_params, sort_keys=True),
         json.dumps(new_params, sort_keys=True),
+        day,
     )
     if key not in _effect_cache:
         _effect_cache[key] = await asyncio.to_thread(
-            maket.measure_change, list(current), rule_code, dict(old_params), dict(new_params)
+            maket.measure_change,
+            list(current),
+            rule_code,
+            dict(old_params),
+            dict(new_params),
+            None,
+            (day,),
         )
     return _effect_cache[key]
 

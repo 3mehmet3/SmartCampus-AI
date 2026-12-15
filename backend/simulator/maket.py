@@ -1,4 +1,4 @@
-"""The maket's simulated school week (firmware Akilli_Bina_YZ.ino) run through the rule engine."""
+"""The maket's simulated school days (firmware Akilli_Bina_YZ.ino) run through the rule engine."""
 
 import math
 import struct
@@ -43,6 +43,8 @@ FIRST_HOUR = 8
 HOURS = 8
 DAY_MIN = HOURS * 60
 DAYS = 5
+ALL_DAYS = tuple(range(DAYS))
+DAY_NAMES = ("Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma")
 STEP_S = 60
 COURSE_CODE = "MAKET"
 SCENARIO = "maket"
@@ -212,7 +214,11 @@ def _day_scenario(d: int, tz: str) -> Scenario:
 
 
 def _report(
-    campus: Campus, days: Sequence[Sequence[StepRecord]], mode: str, versions: dict
+    campus: Campus,
+    days: Sequence[int],
+    steps: Sequence[Sequence[StepRecord]],
+    mode: str,
+    versions: dict,
 ) -> MetricsReport:
     """Days are measured apart: a device left on at 16:00 does not switch off at 08:00."""
     specs = {d.code: d for room in campus.rooms for d in room.devices}
@@ -221,13 +227,13 @@ def _report(
         "mode": mode,
         "scenario": SCENARIO,
         "seed": 0,
-        "period_start": day_start(0, campus.timezone).isoformat(),
+        "period_start": day_start(days[0], campus.timezone).isoformat(),
         "period_end": (
-            day_start(DAYS - 1, campus.timezone) + timedelta(minutes=DAY_MIN)
+            day_start(days[-1], campus.timezone) + timedelta(minutes=DAY_MIN)
         ).isoformat(),
         "rule_versions": versions,
     }
-    reports = [compute_metrics(steps, specs, STEP_S, meta) for steps in days]
+    reports = [compute_metrics(day, specs, STEP_S, meta) for day in steps]
     rooms = {code: _sum([r["rooms"][code] for r in reports]) for code in reports[0]["rooms"]}
     return {**reports[0], "rooms": rooms, "total": _sum(list(rooms.values()))}
 
@@ -241,27 +247,29 @@ def _sum(parts: Sequence[RoomMetrics]) -> RoomMetrics:
     }
 
 
-def run_week(rules: Sequence[RuleConfig], campus: Campus | None = None) -> WeekResult:
+def run_week(
+    rules: Sequence[RuleConfig], campus: Campus | None = None, days: Sequence[int] = ALL_DAYS
+) -> WeekResult:
     """Each school day 08:00-16:00 from a fresh start, as on the maket; one step per sim-minute."""
     campus = maket_campus(campus)
     world = MaketWorld(campus.timezone)
-    days = [
+    runs = [
         run(_day_scenario(d, campus.timezone), "smart", 0, campus=campus, rules=rules, world=world)
-        for d in range(DAYS)
+        for d in days
     ]
     versions = {r.code: r.version for r in rules}
     return WeekResult(
-        _report(campus, [r.steps for r in days], "smart", versions),
-        tuple(s for r in days for s in r.steps),
-        tuple(x for r in days for x in r.decisions),
+        _report(campus, days, [r.steps for r in runs], "smart", versions),
+        tuple(s for r in runs for s in r.steps),
+        tuple(x for r in runs for x in r.decisions),
     )
 
 
-def classic_week(campus: Campus | None = None) -> MetricsReport:
+def classic_week(campus: Campus | None = None, days: Sequence[int] = ALL_DAYS) -> MetricsReport:
     """Firmware Klasik: lights on all school day; a fan stays on once its room passes 29 °C."""
     campus = maket_campus(campus)
-    days = []
-    for d in range(DAYS):
+    steps_by_day = []
+    for d in days:
         steps = []
         fan_on: dict[str, bool] = {}
         start = day_start(d, campus.timezone)
@@ -277,16 +285,22 @@ def classic_week(campus: Campus | None = None) -> MetricsReport:
                     for dev in room.devices
                 }
                 steps.append(StepRecord(at, room.code, states, int(full)))
-        days.append(steps)
-    return _report(campus, days, "manual", {})
+        steps_by_day.append(steps)
+    return _report(campus, days, steps_by_day, "manual", {})
 
 
 def comparison(
-    initial: Sequence[RuleConfig], current: Sequence[RuleConfig], campus: Campus | None = None
+    initial: Sequence[RuleConfig],
+    current: Sequence[RuleConfig],
+    campus: Campus | None = None,
+    days: Sequence[int] = ALL_DAYS,
 ) -> ComparisonReport:
     report = compare(
-        classic_week(campus),
-        [(INITIAL, run_week(initial, campus).report), (CURRENT, run_week(current, campus).report)],
+        classic_week(campus, days),
+        [
+            (INITIAL, run_week(initial, campus, days).report),
+            (CURRENT, run_week(current, campus, days).report),
+        ],
     )
     report["columns"][0]["label"] = CLASSIC
     return report
@@ -298,9 +312,10 @@ def measure_change(
     old_params: dict,
     new_params: dict,
     campus: Campus | None = None,
+    days: Sequence[int] = ALL_DAYS,
 ) -> Effect:
     def week(params: dict) -> MetricsReport:
         changed = [replace(r, params=dict(params)) if r.code == rule_code else r for r in rules]
-        return run_week(changed, campus).report
+        return run_week(changed, campus, days).report
 
     return effect_of(week(old_params), week(new_params))

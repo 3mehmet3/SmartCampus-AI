@@ -3,7 +3,8 @@ from datetime import UTC, datetime, time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from app.services.maket_week import DERS, MAKET_EPOCH, maket_lectures, week_start
+from app.services.maket import COMMANDS
+from app.services.maket_week import DERS, MAKET_EPOCH, last_day, maket_lectures, week_start
 from smartcore.campus import load_campus
 
 FIRMWARE = (
@@ -59,3 +60,17 @@ def test_firmware_codes_match_campus():
     sensors = {s.code for room in campus.rooms for s in room.sensors}
     assert kinds == {"PIR", "LUX", "TEMP", "MODE"}
     assert {f"{r}-{k}-1" for r in rooms for k in kinds} == sensors
+
+
+def test_last_day_is_the_weekday_of_the_latest_maket_reading():
+    assert last_day(None, TZ) == 0
+    assert last_day(datetime(2027, 1, 6, 15, tzinfo=IST), TZ) == 2
+    assert last_day(datetime(2027, 1, 8, 13, 0, tzinfo=UTC), TZ) == 4
+    assert last_day(datetime(2027, 1, 9, 10, tzinfo=IST), TZ) == 4
+
+
+def test_firmware_day_commands_match_backend():
+    source = FIRMWARE.read_text(encoding="utf-8")
+    panel = set(re.findall(r'data-c="(gun[0-9])"', source))
+    assert panel == {c for c in COMMANDS if c.startswith("gun")} == {f"gun{d}" for d in range(5)}
+    assert "const int GUN_SAYISI = 5" in source

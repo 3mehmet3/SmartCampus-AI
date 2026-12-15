@@ -357,7 +357,7 @@ body{margin:0;background:var(--zemin)}
 <div><div class="mini-ad">Sıcaklık</div><div class="mini-deger" data-r="sic">—</div></div>
 <div><div class="mini-ad">Doluluk p</div><div class="mini-deger" data-r="p">—</div></div>
 </div>
-<p class="etiket" style="margin: auto 0 0; font-size: 13px; color: var(--ikincil)">Doluluk ve ortam değerleri simüle okul haftasından</p>
+<p class="etiket" style="margin: auto 0 0; font-size: 13px; color: var(--ikincil)">Doluluk ve ortam değerleri simüle okul gününden</p>
 </div>
 
 <div class="oda oda-yatay tikla" role="button" tabindex="0" data-oda="KORIDOR">
@@ -454,7 +454,7 @@ body{margin:0;background:var(--zemin)}
 <div class="kutular">
 <button type="button" class="kutu" data-git="maket"><span class="kutu-ad">Maket</span><span class="kutu-deger" data-b="kontrolAd">—</span><span class="kutu-alt" data-b="haftaOzet">—</span></button>
 <button type="button" class="kutu" data-git="danisman"><span class="kutu-ad">Onay bekleyen öneri</span><span class="kutu-deger" data-b="bekleyenSayi">0</span><span class="kutu-alt">YZ danışmanına git</span></button>
-<button type="button" class="kutu" data-git="karsilastirma"><span class="kutu-ad">Kurallarla tasarruf</span><span class="kutu-deger" data-b="ozetTasarruf">—</span><span class="kutu-alt">Klasik binaya göre · maket haftası simülasyonu</span></button>
+<button type="button" class="kutu" data-git="karsilastirma"><span class="kutu-ad">Kurallarla tasarruf</span><span class="kutu-deger" data-b="ozetTasarruf">—</span><span class="kutu-alt">Klasik binaya göre · maket günü (<span data-b="maketGunu">—</span>)</span></button>
 <button type="button" class="kutu" data-git="kararlar"><span class="kutu-ad">Son karar</span><span class="kutu-deger" data-b="sonKarar">—</span><span class="kutu-alt" data-b="sonKararAlt">—</span></button>
 </div>
 </div>
@@ -480,17 +480,24 @@ body{margin:0;background:var(--zemin)}
 <div class="grup">
 <span class="grup-ad">Ortam</span>
 <div class="secenekler">
-<button type="button" class="secenek" data-komut="sim" data-ortam="SIM">Simüle okul haftası</button>
+<button type="button" class="secenek" data-komut="sim" data-ortam="SIM">Simüle okul günü</button>
 <button type="button" class="secenek" data-komut="gercek" data-ortam="GERCEK">Amfinin gerçek sensörleri</button>
 </div>
 </div>
 <div class="grup">
-<span class="grup-ad">Simüle hafta</span>
+<span class="grup-ad">Simüle gün</span>
 <div class="secenekler">
-<button type="button" class="secenek" data-komut="baslat"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align: -2px"><path d="M7 4v16l13-8z"></path></svg> Haftayı başlat</button>
+<button type="button" class="secenek" data-komut="gun0" data-gun="0">Pazartesi</button>
+<button type="button" class="secenek" data-komut="gun1" data-gun="1">Salı</button>
+<button type="button" class="secenek" data-komut="gun2" data-gun="2">Çarşamba</button>
+<button type="button" class="secenek" data-komut="gun3" data-gun="3">Perşembe</button>
+<button type="button" class="secenek" data-komut="gun4" data-gun="4">Cuma</button>
+</div>
+<div class="secenekler">
+<button type="button" class="secenek" data-komut="baslat"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align: -2px"><path d="M7 4v16l13-8z"></path></svg> Günü başlat</button>
 <button type="button" class="secenek" data-komut="durdur"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="vertical-align: -2px"><rect x="6" y="6" width="12" height="12" rx="1.5"></rect></svg> Durdur</button>
 </div>
-<p class="etiket" style="margin: 0; color: var(--ikincil)">Kontrol tipini değiştirmek çalışan haftayı durdurur. Her kontrol tipi kendi deney satırına yazar.</p>
+<p class="etiket" style="margin: 0; color: var(--ikincil)">Seçilen gün 08:00–16:00 oynatılır; Backend kontrolünde yaklaşık 5 dakika sürer. Kontrol tipini ya da günü değiştirmek çalışan günü durdurur. Her kontrol tipi kendi deney satırına yazar.</p>
 </div>
 <div class="grup">
 <span class="grup-ad">Yapay zekâ modeli ve sonuçlar</span>
@@ -510,19 +517,19 @@ body{margin:0;background:var(--zemin)}
 <div class="ilerleme"><i id="sim-ilerleme" style="width: 0%"></i></div>
 </div>
 <div class="olcu">
-<div><div class="mini-ad">Hafta</div><div class="mini-deger" style="font-size: 18px" data-b="haftaDurum">—</div></div>
+<div><div class="mini-ad">Gün</div><div class="mini-deger" style="font-size: 18px" data-b="haftaDurum">—</div></div>
 <div><div class="mini-ad">Hava</div><div class="mini-deger" style="font-size: 18px" data-b="hava">—</div></div>
 <div><div class="mini-ad">YZ'nin gördüğü veri</div><div class="mini-deger" style="font-size: 18px" data-b="egitim">—</div></div>
 <div><div class="mini-ad">Backend bağlantısı</div><div class="mini-deger" style="font-size: 18px" data-b="backendBag">—</div></div>
 </div>
-<p class="etiket" style="margin: 0; color: var(--ikincil)">Simüle haftada 5 okul günü 08:00–16:00 oynatılır. Backend kontrolünde her sim-dakika okumalar backend'e gider ve kararı backend'in kural motoru verir; kararlar "Kararlar" sayfasına düşer.</p>
+<p class="etiket" style="margin: 0; color: var(--ikincil)">Seçilen okul günü 08:00–16:00 oynatılır. Backend kontrolünde her sim-dakika okumalar backend'e gider ve kararı backend'in kural motoru verir; kararlar "Kararlar" sayfasına düşer. Gün bitince YZ danışmanı önerilerini bu günden üretir.</p>
 </section>
 </div>
 <div class="sira">
 <section aria-labelledby="baslik-deney" class="kart giris" style="flex: 1 1 560px; animation-delay: 80ms">
 <div class="kart-bas">
 <h2 id="baslik-deney">Maket deney sonuçları</h2>
-<span class="etiket">ESP32 · aynı simüle hafta · 6 yöntem</span>
+<span class="etiket">ESP32 · aynı simüle gün · 6 yöntem</span>
 </div>
 <div style="position: relative; display: flex; flex-direction: column; gap: 12px">
 <div class="ozet">
@@ -580,7 +587,7 @@ body{margin:0;background:var(--zemin)}
 </div>
 
 <div class="sayfa" data-sayfa="kurallar" hidden>
-<div class="bilgi">Kural motoru bu dört kuralla karar verir. Bir değeri değiştirince değişiklik önce <strong>maketin simüle okul haftasında</strong> ölçülür; etkisini görüp uygularsın. Uygulanan son değişiklik geri alınabilir. Değerler menüdeki aralıkla sınırlıdır.</div>
+<div class="bilgi">Kural motoru bu dört kuralla karar verir. Bir değeri değiştirince değişiklik önce <strong>maketin son koşulan gününde</strong> (<span data-b="maketGunu">—</span>) ölçülür; etkisini görüp uygularsın. Uygulanan son değişiklik geri alınabilir. Değerler menüdeki aralıkla sınırlıdır.</div>
 <div class="kural-izgara" id="kural-listesi"></div>
 <section aria-labelledby="baslik-gecmis" class="kart">
 <div class="kart-bas"><h2 id="baslik-gecmis">Değişiklik geçmişi</h2><span class="etiket">elle yapılanlar ve YZ önerileri</span></div>
@@ -628,7 +635,7 @@ body{margin:0;background:var(--zemin)}
 <button type="button" class="dugme dugme-yz" data-if="yukleniyor" hidden disabled aria-busy="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-9 9"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="0.9s" repeatCount="indefinite"></animateTransform></path></svg>Soruluyor…</button>
 </div>
 <div style="display: flex; flex-direction: column; gap: 8px">
-<p style="margin: 0; font-size: 15px; color: var(--ikincil)">Kural ayarı önerir ve kararları Türkçe açıklar. Öneriler <strong style="color: var(--yazi); font-weight: 650">maketin simüle okul haftasından</strong> (5 gün) üretilir ve önce aynı haftada ölçülür. <strong style="color: var(--yazi); font-weight: 650">Cihazlara dokunmaz</strong> — her öneri insan onayından geçer, onaylanan geri alınabilir.</p>
+<p style="margin: 0; font-size: 15px; color: var(--ikincil)">Kural ayarı önerir ve kararları Türkçe açıklar. Öneriler <strong style="color: var(--yazi); font-weight: 650">maketin son koşulan gününden</strong> (<span data-b="maketGunu">—</span>) üretilir ve önce aynı günde ölçülür. <strong style="color: var(--yazi); font-weight: 650">Cihazlara dokunmaz</strong> — her öneri insan onayından geçer, onaylanan geri alınabilir.</p>
 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 14px; color: var(--ucuncul)">LLM kaynağı <span class="model" data-b="model">—</span></div>
 </div>
 
@@ -643,7 +650,7 @@ body{margin:0;background:var(--zemin)}
 <div class="dusunuyor" aria-live="polite" data-if="yukleniyor" hidden>
 <div class="dusunuyor-ic">
 <div style="display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 650; color: var(--yz-koyu)">Danışman düşünüyor<span class="uc-nokta" aria-hidden="true"><span></span><span></span><span></span></span></div>
-<div style="font-size: 14px; color: var(--ikincil)">Maket haftasının metrikleri ve kural parametreleri gönderildi; gelen öneriler aynı haftada ölçülecek. Genellikle 10–20 sn.</div>
+<div style="font-size: 14px; color: var(--ikincil)">Maket gününün metrikleri ve kural parametreleri gönderildi; gelen öneriler aynı günde ölçülecek. Genellikle 10–20 sn.</div>
 <div aria-hidden="true" style="display: flex; flex-direction: column; gap: 9px">
 <div class="iskelet" style="height: 16px; width: 70%"></div>
 <div class="iskelet" style="height: 12px; width: 96%"></div>
@@ -678,7 +685,7 @@ body{margin:0;background:var(--zemin)}
 <section aria-labelledby="baslik-sim" class="kart giris" style="flex: 1 1 640px; animation-delay: 80ms">
 <div class="kart-bas">
 <h2 id="baslik-sim">Simülasyon karşılaştırması</h2>
-<span class="etiket">maketin simüle okul haftası · 5 gün · tahmini</span>
+<span class="etiket">maketin son koşulan günü · <span data-b="maketGunu">—</span> · tahmini</span>
 </div>
 <table class="tablo" style="font-size: 16px">
 <thead>
@@ -742,7 +749,7 @@ body{margin:0;background:var(--zemin)}
 <div><span style="color: var(--ucuncul)">Beklenen etki</span>  <span data-t="beklenen"></span></div>
 </div>
 <div class="etki" data-a="etki">
-<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 700">Maket haftasında ölçülen etki</span>
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px"><span style="font-size: 14px; font-weight: 700">Maket gününde ölçülen etki</span>
 <span class="etki-rozet" data-hukum="better" hidden style="color: #FFFFFF; background: var(--dolu)">iyileştirir</span>
 <span class="etki-rozet" data-hukum="neutral" hidden style="color: #3A3A3C; background: #E5E5EA">etkisiz</span>
 <span class="etki-rozet" data-hukum="worse" hidden style="color: #FFFFFF; background: var(--uyari)">kötüleştirir</span>
@@ -832,6 +839,7 @@ const gercekApi = {
   kararlar: () => istek("/decisions?limit=100"),
   oneriler: () => istek("/rule-changes?status=all"),
   karsilastirma: () => istek("/comparison"),
+  maketGunu: () => istek("/maket/day"),
   kurallar: () => istek("/rules"),
   program: () => istek("/schedule"),
   oneriIste: () => istek("/llm/suggestions", "POST"),
@@ -990,6 +998,7 @@ function sahteApi(durum) {
     kararlar: () => bekle(80, kararlar.map((k) => k.karar)),
     oneriler: () => bekle(80, degisiklikler),
     karsilastirma: () => bekle(80, karsilastirma),
+    maketGunu: () => bekle(80, { day: 2, name: "Çarşamba", start: "2027-01-06T08:00:00+03:00" }),
     kurallar: () => bekle(80, kurallar),
     program: () => bekle(80, program),
     oneriIste() {
@@ -1037,6 +1046,7 @@ function sahteApi(durum) {
       if (c === "sim") durumMaket.environment = "SIM";
       if (c === "gercek") Object.assign(durumMaket, { environment: "GERCEK", running: false });
       if (c === "baslat") Object.assign(durumMaket, { environment: "SIM", running: true });
+      if (c.startsWith("gun")) Object.assign(durumMaket, { running: false, sim_clock: { ...durumMaket.sim_clock, day: Number(c.slice(3)), minute: 0, progress_pct: 0 } });
       if (c === "durdur") durumMaket.running = false;
       return bekle(200, { ok: true, command: c });
     },
@@ -1095,12 +1105,12 @@ const FIIL = {
 };
 const SAYFA = {
   genel: ["Genel bakış", "Maketin canlı durumu; bir odaya basınca ayrıntısı açılır"],
-  maket: ["Maket kontrolü", "Kontrol tipi, ortam, simüle hafta, deney sonuçları ve öğrenilen doluluk"],
-  kurallar: ["Kurallar", "Kural motorunun ayarları: değiştir, maket haftasında ölç, uygula"],
+  maket: ["Maket kontrolü", "Kontrol tipi, ortam, simüle gün, deney sonuçları ve öğrenilen doluluk"],
+  kurallar: ["Kurallar", "Kural motorunun ayarları: değiştir, maket gününde ölç, uygula"],
   program: ["Ders programı", "Maketin simüle okul haftasındaki dersler"],
   kararlar: ["Kararlar", "Kural motorunun kararları ve nedenleri"],
-  danisman: ["YZ danışmanı", "Maket haftasına göre kural önerileri; onay insanda"],
-  karsilastirma: ["Karşılaştırma", "Klasik bina ile kural motoru, maketin simüle okul haftasında"],
+  danisman: ["YZ danışmanı", "Maketin son koşulan gününe göre kural önerileri; onay insanda"],
+  karsilastirma: ["Karşılaştırma", "Klasik bina ile kural motoru, maketin son koşulan gününde"],
 };
 
 const D = {
@@ -1113,6 +1123,7 @@ const D = {
   kararlar: [],
   oneriler: [],
   karsilastirma: null,
+  maketGunu: null,
   kurallar: [],
   program: [],
   model: null,
@@ -1283,7 +1294,7 @@ function ustCiz() {
   goster("manuel", manuel);
   goster("otomatik", !manuel);
   yaz("kontrolAd", kontrolYazi(k));
-  yaz("ortamAd", k?.environment === "SIM" ? "Simüle okul haftası" : "Gerçek sensörler");
+  yaz("ortamAd", k?.environment === "SIM" ? "Simüle okul günü" : "Gerçek sensörler");
   yaz("sonGuncelleme", saatYaz(k?.fetched_at));
   let sure = "ESP32'den veri gelmiyor.";
   if (D.sonBagliAn != null) {
@@ -1391,6 +1402,7 @@ function ozetCiz() {
   const k = canliKaynak();
   const saat = simSaat(k);
   yaz("haftaOzet", k ? `${saat ? saat.yazi : "gerçek sensörler"} · ${haftaDurumu(k)}` : "bağlı değil");
+  yaz("maketGunu", D.maketGunu?.name ?? "—");
   const tasarruf = D.karsilastirma?.columns?.[2]?.savings_pct;
   yaz("ozetTasarruf", gecerli(tasarruf) ? `%${sayi(tasarruf, 1)}` : "—");
   const son = D.kararlar.find((x) => x.executed);
@@ -1493,6 +1505,7 @@ function maketKontrolCiz() {
     if (b.dataset.kontrol) basili = acik && b.dataset.kontrol === k?.control;
     if (b.dataset.ortam) basili = acik && (b.dataset.ortam === "SIM") === (k?.environment === "SIM");
     if (b.dataset.komut === "baslat") basili = acik && !!k?.running;
+    if (b.dataset.gun) basili = acik && k?.environment === "SIM" && Number(b.dataset.gun) === Number(k?.sim_clock?.day);
     if (basili === null) b.removeAttribute("aria-pressed");
     else b.setAttribute("aria-pressed", String(basili));
     if (b.hasAttribute("data-emin")) {
@@ -1596,7 +1609,7 @@ function duzenKutusu(r) {
   } else {
     kutu.append(el("div", { style: "display: flex; flex-wrap: wrap; gap: 10px" },
       el("button", { type: "button", className: "dugme dugme-yz", disabled: z.durum === "olculuyor", onclick: () => olc(r, m) },
-        z.durum === "olculuyor" ? "Maket haftasında ölçülüyor…" : "Maket haftasında ölç"),
+        z.durum === "olculuyor" ? "Maket gününde ölçülüyor…" : "Maket gününde ölç"),
       el("button", { type: "button", className: "dugme dugme-ikincil", style: "height: 48px", onclick: () => { D.duzen = null; kurallarCiz(); } }, "Kapat")));
   }
   return kutu;
@@ -1796,14 +1809,14 @@ function karsilastirmaCiz() {
   const [, once, sonra] = kolonlar;
   const ids = uygulananlar().map((c) => `#${c.id}`);
   let not = "—";
-  if (once && sonra && !ids.length) not = "henüz uygulanan değişiklik yok; kurallar başlangıçtaki haliyle aynı maket haftası.";
+  if (once && sonra && !ids.length) not = "henüz uygulanan değişiklik yok; kurallar başlangıçtaki haliyle aynı maket günü.";
   else if (once && sonra) {
     const fark = sonra.energy_wh_estimated - once.energy_wh_estimated;
     const enerji = Math.abs(fark) < 0.005 ? "Enerji değişmiyor"
       : `Enerji ${sayi(Math.abs(fark), 2)} Wh ${fark > 0 ? "artıyor" : "azalıyor"}`;
     const [a, b] = [once.false_off_count, sonra.false_off_count];
     const hatali = a === b ? "hatalı kapatma değişmiyor" : b === 0 ? "hatalı kapatma sıfırlanıyor" : `hatalı kapatma ${a} → ${b}`;
-    not = `uygulanan ${ids.length > 1 ? "değişiklikler" : "değişiklik"} (${ids.join(", ")}) ile aynı maket haftası. ${enerji}, ${hatali}.`;
+    not = `uygulanan ${ids.length > 1 ? "değişiklikler" : "değişiklik"} (${ids.join(", ")}) ile aynı maket günü. ${enerji}, ${hatali}.`;
   }
   yaz("karsilastirmaNotu", not);
 }
@@ -1827,7 +1840,7 @@ function kanitYazi(s) {
 function etkiKutusu(e) {
   const kutu = el("div", { className: "etki" },
     el("div", { style: "display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px" },
-      el("span", { style: "font-size: 14px; font-weight: 700" }, "Maket haftasında ölçülen etki"),
+      el("span", { style: "font-size: 14px; font-weight: 700" }, "Maket gününde ölçülen etki"),
       e ? el("span", { className: "etki-rozet", style: `color: ${HUKUM_RENK[e.verdict][0]}; background: ${HUKUM_RENK[e.verdict][1]}` }, HUKUM[e.verdict]) : null));
   if (!e) return kutu;
   for (const [ad, anahtar, basamak, birim] of [
@@ -1869,7 +1882,7 @@ function oneriKarti(c) {
 function uygulananSatiri(c) {
   const n = kopya("t-uygulanan");
   const zaman = c.approved_at ? `${saatEki(saatYaz(c.approved_at, false))} uygulandı` : "uygulandı";
-  const hukum = c.measured_effect ? ` · maket haftası: ${HUKUM[c.measured_effect.verdict] ?? c.measured_effect.verdict}` : "";
+  const hukum = c.measured_effect ? ` · maket günü: ${HUKUM[c.measured_effect.verdict] ?? c.measured_effect.verdict}` : "";
   doldur(n, { baslik: oneriBasligi(c), zaman: `${kaynakYazi(c) === "Elle" ? "Elle · " : ""}${zaman}${hukum}` });
   $('[data-a="geriAl"]', n).addEventListener("click", () => islem(c, "revert", n));
   return n;
@@ -2184,7 +2197,7 @@ async function yokla() {
   try {
     // A poll that started before a local change would bring back the old list.
     const damga = D.oneriDamga;
-    const [m, k, o, c, r] = await Promise.allSettled([api.maket(), api.kararlar(), api.oneriler(), api.karsilastirma(), api.kurallar()]);
+    const [m, k, o, c, r, g] = await Promise.allSettled([api.maket(), api.kararlar(), api.oneriler(), api.karsilastirma(), api.kurallar(), api.maketGunu()]);
     if (m.status === "fulfilled") {
       D.maket = m.value;
       if (m.value.connected) {
@@ -2195,6 +2208,7 @@ async function yokla() {
     if (k.status === "fulfilled") D.kararlar = k.value;
     if (o.status === "fulfilled" && !D.cikan && damga === D.oneriDamga) D.oneriler = o.value;
     if (c.status === "fulfilled") D.karsilastirma = c.value;
+    if (g.status === "fulfilled") D.maketGunu = g.value;
     if (r.status === "fulfilled" && damga === D.oneriDamga) D.kurallar = r.value;
     if (!D.program.length) D.program = await api.program().catch(() => []);
     D.bagli = telemetriTaze();

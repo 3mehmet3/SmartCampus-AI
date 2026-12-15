@@ -1,4 +1,4 @@
-"""Live metrics from device_state_history and the maket-week comparison (F3-05)."""
+"""Live metrics from device_state_history and the maket-day comparison (F3-05)."""
 
 import asyncio
 from datetime import UTC, datetime, timedelta
@@ -8,7 +8,8 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models import Classroom, Device, DeviceStateHistory, SensorReading
-from app.services.automation import load_rules, rule_config
+from app.services.automation import TIMEZONE, load_rules, rule_config
+from app.services.maket_week import day_start, last_day
 from simulator import maket
 from smartcore.campus import load_campus
 from smartcore.metrics import compute_metrics
@@ -83,21 +84,32 @@ def _state_at(changes: list[DeviceStateHistory], at: datetime) -> str:
     return state
 
 
+async def maket_day(session: AsyncSession) -> int:
+    """The school day of the latest reading on the maket's calendar (Backend control)."""
+    latest = await session.scalar(
+        select(func.max(SensorReading.measured_at)).where(
+            SensorReading.measured_at >= day_start(0, TIMEZONE)
+        )
+    )
+    return last_day(latest, TIMEZONE)
+
+
 async def comparison(session: AsyncSession) -> ComparisonReport:
-    """Maket week: firmware Klasik, campus.json rules, current database rules."""
+    """Last maket day: firmware Klasik, campus.json rules, current database rules."""
     current = [rule_config(r) for r in await load_rules(session)]
-    key = tuple((r.code, r.version) for r in current)
+    day = await maket_day(session)
+    key = (tuple((r.code, r.version) for r in current), day)
     if key not in _comparison_cache:
         _comparison_cache[key] = await asyncio.to_thread(
-            maket.comparison, load_campus().rules, current
+            maket.comparison, load_campus().rules, current, None, (day,)
         )
     return _comparison_cache[key]
 
 
-async def maket_week(session: AsyncSession) -> maket.WeekResult:
-    """Maket week with the current database rules (suggestion context)."""
+async def maket_week(session: AsyncSession, day: int) -> maket.WeekResult:
+    """One maket day with the current database rules (suggestion context)."""
     current = [rule_config(r) for r in await load_rules(session)]
-    key = tuple((r.code, r.version) for r in current)
+    key = (tuple((r.code, r.version) for r in current), day)
     if key not in _week_cache:
-        _week_cache[key] = await asyncio.to_thread(maket.run_week, current)
+        _week_cache[key] = await asyncio.to_thread(maket.run_week, current, None, (day,))
     return _week_cache[key]

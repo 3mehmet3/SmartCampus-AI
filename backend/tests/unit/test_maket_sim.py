@@ -3,6 +3,8 @@ from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import pytest
+
 from simulator import maket
 from smartcore.campus import load_campus
 from smartcore.menu import apply_value
@@ -106,3 +108,21 @@ def test_diagnosis_names_the_rule_behind_each_false_off():
     assert sum(causes.values()) == week.report["total"]["false_off_count"]
     closed = {(c["room_code"], c["rule_code"]) for c in d["empty_room_closed_by"]}
     assert ("KORIDOR", "R01") in closed and ("AMFI", "R07") in closed
+
+
+def test_one_day_is_that_day_of_the_week():
+    days = [maket.run_week(CAMPUS.rules, days=(d,)).report for d in maket.ALL_DAYS]
+    week = maket.run_week(CAMPUS.rules).report["total"]
+    assert round(sum(d["total"]["energy_wh_estimated"] for d in days), 2) == pytest.approx(
+        week["energy_wh_estimated"]
+    )
+    assert [d["total"]["false_off_count"] for d in days] == [0, 0, 2, 0, 0]
+    assert days[2]["period_start"] == "2027-01-06T05:00:00+00:00"
+    assert days[2]["period_end"] == "2027-01-06T13:00:00+00:00"
+
+
+def test_measured_change_on_one_day():
+    r05 = dict(RULES["R05"].params)
+    new = apply_value(r05, None, "lux_off_above", 600)
+    assert maket.measure_change(CAMPUS.rules, "R05", r05, new, days=(2,))["verdict"] == "better"
+    assert maket.measure_change(CAMPUS.rules, "R05", r05, new, days=(0,))["verdict"] == "neutral"

@@ -18,7 +18,7 @@ from smartcore.types import (
 
 log = logging.getLogger(__name__)
 
-PROMPT_VERSION = "v5"
+PROMPT_VERSION = "v6"
 UNAVAILABLE = "Öneri üretilemedi"
 ASSISTANT = "IoT ve Yapay Zekâ Tabanlı Akıllı Bina Enerji Yönetim Sistemi"
 
@@ -33,8 +33,8 @@ EXPLAIN_SYSTEM = (
 EXPLAIN_TASK = "GÖREV: Bu otomasyon kararını bir öğretim üyesine 2-3 cümleyle Türkçe açıkla."
 
 SUGGEST_SYSTEM = (
-    f"Sen {ASSISTANT}'nin enerji tasarrufu danışmanısın. CONTEXT'te maketin simüle okul "
-    "haftasının (5 gün, 08:00-16:00, dakikada bir okuma, kararları bu kurallar verir) "
+    f"Sen {ASSISTANT}'nin enerji tasarrufu danışmanısın. CONTEXT'te maketin simüle bir okul "
+    "gününün (08:00-16:00, dakikada bir okuma, kararları bu kurallar verir) "
     "metrikleri (metrics: oda başına rooms, toplam total), kuralların şu anki parametreleri "
     "(params, by_room oda bazlı değerlerdir) ve değiştirilebilecek parametrelerin menüsü "
     "(menu: rule_code, param, min, max) var.\n"

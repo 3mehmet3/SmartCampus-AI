@@ -3,6 +3,7 @@
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Annotated, Any
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
@@ -20,7 +21,8 @@ from app.services.maket import (
     energy_wh,
     power_history,
 )
-from app.services.maket_week import week_start
+from app.services.maket_week import DAY_NAMES, day_start, week_start
+from app.services.metrics import maket_day
 
 router = APIRouter()
 
@@ -69,3 +71,11 @@ async def maket_week_start(session: SessionDep) -> dict[str, Any]:
     """Where the ESP32 puts its next simulated week (Backend control) on the calendar."""
     start = week_start(await session.scalar(select(func.max(SensorReading.measured_at))), TIMEZONE)
     return {"start": start.isoformat(), "start_epoch": int(start.timestamp())}
+
+
+@router.get("/maket/day")
+async def maket_last_day(session: SessionDep) -> dict[str, Any]:
+    """The school day the maket last ran; suggestions, measurements and comparison use it."""
+    day = await maket_day(session)
+    start = day_start(day, TIMEZONE).astimezone(ZoneInfo(TIMEZONE))
+    return {"day": day, "name": DAY_NAMES[day], "start": start.isoformat()}

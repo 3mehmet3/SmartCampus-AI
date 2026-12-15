@@ -7,7 +7,7 @@ from sqlalchemy import select
 from app.models import AutomationDecision, Classroom, Schedule
 from app.services.automation import lectures_on
 from scripts.seed import seed
-from tests.integration.test_ingest import KEY, packet
+from tests.integration.test_ingest import KEY, T0, packet
 
 # Wednesday of the first maket week, 10:30 Istanbul: the maket has no amfi lecture (08-10, 14-16),
 # campus.json would have BIL101 (09-12)
@@ -57,3 +57,19 @@ async def test_maket_week_uses_maket_lectures(client, session):
         await session.scalars(select(AutomationDecision).order_by(AutomationDecision.id))
     ).all()[-1]
     assert (last.reason_code, last.inputs["in_lecture"]) == ("R01", False)
+
+
+async def test_suggestions_and_comparison_follow_the_last_maket_day(client):
+    monday = (await client.get("/api/v1/maket/day")).json()
+    assert monday == {"day": 0, "name": "Pazartesi", "start": "2027-01-04T08:00:00+03:00"}
+    monday_cmp = (await client.get("/api/v1/comparison")).json()
+
+    await client.post("/api/v1/ingest/readings", json=packet(T0), headers=KEY)
+    assert (await client.get("/api/v1/maket/day")).json()["day"] == 0
+
+    await client.post("/api/v1/ingest/readings", json=packet(MAKET_WED), headers=KEY)
+    wednesday = (await client.get("/api/v1/maket/day")).json()
+    assert (wednesday["day"], wednesday["name"]) == (2, "Çarşamba")
+    wednesday_cmp = (await client.get("/api/v1/comparison")).json()
+    assert [c["false_off_count"] for c in monday_cmp["columns"][1:]] == [0, 0]
+    assert [c["false_off_count"] for c in wednesday_cmp["columns"][1:]] == [2, 2]

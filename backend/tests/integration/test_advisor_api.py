@@ -1,7 +1,7 @@
 """AI endpoints against real PostgreSQL with a scripted LLM (no network)."""
 
 import json
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -17,7 +17,15 @@ from tests.fakes import ScriptedLLM
 from tests.integration.test_ingest import T0, packet, post
 
 CAMPUS = load_campus()
-WEEK_TOTAL = run_week(CAMPUS.rules).report["total"]
+WEDNESDAY = 2
+WEEK_TOTAL = run_week(CAMPUS.rules, days=(WEDNESDAY,)).report["total"]
+# The maket ran its first Wednesday: suggestions and measurements use that day
+MAKET_WED = datetime(2027, 1, 6, 9, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+async def maket_ran_wednesday(client):
+    assert (await post(client, packet(MAKET_WED, room="KORIDOR"))).status_code == 202
 
 
 def lux_suggestion(param: str, current: float, proposed: float) -> dict:
@@ -116,7 +124,7 @@ async def test_suggestions_measured_worse_are_rejected_not_pending(client, sessi
 
     assert (body["status"], body["rule_changes"]) == ("ok", [])
     [rejected] = body["rejected"]
-    assert rejected["reason"] == "maket haftasında kötüleştirdi"
+    assert rejected["reason"] == "maket gününde kötüleştirdi"
     assert rejected["suggestion"]["room_code"] == "KORIDOR"
     assert list(await session.scalars(select(RuleChangeRow))) == []
 
@@ -132,7 +140,9 @@ async def test_approve_updates_params_and_next_decision_uses_them(client, sessio
     desired = (await post(client, packet(T0, lux=270))).json()["desired_state"]
     assert desired["AMFI-LED-1"] == "off"
     await post(client, packet(T0, room="SINIF", lux=200))
-    decision = await session.scalar(select(AutomationDecision))
+    decision = await session.scalar(
+        select(AutomationDecision).order_by(AutomationDecision.id.desc()).limit(1)
+    )
     assert decision.rule_params["lux_on_below"] == 250
 
 
