@@ -43,6 +43,14 @@ Open http://localhost:8000/ for the dashboard. It refreshes every 3 s and shows:
 
 `--speed 60` plays one simulated minute per second. `--speed 0` sends the whole day at once.
 
+With the maket instead of the simulator: Docker Desktop cannot reach the phone hotspot, so run a forwarder on the Mac and point the API at it (`ESP32_URL=http://host.docker.internal:8081` in `.env`):
+
+```sh
+python3 backend/scripts/esp32_forward.py --target 172.20.10.2:80 --port 8081
+```
+
+On the maket's `/wifi` page, set the backend address to the Mac's hotspot IP (`http://<ip>:8000`) and the device key to `INGEST_API_KEY`. See [firmware/Akilli_Bina_YZ/README.md](firmware/Akilli_Bina_YZ/README.md).
+
 Without Docker, against a local PostgreSQL:
 
 1. Put `DATABASE_URL` and `INGEST_API_KEY` in `backend/.env`. Settings read `.env` from the working directory.
