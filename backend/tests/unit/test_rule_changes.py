@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from smartcore.campus import load_campus
-from smartcore.rule_changes import StaleChange, approve, propose, reject, revert
+from smartcore.rule_changes import StaleChange, approve, propose, rebase, reject, revert
 from smartcore.types import Suggestion
 
 NOW = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
@@ -67,3 +67,29 @@ def test_revert_after_newer_change_raises():
     rule, _ = revert(rule, second, NOW)
     rule, _ = revert(rule, first, NOW)
     assert dict(rule.params) == dict(R01.params)
+
+
+def test_changes_to_different_rooms_approve_one_after_another():
+    amfi = propose(R01, suggestion("AMFI", 25), 1)
+    lab = propose(R01, suggestion("LAB", 30), 2)
+    rule, amfi = approve(R01, amfi, NOW)
+    rule, lab = approve(rule, lab, NOW)
+    assert rule.params["by_room"]["AMFI"] == {"lecture_vacancy_timeout_min": 25}
+    assert rule.params["by_room"]["LAB"] == {"lecture_vacancy_timeout_min": 30}
+    assert rule.version == R01.version + 2
+    assert lab.old_params == amfi.new_params
+    with pytest.raises(StaleChange):
+        revert(rule, amfi, NOW)
+    rule, _ = revert(rule, lab, NOW)
+    rule, _ = revert(rule, amfi, NOW)
+    assert dict(rule.params) == dict(R01.params)
+
+
+def test_change_to_the_same_setting_stays_stale():
+    first = propose(R01, suggestion("AMFI", 25), 1)
+    second = propose(R01, suggestion("AMFI", 30), 2)
+    rule, _ = approve(R01, first, NOW)
+    with pytest.raises(StaleChange):
+        rebase(rule, second)
+    with pytest.raises(StaleChange):
+        approve(rule, second, NOW)

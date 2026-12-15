@@ -24,7 +24,7 @@ from smartcore import rule_changes
 from smartcore.campus import load_campus
 from smartcore.menu import MENU, check_params
 from smartcore.params import resolve_params
-from smartcore.types import DecisionRecord, LLMCallRecord, RuleChange, RuleConfig
+from smartcore.types import DecisionRecord, LLMCallRecord, RuleChange, RuleConfig, StaleChange
 
 _effect_cache: dict[tuple[Any, ...], Effect] = {}
 
@@ -188,6 +188,19 @@ async def manual_change(
     return {"id": row.id, "suggestion": suggestion, "measured_effect": effect}
 
 
+def _change(row: RuleChangeRow, rule_code: str) -> RuleChange:
+    return RuleChange(
+        id=row.id,
+        rule_code=rule_code,
+        old_params=row.old_params,
+        new_params=row.new_params,
+        suggestion=row.suggestion,
+        approved_at=row.approved_at,
+        rejected_at=row.rejected_at,
+        reverted_at=row.reverted_at,
+    )
+
+
 def change_status(row: RuleChangeRow) -> str:
     if row.rejected_at is not None:
         return "rejected"
@@ -201,18 +214,24 @@ async def list_changes(session: AsyncSession, status: str) -> list[dict[str, Any
         .order_by(RuleChangeRow.id.desc())
     )
     current = [rule_config(r) for r in await load_rules(session)]
+    configs = {r.code: r for r in current}
     day = await maket_day(session)
     result = []
     for row, code in rows:
         state = change_status(row)
         if status != "all" and state != status:
             continue
-        shown = state == "pending" or (state == "approved" and row.reverted_at is None)
-        effect = (
-            await measured_effect(current, code, row.old_params, row.new_params, day)
-            if shown
-            else None
-        )
+        effect = None
+        if state == "pending":
+            try:
+                pending = rule_changes.rebase(configs[code], _change(row, code))
+                effect = await measured_effect(
+                    current, code, pending.old_params, pending.new_params, day
+                )
+            except StaleChange:
+                effect = None
+        elif state == "approved" and row.reverted_at is None:
+            effect = await measured_effect(current, code, row.old_params, row.new_params, day)
         result.append(
             {
                 "id": row.id,
@@ -261,16 +280,7 @@ async def decide(session: AsyncSession, change_id: int, verb: str) -> dict[str, 
     if row is None:
         raise NotFound(f"rule change {change_id} not found")
     rule = await session.get(AutomationRule, row.rule_id, with_for_update=True)
-    change = RuleChange(
-        id=row.id,
-        rule_code=rule.code,
-        old_params=row.old_params,
-        new_params=row.new_params,
-        suggestion=row.suggestion,
-        approved_at=row.approved_at,
-        rejected_at=row.rejected_at,
-        reverted_at=row.reverted_at,
-    )
+    change = _change(row, rule.code)
     now = datetime.now(UTC)
     if verb == "reject":
         change = rule_changes.reject(change, now)
@@ -285,6 +295,8 @@ async def decide(session: AsyncSession, change_id: int, verb: str) -> dict[str, 
         change.rejected_at,
         change.reverted_at,
     )
+    # An approved change may have been rebased on the rule as it is now
+    row.old_params, row.new_params = dict(change.old_params), dict(change.new_params)
     await session.flush()
     return {
         "id": row.id,

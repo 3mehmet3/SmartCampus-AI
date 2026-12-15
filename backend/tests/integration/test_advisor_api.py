@@ -180,15 +180,19 @@ async def test_revert_restores_params(client, session, llm):
     assert (await client.post(f"/api/v1/rule-changes/{first}/revert")).status_code == 409
 
 
-async def test_approve_stale_returns_409(client, session, llm):
-    first, second = await suggest(client)
+async def test_approve_stale_returns_409(client, session):
+    answer = json.dumps({"suggestions": [lux_suggestion("lux_on_below", 300, 250)]})
+    scripted = ScriptedLLM(answer, answer)
+    app.dependency_overrides[get_llm_client] = lambda: scripted
+    [first] = await suggest(client)
+    [same_setting] = await suggest(client)
     assert (await client.post(f"/api/v1/rule-changes/{first}/approve")).status_code == 200
 
-    response = await client.post(f"/api/v1/rule-changes/{second}/approve")
+    response = await client.post(f"/api/v1/rule-changes/{same_setting}/approve")
 
     assert response.status_code == 409
     rule = await r05(session)
-    assert (rule.params["lux_off_above"], rule.version) == (500, 2)
+    assert (rule.params["lux_on_below"], rule.version) == (250, 2)
     assert (await client.post("/api/v1/rule-changes/999999/approve")).status_code == 404
 
 
@@ -234,3 +238,29 @@ async def test_suggestions_and_listing_carry_measured_effect(client, llm):
     await client.post(f"/api/v1/rule-changes/{first}/reject")
     listed = {c["id"]: c for c in (await client.get("/api/v1/rule-changes?status=all")).json()}
     assert listed[first]["measured_effect"] is None
+
+
+async def test_suggestions_for_different_rooms_approve_one_after_another(client, session):
+    rooms = [
+        {**lux_suggestion("lux_off_above", 500, 600), "room_code": room} for room in ("AMFI", "LAB")
+    ]
+    scripted = ScriptedLLM(json.dumps({"suggestions": rooms}, ensure_ascii=False))
+    app.dependency_overrides[get_llm_client] = lambda: scripted
+    amfi, lab = await suggest(client)
+
+    assert (await client.post(f"/api/v1/rule-changes/{amfi}/approve")).status_code == 200
+    pending = {c["id"]: c for c in (await client.get("/api/v1/rule-changes")).json()}
+    assert pending[lab]["measured_effect"]["before"]["false_off_count"] == 1
+    assert pending[lab]["measured_effect"]["after"]["false_off_count"] == 0
+    body = (await client.post(f"/api/v1/rule-changes/{lab}/approve")).json()
+    assert body["params"]["by_room"] == {
+        "AMFI": {"lux_off_above": 600},
+        "LAB": {"lux_off_above": 600},
+    }
+    comparison = (await client.get("/api/v1/comparison")).json()
+    assert comparison["columns"][2]["false_off_count"] == 0
+
+    assert (await client.post(f"/api/v1/rule-changes/{amfi}/revert")).status_code == 409
+    assert (await client.post(f"/api/v1/rule-changes/{lab}/revert")).status_code == 200
+    assert (await client.post(f"/api/v1/rule-changes/{amfi}/revert")).status_code == 200
+    assert (await r05(session)).params == {"lux_on_below": 300, "lux_off_above": 500}
