@@ -7,6 +7,16 @@ Maketin ESP32 kodu. **Backend** kontrolünde (V22) sensör okumalarını backend
 - Arduino IDE 2, ESP32 çekirdeği 3.3.x (4.0 denenmedi), kart **ESP32 Dev Module**, Upload Speed **115200**.
 - Kütüphane: Adafruit "DHT sensor library" (ve onun istediği "Adafruit Unified Sensor").
 - İlk yükleme USB ile yapılır. Sonrakiler kablosuz (OTA): Tools → Port → `akillibina`. `OTA_SIFRE` boşsa şifre sorulmaz.
+- "Erase All Flash Before Sketch Upload" kapalı kalmalı; yoksa panelden kaydedilen Wi-Fi, backend adresi ve anahtar silinir.
+- Arduino IDE yerine `arduino-cli` ile (core `esp32:esp32@3.3.13`, kökten):
+
+  ```sh
+  arduino-cli compile --fqbn esp32:esp32:esp32 --output-dir /tmp/akillibina-build firmware/Akilli_Bina_YZ
+  # USB:
+  arduino-cli upload -p /dev/cu.usbserial-XXXX --fqbn esp32:esp32:esp32:UploadSpeed=115200 --input-dir /tmp/akillibina-build firmware/Akilli_Bina_YZ
+  # Kablosuz (Mac ile ESP32 aynı hotspot'ta):
+  python3 ~/Library/Arduino15/packages/esp32/hardware/esp32/3.3.13/tools/espota.py -i 172.20.10.2 -f /tmp/akillibina-build/Akilli_Bina_YZ.ino.bin
+  ```
 
 ## Wi-Fi
 
@@ -54,5 +64,6 @@ Firmware ile backend arasındaki sözleşmeyi `backend/tests/unit/test_maket_wee
 ## Durum (2026-12-13)
 
 - Cihazda çalıştı: hotspot bağlantısı, panel, Arduino IDE'nin ağ portunu bulması.
+- ESP32 çekirdeği 3.3.13 ile uyarısız derlendi (2026-12-15, `--warnings all`; program alanının %85'i).
 - Cihazda henüz denenmedi: OTA ile yükleme, Wi-Fi ayar sayfası, tam bir simülasyon günü.
 - Bilinen donanım sorunu: dört ışık birlikte açıkken INA toplamı ~280–350 mA. Tek tek ölçümlerin toplamı ~726 mA. 12 V dağıtımında voltaj kaybı olduğundan şüpheleniliyor, ölçümle doğrulanacak.
