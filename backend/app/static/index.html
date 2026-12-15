@@ -543,7 +543,7 @@ body{margin:0;background:var(--zemin)}
 <thead>
 <tr>
 <th scope="col" style="width: 31%; text-align: left">Yöntem</th>
-<th scope="col" style="width: 17%; text-align: right">Enerji (Wh)</th>
+<th scope="col" style="width: 17%; text-align: right">Enerji (Wh/gün)</th>
 <th scope="col" style="width: 19%; text-align: right">Boşa yanma (oda·dk)</th>
 <th scope="col" style="width: 19%; text-align: right">Karanlıkta (oda·dk)</th>
 <th scope="col" style="width: 14%; text-align: right">Durum</th>
@@ -558,6 +558,7 @@ body{margin:0;background:var(--zemin)}
 <tr data-deney><th scope="row" style="text-align: left; font-weight: 600">Backend (kural motoru)</th><td class="sayi" style="text-align: right" data-c="wh">—</td><td class="sayi" style="text-align: right" data-c="bosa">—</td><td class="sayi" style="text-align: right" data-c="karanlik">—</td><td class="sayi" style="text-align: right" data-c="durum">—</td></tr>
 </tbody>
 </table>
+<p class="etiket" style="margin: 12px 0 0; color: var(--ikincil)">Enerji, maketin ölçtüğü değerin gerçek 8 saatlik okul gününe ölçeklenmiş halidir. Manuel satırında simülasyon çalışmadığı için yalnızca enerji ölçülür.</p>
 <div class="ortu" data-if="sim" hidden>
 <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="stroke: var(--uyari)"><path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5"></path><path d="M3 3l18 18"></path></svg>
 <div style="font-size: 22px; font-weight: 650; letter-spacing: -0.02em; color: var(--uyari-koyu)">Maket bağlı değil</div>
@@ -809,7 +810,7 @@ const YOKLAMA_MS = 2000;
 const TELEMETRI_ESIK_S = 10;
 const LLM_ZAMAN_ASIMI_MS = 60000;
 const LLM_ZAMAN_ASIMI_YAZI = `LLM ${LLM_ZAMAN_ASIMI_MS / 1000} saniye içinde yanıt vermedi.`;
-const DENEY_TOPLAM_DK = 2400;
+const DENEY_TOPLAM_DK = 480;
 const SAAT_DILIMI = "Europe/Istanbul";
 const DURUMLAR = ["normal", "baglanti-yok", "llm-hata", "manuel", "yukleniyor"];
 const DURUM = new URLSearchParams(location.search).get("durum");
@@ -879,12 +880,12 @@ function sahteApi(durum) {
     ],
     sensors: { motion: true, light_raw: 612, temperature_c: 24.5, humidity_pct: 41.2 },
     experiments: [
-      { label: "Manuel", wh: 182.4, wasted_room_min: 2410, dark_room_min: 0, minutes: 1104, done: false },
-      { label: "Klasik", wh: 396.3, wasted_room_min: 5353, dark_room_min: 0, minutes: 2400, done: true },
-      { label: "Kural tabanlı", wh: 120.5, wasted_room_min: 284, dark_room_min: 183, minutes: 2400, done: true },
-      { label: "YZ (öğrenmeden)", wh: 109.7, wasted_room_min: 291, dark_room_min: 183, minutes: 2400, done: true },
-      { label: "YZ (öğrendikten sonra)", wh: 111.6, wasted_room_min: 144, dark_room_min: 2, minutes: 2400, done: true },
-      { label: "Backend (kural motoru)", wh: 58.2, wasted_room_min: 61, dark_room_min: 4, minutes: 1224, done: false },
+      { label: "Manuel", wh: 0.2207, school_day_wh: 39.7, wasted_room_min: 0, dark_room_min: 0, minutes: 0, done: false },
+      { label: "Klasik", wh: 0.1556, school_day_wh: 28.0, wasted_room_min: 1118, dark_room_min: 0, minutes: 480, done: true },
+      { label: "Kural tabanlı", wh: 0.0994, school_day_wh: 17.9, wasted_room_min: 62, dark_room_min: 20, minutes: 480, done: true },
+      { label: "YZ (öğrenmeden)", wh: 0.0762, school_day_wh: 13.7, wasted_room_min: 63, dark_room_min: 20, minutes: 480, done: true },
+      { label: "YZ (öğrendikten sonra)", wh: 0.0776, school_day_wh: 14.0, wasted_room_min: 32, dark_room_min: 0, minutes: 480, done: true },
+      { label: "Backend (kural motoru)", wh: 0.0801, school_day_wh: 7.2, wasted_room_min: 9, dark_room_min: 31, minutes: 230, done: false },
     ],
     model_hours: [8, 9, 10, 11, 12, 13, 14, 15],
     power_history: OLCUMLER.map((w, i) => [new Date(an - (OLCUMLER.length - i) * 60000).toISOString(), w])
@@ -1414,7 +1415,8 @@ function ozetCiz() {
 
 function deneyOzeti(liste) {
   const [, klasik, , once, sonra] = liste;
-  const tasarruf = klasik?.done && sonra?.done && klasik.wh > 0 ? (1 - sonra.wh / klasik.wh) * 100 : null;
+  const tasarruf =
+    klasik?.done && sonra?.done && klasik.school_day_wh > 0 ? (1 - sonra.school_day_wh / klasik.school_day_wh) * 100 : null;
   const karanlik = once?.done && sonra?.done ? `${deger(once.dark_room_min)} → ${deger(sonra.dark_room_min)}` : "—";
   return { tasarruf, karanlik };
 }
@@ -1423,22 +1425,24 @@ function deneyCiz() {
   const liste = canliKaynak()?.experiments ?? [];
   $$("[data-deney]").forEach((satir, i) => {
     const e = liste[i];
-    const bitti = !!e?.done;
+    // The manual row has no simulated day: only its energy is measured.
+    const manuel = i === 0 && (e?.wh ?? 0) > 0;
+    const bitti = !!e?.done || manuel;
     const kismi = !bitti && (e?.minutes ?? 0) > 0;
     const hucre = (ad, metin) => {
       const n = $(`[data-c="${ad}"]`, satir);
       n.textContent = bitti || kismi ? metin : "—";
       n.style.color = bitti ? "" : "var(--ucuncul)";
     };
-    hucre("wh", sayi(e?.wh, 1));
-    hucre("bosa", sayi(e?.wasted_room_min, 0));
-    hucre("karanlik", sayi(e?.dark_room_min, 0));
+    hucre("wh", sayi(e?.school_day_wh, 1));
+    hucre("bosa", manuel ? "—" : sayi(e?.wasted_room_min, 0));
+    hucre("karanlik", manuel ? "—" : sayi(e?.dark_room_min, 0));
     const durum = $('[data-c="durum"]', satir);
     const yuzde = Math.round(((e?.minutes ?? 0) / DENEY_TOPLAM_DK) * 100);
     if (bitti) Object.assign(durum.style, { color: "var(--dolu-koyu)", fontWeight: "600" });
     else if (yuzde > 0) Object.assign(durum.style, { color: "var(--isik-koyu)", fontWeight: "700" });
     else Object.assign(durum.style, { color: "var(--ucuncul)", fontWeight: "" });
-    durum.textContent = bitti ? "tamam" : yuzde > 0 ? `%${yuzde}` : "—";
+    durum.textContent = manuel ? "ölçüldü" : bitti ? "tamam" : yuzde > 0 ? `%${yuzde}` : "—";
   });
   yaz("karanlik", deneyOzeti(liste).karanlik);
   const i = liste.findIndex((e) => !e.done && e.minutes > 0);

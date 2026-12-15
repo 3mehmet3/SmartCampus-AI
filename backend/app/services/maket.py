@@ -27,6 +27,8 @@ EXPERIMENTS = (
     "YZ (öğrendikten sonra)",
     "Backend (kural motoru)",
 )
+# Real seconds per simulated hour per experiment row (firmware SIM_SAAT_SN, BACKEND_SIM_SAAT_SN).
+SIM_HOUR_S = (20.0, 20.0, 20.0, 20.0, 20.0, 40.0)
 MODEL_HOURS = tuple(range(8, 16))
 TIMEOUT_S = 2.0
 CACHE_S = 1.0
@@ -54,6 +56,13 @@ COMMANDS = get_args(Command)
 
 class MaketOffline(Exception):
     pass
+
+
+def school_day_wh(wh: float | None, row: int) -> float | None:
+    """Energy of a maket run scaled to a real 8-hour school day."""
+    if wh is None:
+        return None
+    return round(wh * 3600 / SIM_HOUR_S[row], 1)
 
 
 def normalize(raw: dict[str, Any]) -> dict[str, Any]:
@@ -109,6 +118,7 @@ def normalize(raw: dict[str, Any]) -> dict[str, Any]:
             {
                 "label": EXPERIMENTS[i],
                 "wh": k.get("wh"),
+                "school_day_wh": school_day_wh(k.get("wh"), i),
                 "wasted_room_min": k.get("bosa"),
                 "dark_room_min": k.get("karanlik"),
                 "minutes": k.get("dk"),

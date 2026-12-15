@@ -1,5 +1,6 @@
 import asyncio
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import httpx
 import pytest
 
 from app.services.maket import (
+    SIM_HOUR_S,
     MaketBridge,
     MaketOffline,
     energy_wh,
@@ -21,6 +23,9 @@ SAMPLE = json.loads(
     (Path(__file__).resolve().parents[2] / "scripts" / "esp32_veri_sample.json").read_text(
         encoding="utf-8"
     )
+)
+FIRMWARE = (
+    Path(__file__).resolve().parents[3] / "firmware" / "Akilli_Bina_YZ" / "Akilli_Bina_YZ.ino"
 )
 T0 = datetime(2026, 12, 12, 13, 0, tzinfo=UTC)
 
@@ -58,6 +63,7 @@ def test_normalize_maps_rooms_fans_and_experiments():
         "Backend (kural motoru)",
     ]
     assert data["experiments"][1]["wh"] == 396.3
+    assert data["experiments"][1]["school_day_wh"] == 71334.0
     assert data["backend_link"] == {
         "ok": True,
         "status_code": 202,
@@ -65,6 +71,20 @@ def test_normalize_maps_rooms_fans_and_experiments():
         "errors": 0,
         "url": "http://172.20.10.4:8000",
     }
+
+
+def test_school_day_energy_accounts_for_the_slower_backend_day():
+    kova = [{"wh": 0.1556}] * 5 + [{"wh": 0.1651}]
+    rows = normalize({"kova": kova})["experiments"]
+    assert [r["school_day_wh"] for r in rows] == [28.0, 28.0, 28.0, 28.0, 28.0, 14.9]
+    assert normalize({"kova": [{}]})["experiments"][0]["school_day_wh"] is None
+
+
+def test_sim_hours_match_firmware():
+    source = FIRMWARE.read_text(encoding="utf-8")
+    normal = float(re.search(r"const float SIM_SAAT_SN = ([0-9.]+)", source).group(1))
+    backend = float(re.search(r"const float BACKEND_SIM_SAAT_SN = ([0-9.]+)", source).group(1))
+    assert SIM_HOUR_S == (normal,) * 5 + (backend,)
 
 
 def test_normalize_tolerates_missing_fields():
