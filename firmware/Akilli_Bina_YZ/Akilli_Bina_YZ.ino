@@ -129,7 +129,8 @@ unsigned long sonGercekGonder = 0;
 bool  gercekHareketVar = false;   // son gonderimden beri PIR hareket gordu mu
 int   gercekHedef[N];             // gercek sensorde backend'in son istedigi cikislar
 unsigned long backendSonHataMs = 0;
-const unsigned long BACKEND_BEKLE_MS = 5000;   // hatadan sonra bu kadar tekrar denenmez (simulasyon yavaslamasin)
+const unsigned long BACKEND_BEKLE_MS = 1000;   // hatadan sonra bu kadar tekrar denenmez (simulasyon yavaslamasin)
+const int BACKEND_ZAMAN_ASIMI_MS = 4000;       // hotspot'ta cevap 0,5 sn'yi gecebiliyor
 WiFiClient httpIstemci;
 HTTPClient http;                  // tek nesne: baglanti istekler arasinda acik kalir (keep-alive)
 unsigned long sonGuc = 0, sonYazi = 0;
@@ -232,8 +233,8 @@ bool backendGonder(const String& govde, int* hedef) {
   if (!backendSonOk && backendSonHataMs && millis() - backendSonHataMs < BACKEND_BEKLE_MS) return false;
   if (!backendHazir()) { backendSonuc(false, 0); return false; }
   http.setReuse(true);
-  http.setConnectTimeout(1500);
-  http.setTimeout(1500);
+  http.setConnectTimeout(BACKEND_ZAMAN_ASIMI_MS);
+  http.setTimeout(BACKEND_ZAMAN_ASIMI_MS);
   if (!http.begin(httpIstemci, backendUrl + "/api/v1/ingest/readings")) { backendSonuc(false, -1); return false; }
   http.addHeader("Content-Type", "application/json");
   http.addHeader("X-Device-Key", cihazAnahtari);
@@ -765,6 +766,7 @@ void veriGonder() {
   j += ",\"kod\":";        j += String(backendSonKod);
   j += ",\"istek\":";      j += String(backendIstek);
   j += ",\"hata\":";       j += String(backendHata);
+  j += ",\"rssi\":";      j += String(WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0);
   j += ",\"adres\":\"";   j += backendUrl; j += "\"},";
   j += "\"mA\":";         j += String(sonAkim, 0); j += ",";
   j += "\"V\":";          j += String(sonV, 2); j += ",";
@@ -829,6 +831,7 @@ void wifiBaslat() {
 
   if (wifiAd.length() > 0) {
     WiFi.mode(WIFI_STA);
+    WiFi.setSleep(false);            // modem uykusu hotspot'ta istekleri geciktirip kopariyordu
     WiFi.begin(wifiAd.c_str(), wifiSifre.c_str());
     Serial.printf("WiFi'ye baglaniyor (%s)", wifiAd.c_str());
     for (int i = 0; i < 20 && WiFi.status() != WL_CONNECTED; i++) { delay(500); Serial.print("."); }

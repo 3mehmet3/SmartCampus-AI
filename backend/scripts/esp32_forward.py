@@ -27,7 +27,7 @@ def handler(host: str, port: int, timeout_s: float):
     async def handle(client_r: asyncio.StreamReader, client_w: asyncio.StreamWriter) -> None:
         try:
             esp_r, esp_w = await asyncio.wait_for(asyncio.open_connection(host, port), timeout_s)
-        except (OSError, TimeoutError) as exc:
+        except (OSError, asyncio.TimeoutError) as exc:  # noqa: UP041 (python3.9 on the Mac)
             print(f"ESP32 {host}:{port} unreachable: {exc!r}", flush=True)
             client_w.close()
             return

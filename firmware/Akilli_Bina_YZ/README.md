@@ -43,7 +43,7 @@ Maketin ESP32 kodu. **Backend** kontrolünde (V22) sensör okumalarını backend
   - **Klasik:** okul saatinde ışıklar hep açık.
   - **Kural tabanlı:** 5 dk hareketsizlikte söner, gün ışığı eşiği 0,6.
   - **Yapay zekâ:** öğrenen doluluk tahmini (bekleme = 2 + 13·p² sim-dk) ve bulanık mantık.
-  - **Backend:** her adımda okumalar `POST /api/v1/ingest/readings`'e gider, cevaptaki `desired_state` çıkışlara uygulanır (açık = tam güç). Backend'e ulaşılamazsa o adımda Yapay zekâ karar verir, hatadan sonra 5 sn yeniden denenmez.
+  - **Backend:** her adımda okumalar `POST /api/v1/ingest/readings`'e gider, cevaptaki `desired_state` çıkışlara uygulanır (açık = tam güç). Backend'e ulaşılamazsa o adımda Yapay zekâ karar verir; istek 4 sn bekler, hatadan sonra 1 sn yeniden denenmez.
     - Simülasyonda: 4 odanın hareket, gün ışığı (0–1 → 0–1000 lux), sıcaklık ve mod okuması her sim-dakikada bir gider. Gün başlarken `GET /api/v1/maket/week-start` simüle haftanın takvimdeki yerini verir (2027-01-04'ten itibaren; backend aynı ders programını kullanır), seçilen gün o haftanın günü olur. Bu kontrolde 1 sim-saat = 40 sn, bir gün ~5,3 dk. Backend YZ önerilerini, ölçümleri ve karşılaştırmayı son koşulan günden üretir.
     - Gerçek sensörde: amfinin okumaları 5 sn'de bir NTP saatiyle gider; yalnızca amfi ışığı ve amfi fanı backend'den sürülür. Işık: `ISIK_AZ` 300 lux'e, `ISIK_COK` 500 lux'e eşlenir (R05'in varsayılan eşikleri).
 - Ortam: simüle okul günü (Pazartesi–Cuma arasından seçilen gün, 08–16, 1 sim-saat = 20 sn, bir gün ~2,7 dk) ya da amfideki gerçek sensörler. Gün panelden, dashboard'dan ya da Seri Monitör'den (`p`, `t`, `c`, `r`, `u`) seçilir; günü değiştirmek çalışan simülasyonu durdurur.
@@ -57,7 +57,7 @@ Maketin ESP32 kodu. **Backend** kontrolünde (V22) sensör okumalarını backend
 | `/komut?c=` | `klasik`, `kural`, `yz`, `backend`, `sim`, `gercek`, `gun0`–`gun4` (Pazartesi–Cuma), `baslat` (seçilen günü oynatır), `durdur`, `egit`, `modelsifirla`, `sayacsifirla` |
 | `/wifi`, `/wifikaydet` | Wi-Fi ayar sayfası |
 
-`/veri` alanları: `mod`, `kontrol` (`KLASIK`, `KURAL`, `YZ`, `BACKEND`), `ortam`, `calisiyor`, `gun`, `dk`, `ilerleme`, `bulut`, `simSaatSn`, `backend` (`ok`, `kod`, `istek`, `hata`, `adres`), `mA`, `V`, `W`, `egitim`, `oda[4]` (`dolu`, `gorunen`, `gun`, `isik`, `p`, `sic`), `fan[2]`, `kova[6]` (`wh`, `bosa`, `karanlik`, `dk`, `tamam`), `model[4][8]`, `s` (`hareket`, `isik`, `sic`, `nem`). Oda sırası amfi, koridor, sınıf, lab. Kova sırası manuel, klasik, kural, YZ öğrenmeden, YZ öğrendikten sonra, backend. `gun` seçilen gündür (0 Pazartesi), `ilerleme` o günün yüzdesidir. Sensör değeri yoksa `sic` ve `nem` `null` döner.
+`/veri` alanları: `mod`, `kontrol` (`KLASIK`, `KURAL`, `YZ`, `BACKEND`), `ortam`, `calisiyor`, `gun`, `dk`, `ilerleme`, `bulut`, `simSaatSn`, `backend` (`ok`, `kod`, `istek`, `hata`, `rssi` (dBm, 0 = bağlı değil), `adres`), `mA`, `V`, `W`, `egitim`, `oda[4]` (`dolu`, `gorunen`, `gun`, `isik`, `p`, `sic`), `fan[2]`, `kova[6]` (`wh`, `bosa`, `karanlik`, `dk`, `tamam`), `model[4][8]`, `s` (`hareket`, `isik`, `sic`, `nem`). Oda sırası amfi, koridor, sınıf, lab. Kova sırası manuel, klasik, kural, YZ öğrenmeden, YZ öğrendikten sonra, backend. `gun` seçilen gündür (0 Pazartesi), `ilerleme` o günün yüzdesidir. Sensör değeri yoksa `sic` ve `nem` `null` döner.
 
 Firmware ile backend arasındaki sözleşmeyi `backend/tests/unit/test_maket_week.py` korur: ders programı (`DERS`), cihaz ve sensör kodları `campus.json` ile aynı olmalı.
 
